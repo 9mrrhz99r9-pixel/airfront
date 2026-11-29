@@ -162,3 +162,16 @@ function rollBossAttachmentDrop(difficulty, dropIds) {
 
   return { id, rarity };
 }
+
+// =========================
+// アタッチメント画面のHTML要素
+// =========================
+const attachmentList = document.getElementById('attachmentList');
+const attachmentInfoName = document.getElementById('attachmentInfoName');
+const attachmentInfoRarity = document.getElementById('attachmentInfoRarity');
+const attachmentInfoEffect = document.getElementById('attachmentInfoEffect');
+const attachmentInfoCount = document.getElementById('attachmentInfoCount');
+const attachmentInfoStatus = document.getElementById('attachmentInfoStatus');
+const attachmentEquipButton = document.getElementById('attachmentEquipButton');
+const attachmentSynthesizeButton = document.getElementById('attachmentSynthesizeButton');
+const attachmentSynthesizeHint = document.getElementById('attachmentSynthesizeHint');
