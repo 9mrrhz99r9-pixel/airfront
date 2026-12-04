@@ -1,0 +1,240 @@
+
+// ボスデータ
+const BOSS_DATA = [
+  {
+    id: 'taint',
+    name: 'TAINT',
+    description:
+      '異星から侵入した、正体不明の生物。' +
+      '巨大な単眼と無数の小さな眼を持ち、無数の触手を伸ばす。' +
+      'その身体は周囲の環境を侵食し、異質なものへと変えていく。' +
+      '人類にとって、極めて危険な侵略生命体である。',
+    difficulties: [
+      'EASY',
+      'NORMAL',
+      'HARD',
+      'EXPERT'
+    ]
+  },
+  {
+    id: 'dreadnought',
+    name: 'DREADNOUGHT',
+    description:
+      'かつて宇宙を航行していた巨大戦艦。' +
+      'その船体は正体不明の異星生命体に侵食され、' +
+      '今や意思を持つ異形の戦闘兵器と化している。',
+    difficulties: [
+      'EASY',
+      'NORMAL',
+      'HARD',
+      'EXPERT'
+    ]
+  },
+  {
+    id: 'bastion',
+    name: 'BASTION',
+    description:
+      '荒廃した惑星で稼働し続ける旧文明の機械生命体。' +
+      '巨大な伸縮式アームと誘導ミサイルを備え、' +
+      '自己再生する回転装甲によって本体を守る。',
+    difficulties: [
+      'EASY',
+      'NORMAL',
+      'HARD',
+      'EXPERT'
+    ]
+  },
+  {
+    id: 'photon',
+    name: 'PHOTON',
+    description:
+      '純粋な光エネルギーで構成された異星生命体。' +
+      '3種類の結晶核を持ち、瞬間移動とともに形態を変化させる。' +
+      '形態ごとに異なる光エネルギー攻撃を繰り出す。',
+    difficulties: [
+      'EASY',
+      'NORMAL',
+      'HARD',
+      'EXPERT'
+    ]
+  },
+  {
+    id: 'prism',
+    name: 'PRISM',
+    description:
+      '異星文明によって生み出された一対の無人戦闘機。' +
+      '完全に同期した動きと左右対称の弾幕を特徴とする。' +
+      '2機は連動し、まるで一つの生命体のように行動する。',
+    difficulties: [
+      'EASY',
+      'NORMAL',
+      'HARD',
+      'EXPERT'
+    ]
+  }
+];
+
+// PRISM 難易度別設定
+const PRISM_DIFFICULTY = {
+  EASY: {
+    hp: 100,
+    attackCooldown: 3,
+    fanVolleys: 3,
+    crossingCount: 2
+  },
+  NORMAL: {
+    hp: 150,
+    attackCooldown: 2,
+    fanVolleys: 4,
+    crossingCount: 3
+  },
+  HARD: {
+    hp: 200,
+    attackCooldown: 1,
+    fanVolleys: 5,
+    crossingCount: 4
+  },
+  EXPERT: {
+    hp: 350,
+    attackCooldown: 0.3,
+    fanVolleys: 6,
+    crossingCount: 5
+  }
+};
+
+// PRISM 共通設定
+const PRISM_CONFIG = {
+  introDuration: 3,
+  hitRadius: 20,
+  hitFlashDuration: 0.15,
+
+  // 通常移動
+  orbitCenterY: 0.25,
+  orbitRadiusX: 0.4,
+  orbitRadiusY: 0.15,
+  orbitPeriod: 3,
+
+  // 位置調整・軌道復帰
+  transitionSpeed: 0.8,
+
+  // 共通弾設定
+  bulletRadius: 4,
+  bulletColor: '#ff3333',
+
+  // 扇状弾幕
+  fanBulletCount: 5,
+  fanBulletSpeed: 600,
+  fanInterval: 0.8,
+  fanSpread: Math.PI / 2,
+  fanSwing: Math.PI / 6,
+  fanMoveSpeed: 0.4,
+
+  // 回転連射弾幕
+  sweepDuration: 3,
+  sweepAngle: Math.PI * 5 / 6,
+  sweepBulletSpeed: 300,
+  sweepInterval: 0.2,
+  sweepPositionX: 0.25,
+
+  // 交差移動弾幕
+  crossingMoveSpeed: 0.8,
+  crossingBulletSpeed: 250,
+  crossingInterval: 0.25,
+
+  // 攻撃時の移動範囲
+  attackY: 0.2,
+  minX: 0.1,
+  maxX: 0.9
+};
+
+// TAINT 難易度別設定
+const TAINT_DIFFICULTY = {
+  EASY: {
+    hp: 100
+  },
+  NORMAL: {
+    hp: 150
+  },
+  HARD: {
+    hp: 200
+  },
+  EXPERT: {
+    hp: 350
+  }
+};
+
+// DREADNOUGHT 難易度別設定
+const DREADNOUGHT_DIFFICULTY = {
+  EASY: {
+    hp: 100
+  },
+  NORMAL: {
+    hp: 150
+  },
+  HARD: {
+    hp: 200
+  },
+  EXPERT: {
+    hp: 350
+  }
+};
+
+// BASTION 難易度別設定
+const BASTION_DIFFICULTY = {
+  EASY: {
+    hp: 100,
+    armorHp: 10,
+    armorRegenTime: 30,
+    armCooldown: 3,
+    missileCount: 2,
+    missileSpeed: 150
+  },
+  NORMAL: {
+    hp: 150,
+    armorHp: 15,
+    armorRegenTime: 25,
+    armCooldown: 2,
+    missileCount: 2,
+    missileSpeed: 150
+  },
+  HARD: {
+    hp: 200,
+    armorHp: 20,
+    armorRegenTime: 20,
+    armCooldown: 1,
+    missileCount: 4,
+    missileSpeed: 180
+  },
+  EXPERT: {
+    hp: 350,
+    armorHp: 35,
+    armorRegenTime: 15,
+    armCooldown: 0,
+    missileCount: 6,
+    missileSpeed: 200
+  }
+};
+
+// PHOTON 難易度別設定
+const PHOTON_DIFFICULTY = {
+  EASY: {
+    hp: 100,
+    attackCooldown: 3,
+    chargeTime: 3.0
+  },
+  NORMAL: {
+    hp: 150,
+    attackCooldown: 2,
+    chargeTime: 2.5
+  },
+  HARD: {
+    hp: 200,
+    attackCooldown: 1,
+    chargeTime: 2.0
+  },
+  EXPERT: {
+    hp: 350,
+    attackCooldown: 0.3,
+    chargeTime: 1.5
+  }
+};
