@@ -1,0 +1,10 @@
+
+'use strict';
+
+// 円同士の当たり判定
+function hit(x1, y1, r1, x2, y2, r2) {
+  const dx = x1 - x2;
+  const dy = y1 - y2;
+
+  return dx * dx + dy * dy < (r1 + r2) * (r1 + r2);
+}
