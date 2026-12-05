@@ -5139,10 +5139,6 @@ ctx.textAlign = 'right';
     ctx.fillText(`SCORE ${score}`, W - 14, 52);
   }
 }
-function formatTime(seconds) {
-  const s = Math.floor(seconds);
-  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-}
 
 // =========================
 // メインループ
