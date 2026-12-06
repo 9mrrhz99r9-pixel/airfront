@@ -1507,63 +1507,6 @@ orb.trail = orb.trail.filter(t => t.life > 0);
   photonOrbs = photonOrbs.filter(orb => !orb.dead);
 }
 
-// PHOTON 光球の描画
-function drawPhotonOrbs() {
-  ctx.save();
-
-  for (const orb of photonOrbs) {
-    if (orb.dead) continue;
-    
-    // 発射後の残光描画
-if (orb.phase === 'flying') {
-  drawPhotonOrbTrail(orb);
-}
-
-// チャージ中の演出
-if (orb.phase === 'charging') {
-  drawPhotonOrbParticles(orb);
-}
-
-    const progress = orb.phase === 'charging'
-      ? Math.max(0, Math.min(
-          1, 1 - orb.chargeTimer / orb.chargeTime
-        ))
-      : 1;
-
-    const gradient = ctx.createRadialGradient(
-      orb.x, orb.y, 0,
-      orb.x, orb.y, orb.r
-    );
-
-    gradient.addColorStop(0, '#ffffff');
-    gradient.addColorStop(0.5, '#ddf5ff');
-    gradient.addColorStop(0.8, '#66ccff');
-    gradient.addColorStop(1, 'rgba(40,160,255,0.2)');
-
-    ctx.globalAlpha = 0.3 + progress * 0.7;
-    ctx.shadowColor = '#66ccff';
-    ctx.shadowBlur = 10 + progress * 30;
-
-// 発射直後の閃光演出
-if (orb.flashTimer > 0) {
-  const flash = orb.flashTimer / 0.15;
-
-  ctx.shadowBlur += 40 * flash;
-}
-
-ctx.fillStyle = gradient;
-
-    ctx.beginPath();
-    ctx.arc(
-      orb.x, orb.y, orb.r,
-      0, Math.PI * 2
-    );
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
 // PHOTON 光球の集束粒子生成
 function spawnPhotonOrbParticle(orb) {
   const angle = Math.random() * Math.PI * 2;
@@ -4368,6 +4311,63 @@ function drawBastionArms() {
 // =========================
 // 描画
 // =========================
+// PHOTON 光球の描画
+function drawPhotonOrbs() {
+  ctx.save();
+
+  for (const orb of photonOrbs) {
+    if (orb.dead) continue;
+    
+    // 発射後の残光描画
+if (orb.phase === 'flying') {
+  drawPhotonOrbTrail(orb);
+}
+
+// チャージ中の演出
+if (orb.phase === 'charging') {
+  drawPhotonOrbParticles(orb);
+}
+
+    const progress = orb.phase === 'charging'
+      ? Math.max(0, Math.min(
+          1, 1 - orb.chargeTimer / orb.chargeTime
+        ))
+      : 1;
+
+    const gradient = ctx.createRadialGradient(
+      orb.x, orb.y, 0,
+      orb.x, orb.y, orb.r
+    );
+
+    gradient.addColorStop(0, '#ffffff');
+    gradient.addColorStop(0.5, '#ddf5ff');
+    gradient.addColorStop(0.8, '#66ccff');
+    gradient.addColorStop(1, 'rgba(40,160,255,0.2)');
+
+    ctx.globalAlpha = 0.3 + progress * 0.7;
+    ctx.shadowColor = '#66ccff';
+    ctx.shadowBlur = 10 + progress * 30;
+
+// 発射直後の閃光演出
+if (orb.flashTimer > 0) {
+  const flash = orb.flashTimer / 0.15;
+
+  ctx.shadowBlur += 40 * flash;
+}
+
+ctx.fillStyle = gradient;
+
+    ctx.beginPath();
+    ctx.arc(
+      orb.x, orb.y, orb.r,
+      0, Math.PI * 2
+    );
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 // PHOTON 光球の集束粒子描画
 function drawPhotonOrbParticles(orb) {
   ctx.save();
