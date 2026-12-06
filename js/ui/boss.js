@@ -5,12 +5,14 @@
 function renderBossList(options) {
   const {
     bossList,
-    bossData,
     bossInfoName,
     bossInfoText,
     bossStartButton,
-    onSelectBoss,
-    onSelectDifficulty
+    bossData,
+    getSelectedBoss,
+    setSelectedBoss,
+    setSelectedBossDifficulty,
+    renderBossRecords
   } = options;
 
   bossList.querySelectorAll('button, .bossDifficultyControl')
@@ -39,17 +41,21 @@ function renderBossList(options) {
 
     function updateDifficulty() {
       const difficulty = boss.difficulties[difficultyIndex];
+
       difficultyText.textContent = difficulty;
-      onSelectDifficulty(difficulty);
+      setSelectedBossDifficulty(difficulty);
+      renderBossRecords(difficulty);
     }
 
     button.addEventListener('click', () => {
-      onSelectBoss(boss);
+      setSelectedBoss(boss);
 
       bossInfoName.textContent = boss.name;
       bossInfoText.textContent = boss.description;
 
+      setSelectedBossDifficulty(null);
       difficultyIndex = 0;
+
       updateDifficulty();
       bossStartButton.disabled = false;
 
@@ -60,7 +66,7 @@ function renderBossList(options) {
     });
 
     leftButton.addEventListener('click', () => {
-      if (button.classList.contains('selected') === false) return;
+      if (getSelectedBoss() !== boss) return;
 
       difficultyIndex =
         (difficultyIndex - 1 + boss.difficulties.length) %
@@ -70,7 +76,7 @@ function renderBossList(options) {
     });
 
     rightButton.addEventListener('click', () => {
-      if (button.classList.contains('selected') === false) return;
+      if (getSelectedBoss() !== boss) return;
 
       difficultyIndex =
         (difficultyIndex + 1) % boss.difficulties.length;
