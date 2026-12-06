@@ -2047,7 +2047,7 @@ function updatePrismIntro(dt) {
   const eased =
     progress * progress * (3 - 2 * progress);
 
-  const target = getPrismOrbitPosition(0);
+  const target = getPrismOrbitPosition(0, W, H, PRISM_CONFIG);
 
   const x = W / 2 + (target.x - W / 2) * eased;
   const y = -30 + (target.y + 30) * eased;
