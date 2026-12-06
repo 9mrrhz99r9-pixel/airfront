@@ -868,44 +868,7 @@ function updatePhotonPillars(dt) {
   photonPillars = photonPillars.filter(p => !p.dead);
 }
 
-// PHOTON 光柱の描画
-function drawPhotonPillars() {
-  ctx.save();
 
-    for (const p of photonPillars) {
-    if (
-      p.type !== 'converging' &&
-      p.type !== 'moving'
-    ) continue;
-
-    const left = p.x - p.width / 2;
-
-    const gradient = ctx.createLinearGradient(
-      left, 0,
-      left + p.width, 0
-    );
-
-    gradient.addColorStop(0, 'rgba(70, 170, 255, 0)');
-    gradient.addColorStop(0.2, 'rgba(100, 210, 255, 0.7)');
-    gradient.addColorStop(0.5, '#ffffff');
-    gradient.addColorStop(0.8, 'rgba(100, 210, 255, 0.7)');
-    gradient.addColorStop(1, 'rgba(70, 170, 255, 0)');
-
-    ctx.globalAlpha = p.alpha;
-    ctx.fillStyle = gradient;
-
-    ctx.shadowColor = '#88ddff';
-    ctx.shadowBlur = 15;
-
-        const height = p.type === 'moving'
-      ? p.height
-      : H;
-
-    ctx.fillRect(left, 0, p.width, height);
-  }
-
-  ctx.restore();
-}
 
 // PHOTON 移動光柱の生成
 function spawnPhotonMovingPillar() {
@@ -4271,6 +4234,45 @@ function drawBastionArms() {
 // =========================
 // 描画
 // =========================
+// PHOTON 光柱の描画
+function drawPhotonPillars() {
+  ctx.save();
+
+    for (const p of photonPillars) {
+    if (
+      p.type !== 'converging' &&
+      p.type !== 'moving'
+    ) continue;
+
+    const left = p.x - p.width / 2;
+
+    const gradient = ctx.createLinearGradient(
+      left, 0,
+      left + p.width, 0
+    );
+
+    gradient.addColorStop(0, 'rgba(70, 170, 255, 0)');
+    gradient.addColorStop(0.2, 'rgba(100, 210, 255, 0.7)');
+    gradient.addColorStop(0.5, '#ffffff');
+    gradient.addColorStop(0.8, 'rgba(100, 210, 255, 0.7)');
+    gradient.addColorStop(1, 'rgba(70, 170, 255, 0)');
+
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = gradient;
+
+    ctx.shadowColor = '#88ddff';
+    ctx.shadowBlur = 15;
+
+        const height = p.type === 'moving'
+      ? p.height
+      : H;
+
+    ctx.fillRect(left, 0, p.width, height);
+  }
+
+  ctx.restore();
+}
+
 // PHOTON 光弾の描画
 function drawPhotonBullets() {
   ctx.save();
