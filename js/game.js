@@ -244,18 +244,6 @@ function drawBastionArms() {
   }
 }
 
-// BASTION アームの基部座標
-function getBastionArmBase(arm) {
-  const armWidth = W * BASTION_ARM_WIDTH_RATIO;
-
-  return {
-    x: arm.side === -1
-      ? armWidth / 2
-      : W - armWidth / 2,
-    y: armWidth / 2
-  };
-}
-
 // BASTION アームの更新
 function updateBastionArms(dt) {
   const config =
