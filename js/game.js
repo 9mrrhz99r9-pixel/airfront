@@ -1605,27 +1605,6 @@ function updatePhotonOrbParticles(orb, dt) {
   orb.particles = orb.particles.filter(p => !p.dead);
 }
 
-// PHOTON 光球の集束粒子描画
-function drawPhotonOrbParticles(orb) {
-  ctx.save();
-
-  ctx.fillStyle = '#ddf5ff';
-  ctx.shadowColor = '#66ccff';
-  ctx.shadowBlur = 8;
-  ctx.globalAlpha = 0.9;
-
-  for (const p of orb.particles) {
-    ctx.beginPath();
-    ctx.arc(
-      p.x, p.y, p.size,
-      0, Math.PI * 2
-    );
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
 // PHOTON 落下光球の生成
 function spawnPhotonFallingOrbs() {
   const diameter = W * 0.3;
@@ -4389,6 +4368,27 @@ function drawBastionArms() {
 // =========================
 // 描画
 // =========================
+// PHOTON 光球の集束粒子描画
+function drawPhotonOrbParticles(orb) {
+  ctx.save();
+
+  ctx.fillStyle = '#ddf5ff';
+  ctx.shadowColor = '#66ccff';
+  ctx.shadowBlur = 8;
+  ctx.globalAlpha = 0.9;
+
+  for (const p of orb.particles) {
+    ctx.beginPath();
+    ctx.arc(
+      p.x, p.y, p.size,
+      0, Math.PI * 2
+    );
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 // PHOTON 光球の発射予告線
 function drawPhotonOrbWarning(orb) {
   if (orb.phase !== 'charging') return;
