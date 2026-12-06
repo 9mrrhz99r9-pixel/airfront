@@ -1045,46 +1045,6 @@ if (b.type === 'split' && b.splitRemaining > 0) {
   photonBullets = photonBullets.filter(b => !b.dead);
 }
 
-// PHOTON 光弾の描画
-function drawPhotonBullets() {
-  ctx.save();
-
-  ctx.shadowColor = '#66ccff';
-  ctx.shadowBlur = 12;
-
-  for (const b of photonBullets) {
-  if (b.dead) continue;
-
-  // 停滞中の発光演出
-  if (b.type === 'stagnant' && !b.released) {
-    const progress = Math.max(
-      0,
-      Math.min(1, 1 - b.waitTimer / 1.5)
-    );
-
-    ctx.shadowBlur = 5 + 25 * progress;
-    ctx.globalAlpha = 0.4 + 0.6 * progress;
-  } else {
-    ctx.shadowBlur = 12;
-    ctx.globalAlpha = 1;
-  }
-
-  // 光弾の外側
-    ctx.fillStyle = '#66ccff';
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 光弾の中心
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r * 0.6, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
 // PHOTON 扇状弾幕の生成
 function spawnPhotonFanVolley(volleyIndex) {
   const bulletCounts = {
@@ -4311,6 +4271,46 @@ function drawBastionArms() {
 // =========================
 // 描画
 // =========================
+// PHOTON 光弾の描画
+function drawPhotonBullets() {
+  ctx.save();
+
+  ctx.shadowColor = '#66ccff';
+  ctx.shadowBlur = 12;
+
+  for (const b of photonBullets) {
+  if (b.dead) continue;
+
+  // 停滞中の発光演出
+  if (b.type === 'stagnant' && !b.released) {
+    const progress = Math.max(
+      0,
+      Math.min(1, 1 - b.waitTimer / 1.5)
+    );
+
+    ctx.shadowBlur = 5 + 25 * progress;
+    ctx.globalAlpha = 0.4 + 0.6 * progress;
+  } else {
+    ctx.shadowBlur = 12;
+    ctx.globalAlpha = 1;
+  }
+
+  // 光弾の外側
+    ctx.fillStyle = '#66ccff';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 光弾の中心
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r * 0.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 // PHOTON 光球の描画
 function drawPhotonOrbs() {
   ctx.save();
