@@ -5145,7 +5145,21 @@ scoreButton.addEventListener('click', () => {
 
 // BOSS BATTLE選択
 bossButton.addEventListener('click', () => {
-  renderBossList();
+  renderBossList({
+  bossList,
+  bossInfoName,
+  bossInfoText,
+  bossStartButton,
+  bossData: BOSS_DATA,
+  getSelectedBoss: () => selectedBoss,
+  setSelectedBoss: boss => {
+    selectedBoss = boss;
+  },
+  setSelectedBossDifficulty: difficulty => {
+    selectedBossDifficulty = difficulty;
+  },
+  renderBossRecords
+});
   modeScreen.classList.add('hidden');
   bossSelectScreen.classList.remove('hidden');
   bossInfoName.textContent = '未選択';
