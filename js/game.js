@@ -2029,7 +2029,7 @@ function updatePrismOrbit(dt) {
   prismOrbitAngle %= Math.PI * 2;
 
   const position =
-    getPrismOrbitPosition(prismOrbitAngle);
+    getPrismOrbitPosition(prismOrbitAngle, W, H, PRISM_CONFIG)
 
   setPrismPosition(position.x, position.y);
 }
@@ -2242,7 +2242,7 @@ function finishPrismAttack() {
   prismOrbitAngle = findPrismNearestOrbitAngle();
 
   const target =
-    getPrismOrbitPosition(prismOrbitAngle);
+    getPrismOrbitPosition(prismOrbitAngle, W, H, PRISM_CONFIG)
 
   prismTransition = {
     x: target.x,
