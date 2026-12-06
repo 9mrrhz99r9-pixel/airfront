@@ -35,58 +35,6 @@ const titleButton = document.getElementById('titleButton');
 let selectedBoss = null;
 let selectedBossDifficulty = null;
 
-// BASTION ミサイルの描画
-function drawBastionMissiles() {
-  if (
-    !bastionMissileImage.complete ||
-    bastionMissileImage.naturalWidth === 0
-  ) return;
-
-  const missileWidth = W * 0.055;
-  const missileHeight =
-    missileWidth *
-    bastionMissileImage.naturalHeight /
-    bastionMissileImage.naturalWidth;
-
-  for (const missile of bastionMissiles) {
-    if (missile.dead) continue;
-
-    ctx.save();
-    ctx.translate(missile.x, missile.y);
-    ctx.rotate(missile.angle - Math.PI / 2);
-    
-    // ミサイルの噴射炎
-const flameLength =
-  missileWidth * (0.7 + Math.random() * 0.4);
-
-ctx.fillStyle = '#ff6600';
-ctx.beginPath();
-ctx.moveTo(-missileWidth * 0.2, -missileHeight / 2);
-ctx.lineTo(missileWidth * 0.2, -missileHeight / 2);
-ctx.lineTo(0, -missileHeight / 2 - flameLength);
-ctx.closePath();
-ctx.fill();
-
-ctx.fillStyle = '#ffdd88';
-ctx.beginPath();
-ctx.moveTo(-missileWidth * 0.1, -missileHeight / 2);
-ctx.lineTo(missileWidth * 0.1, -missileHeight / 2);
-ctx.lineTo(0, -missileHeight / 2 - flameLength * 0.6);
-ctx.closePath();
-ctx.fill();
-
-    ctx.drawImage(
-      bastionMissileImage,
-      -missileWidth / 2,
-      -missileHeight / 2,
-      missileWidth,
-      missileHeight
-    );
-
-    ctx.restore();
-  }
-}
-
 // BASTION ミサイルの移動・誘導
 function updateBastionMissiles(dt) {
   for (const missile of bastionMissiles) {
@@ -172,76 +120,6 @@ function spawnBastionMissile() {
   });
 
   bastionMissileSide *= -1;
-}
-
-// BASTION アームの描画
-function drawBastionArms() {
-  if (
-    !bastionArmImage.complete ||
-    bastionArmImage.naturalWidth === 0
-  ) return;
-
-  const armWidth = W * BASTION_ARM_WIDTH_RATIO;
-  const scaleX = bastionArmImage.naturalWidth / 512;
-  const scaleY = bastionArmImage.naturalHeight / 1536;
-
-  function drawPart(part, x, y, w, h) {
-    ctx.drawImage(
-      bastionArmImage,
-      part.x * scaleX,
-      part.y * scaleY,
-      part.w * scaleX,
-      part.h * scaleY,
-      x, y, w, h
-    );
-  }
-
-  for (const arm of bastionArms) {
-    const base = getBastionArmBase(arm, W);
-
-    const segmentHeight = armWidth * 474 / 320;
-    const tipHeight = armWidth * 468 / 320;
-    const baseHeight = armWidth * 594 / 512;
-
-    ctx.save();
-    ctx.translate(base.x, base.y);
-    ctx.rotate(arm.angle - Math.PI / 2);
-
-    // 連結装甲
-    for (
-      let y = 0;
-      y < arm.length;
-      y += segmentHeight * 0.9
-    ) {
-      drawPart(
-        BASTION_ARM_SPRITES.segment,
-        -armWidth / 2,
-        y,
-        armWidth,
-        segmentHeight
-      );
-    }
-
-    // 先端
-    drawPart(
-      BASTION_ARM_SPRITES.tip,
-      -armWidth / 2,
-      arm.length,
-      armWidth,
-      tipHeight
-    );
-
-    // 基部
-    drawPart(
-      BASTION_ARM_SPRITES.base,
-      -armWidth / 2,
-      -baseHeight / 2,
-      armWidth,
-      baseHeight
-    );
-
-    ctx.restore();
-  }
 }
 
 // BASTION アームの更新
@@ -4437,6 +4315,128 @@ if (
   enemyBullets = enemyBullets.filter(b => !b.dead);
   enemies = enemies.filter(e => e.alive);
   guardGroups = guardGroups.filter(g => g.members.some(m => m.alive));
+}
+
+// BASTION ミサイルの描画
+function drawBastionMissiles() {
+  if (
+    !bastionMissileImage.complete ||
+    bastionMissileImage.naturalWidth === 0
+  ) return;
+
+  const missileWidth = W * 0.055;
+  const missileHeight =
+    missileWidth *
+    bastionMissileImage.naturalHeight /
+    bastionMissileImage.naturalWidth;
+
+  for (const missile of bastionMissiles) {
+    if (missile.dead) continue;
+
+    ctx.save();
+    ctx.translate(missile.x, missile.y);
+    ctx.rotate(missile.angle - Math.PI / 2);
+    
+    // ミサイルの噴射炎
+const flameLength =
+  missileWidth * (0.7 + Math.random() * 0.4);
+
+ctx.fillStyle = '#ff6600';
+ctx.beginPath();
+ctx.moveTo(-missileWidth * 0.2, -missileHeight / 2);
+ctx.lineTo(missileWidth * 0.2, -missileHeight / 2);
+ctx.lineTo(0, -missileHeight / 2 - flameLength);
+ctx.closePath();
+ctx.fill();
+
+ctx.fillStyle = '#ffdd88';
+ctx.beginPath();
+ctx.moveTo(-missileWidth * 0.1, -missileHeight / 2);
+ctx.lineTo(missileWidth * 0.1, -missileHeight / 2);
+ctx.lineTo(0, -missileHeight / 2 - flameLength * 0.6);
+ctx.closePath();
+ctx.fill();
+
+    ctx.drawImage(
+      bastionMissileImage,
+      -missileWidth / 2,
+      -missileHeight / 2,
+      missileWidth,
+      missileHeight
+    );
+
+    ctx.restore();
+  }
+}
+
+// BASTION アームの描画
+function drawBastionArms() {
+  if (
+    !bastionArmImage.complete ||
+    bastionArmImage.naturalWidth === 0
+  ) return;
+
+  const armWidth = W * BASTION_ARM_WIDTH_RATIO;
+  const scaleX = bastionArmImage.naturalWidth / 512;
+  const scaleY = bastionArmImage.naturalHeight / 1536;
+
+  function drawPart(part, x, y, w, h) {
+    ctx.drawImage(
+      bastionArmImage,
+      part.x * scaleX,
+      part.y * scaleY,
+      part.w * scaleX,
+      part.h * scaleY,
+      x, y, w, h
+    );
+  }
+
+  for (const arm of bastionArms) {
+    const base = getBastionArmBase(arm, W);
+
+    const segmentHeight = armWidth * 474 / 320;
+    const tipHeight = armWidth * 468 / 320;
+    const baseHeight = armWidth * 594 / 512;
+
+    ctx.save();
+    ctx.translate(base.x, base.y);
+    ctx.rotate(arm.angle - Math.PI / 2);
+
+    // 連結装甲
+    for (
+      let y = 0;
+      y < arm.length;
+      y += segmentHeight * 0.9
+    ) {
+      drawPart(
+        BASTION_ARM_SPRITES.segment,
+        -armWidth / 2,
+        y,
+        armWidth,
+        segmentHeight
+      );
+    }
+
+    // 先端
+    drawPart(
+      BASTION_ARM_SPRITES.tip,
+      -armWidth / 2,
+      arm.length,
+      armWidth,
+      tipHeight
+    );
+
+    // 基部
+    drawPart(
+      BASTION_ARM_SPRITES.base,
+      -armWidth / 2,
+      -baseHeight / 2,
+      armWidth,
+      baseHeight
+    );
+
+    ctx.restore();
+  }
 }
 
 // =========================
