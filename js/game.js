@@ -301,7 +301,7 @@ function updateBastionArms(dt) {
 
     if (bastionArmTimer <= 0) {
       const arm = bastionArms[bastionNextArm];
-      const base = getBastionArmBase(arm);
+      const base = getBastionArmBase(arm, W);
 
       arm.maxLength =
         (H - base.y + 80) /
