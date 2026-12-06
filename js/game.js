@@ -197,7 +197,7 @@ function drawBastionArms() {
   }
 
   for (const arm of bastionArms) {
-    const base = getBastionArmBase(arm);
+    const base = getBastionArmBase(arm, W);
 
     const segmentHeight = armWidth * 474 / 320;
     const tipHeight = armWidth * 468 / 320;
@@ -250,7 +250,7 @@ function updateBastionArms(dt) {
     BASTION_DIFFICULTY[selectedBossDifficulty];
 
   for (const arm of bastionArms) {
-    const base = getBastionArmBase(arm);
+    const base = getBastionArmBase(arm, W);
 
     if (arm.phase === 'idle') {
       arm.angle = Math.atan2(
