@@ -51,3 +51,15 @@ let bastionArmorParticles = [];
 
 const BASTION_ARMOR_COUNT = 6;
 const BASTION_ARMOR_ROTATION_SPEED = Math.PI * 2 / 20;
+
+// BASTION アームの基部座標
+function getBastionArmBase(arm, width) {
+  const armWidth = width * BASTION_ARM_WIDTH_RATIO;
+
+  return {
+    x: arm.side === -1
+      ? armWidth / 2
+      : width - armWidth / 2,
+    y: armWidth / 2
+  };
+}
