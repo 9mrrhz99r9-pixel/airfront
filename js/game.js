@@ -326,167 +326,6 @@ if (photonFlashTimer > 0) {
   }
 }
 
-// PHOTON 結晶核の描画
-function drawPhoton() {
-  if (!boss || boss.id !== 'photon') return;
-
-  // 瞬間移動中の完全消失
-  if (photonState === 'warp_hidden') return;
-  
-  const image =
-    photonForm === 'single'
-      ? photonSingleImage
-      : photonForm === 'cluster'
-        ? photonClusterImage
-        : photonRoughImage;
-
-  if (!image.complete || image.naturalWidth === 0) return;
-
-    // 出現演出の進行度
-  const introProgress = photonState === 'intro'
-    ? Math.max(0, Math.min(1, 1 - photonIntroTimer / 3))
-    : 1;
-
-    let introScale = Math.max(0.02, introProgress);
-  let warpGlow = 1;
-
-  // 瞬間移動直前の演出
-  if (photonState === 'warp_pre') {
-    const progress = Math.max(
-      0, Math.min(1, 1 - photonWarpPhaseTimer)
-    );
-
-    if (progress < 0.8) {
-      warpGlow = 1 + progress / 0.8 * 0.5;
-    } else {
-      const collapse = (progress - 0.8) / 0.2;
-
-      introScale = Math.max(0.02, 1 - collapse);
-            warpGlow = 1.5;
-    }
-
-  // 瞬間移動後の再出現演出
-  } else if (photonState === 'warp_post') {
-    const progress = Math.max(
-      0, Math.min(1, 1 - photonWarpPhaseTimer)
-    );
-
-    if (progress < 0.2) {
-      introScale = Math.max(0.02, progress / 0.2);
-      warpGlow = 1.5;
-    } else {
-      introScale = 1;
-      warpGlow = 1.5 - (progress - 0.2) / 0.8 * 0.5;
-    }
-  }
-
-  const maxSize = W * 0.2 * introScale;
-
-  const scale = Math.min(
-    maxSize / image.naturalWidth,
-    maxSize / image.naturalHeight
-  );
-
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
-
-      ctx.save();
-
-  // 出現時の光粒子収束演出
-  if (photonState === 'intro') {
-    ctx.save();
-
-    for (let i = 0; i < 32; i++) {
-      const angle = i * Math.PI * 2 / 32 + Math.sin(i * 7.3) * 0.3;
-
-      const progress =
-        (introProgress * 3 + i / 32) % 1;
-
-      const distance =
-        W * 0.4 * (1 - progress);
-
-      const x = boss.x + Math.cos(angle) * distance;
-      const y = boss.y + Math.sin(angle) * distance;
-
-      ctx.globalAlpha =
-        Math.sin(progress * Math.PI) * 0.9;
-
-      ctx.fillStyle = '#ddf5ff';
-      ctx.shadowColor = '#66ccff';
-      ctx.shadowBlur = 10;
-      
-      // 攻撃開始時の閃光
-if (photonFlashTimer > 0) {
-  const flash = photonFlashTimer / 0.2;
-
-  ctx.shadowBlur += 35 * flash;
-}
-
-      ctx.beginPath();
-      ctx.arc(x, y, 1.5 + progress * 1.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.restore();
-  }
-
-  // 2秒周期の脈動
-  const pulse = Math.sin(elapsed * Math.PI);
-        // 被弾時の発光減衰
-  const hitGlow = 1 - (photonHitTimer / 0.15) * 0.6;
-
-  const glowRadius =
-    W * 0.175 * (1 + pulse * 0.05)
-    * introScale * warpGlow * hitGlow;
-
-  // 本体周囲の発光
-  const glow = ctx.createRadialGradient(
-    boss.x, boss.y, 0,
-    boss.x, boss.y, glowRadius
-  );
-
-  glow.addColorStop(0, 'rgba(230, 250, 255, 1)');
-  glow.addColorStop(0.35, 'rgba(140, 220, 255, 0.8)');
-  glow.addColorStop(0.7, 'rgba(70, 160, 255, 0.3)');
-  glow.addColorStop(1, 'rgba(40, 100, 255, 0)');
-
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(boss.x, boss.y, glowRadius, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 結晶核の発光
-  ctx.shadowColor = '#aaddff';
-    ctx.shadowBlur = (20 + pulse * 5) * hitGlow;
-
-  ctx.drawImage(
-    image,
-    boss.x - drawWidth / 2,
-    boss.y - drawHeight / 2,
-    drawWidth,
-        drawHeight
-  );
-
-  ctx.restore();
-
-  // 被弾時の光粒子の描画
-  ctx.save();
-
-  ctx.fillStyle = '#ddf5ff';
-  ctx.shadowColor = '#66ccff';
-  ctx.shadowBlur = 8;
-
-  for (const p of photonParticles) {
-    ctx.globalAlpha = Math.min(1, p.life / 0.3);
-
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
 // PHOTON 単結晶型の移動
 function updatePhotonSingleMovement(dt) {
   const speed = W * 0.15;
@@ -4234,6 +4073,167 @@ function drawBastionArms() {
 // =========================
 // 描画
 // =========================
+// PHOTON 結晶核の描画
+function drawPhoton() {
+  if (!boss || boss.id !== 'photon') return;
+
+  // 瞬間移動中の完全消失
+  if (photonState === 'warp_hidden') return;
+  
+  const image =
+    photonForm === 'single'
+      ? photonSingleImage
+      : photonForm === 'cluster'
+        ? photonClusterImage
+        : photonRoughImage;
+
+  if (!image.complete || image.naturalWidth === 0) return;
+
+    // 出現演出の進行度
+  const introProgress = photonState === 'intro'
+    ? Math.max(0, Math.min(1, 1 - photonIntroTimer / 3))
+    : 1;
+
+    let introScale = Math.max(0.02, introProgress);
+  let warpGlow = 1;
+
+  // 瞬間移動直前の演出
+  if (photonState === 'warp_pre') {
+    const progress = Math.max(
+      0, Math.min(1, 1 - photonWarpPhaseTimer)
+    );
+
+    if (progress < 0.8) {
+      warpGlow = 1 + progress / 0.8 * 0.5;
+    } else {
+      const collapse = (progress - 0.8) / 0.2;
+
+      introScale = Math.max(0.02, 1 - collapse);
+            warpGlow = 1.5;
+    }
+
+  // 瞬間移動後の再出現演出
+  } else if (photonState === 'warp_post') {
+    const progress = Math.max(
+      0, Math.min(1, 1 - photonWarpPhaseTimer)
+    );
+
+    if (progress < 0.2) {
+      introScale = Math.max(0.02, progress / 0.2);
+      warpGlow = 1.5;
+    } else {
+      introScale = 1;
+      warpGlow = 1.5 - (progress - 0.2) / 0.8 * 0.5;
+    }
+  }
+
+  const maxSize = W * 0.2 * introScale;
+
+  const scale = Math.min(
+    maxSize / image.naturalWidth,
+    maxSize / image.naturalHeight
+  );
+
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+
+      ctx.save();
+
+  // 出現時の光粒子収束演出
+  if (photonState === 'intro') {
+    ctx.save();
+
+    for (let i = 0; i < 32; i++) {
+      const angle = i * Math.PI * 2 / 32 + Math.sin(i * 7.3) * 0.3;
+
+      const progress =
+        (introProgress * 3 + i / 32) % 1;
+
+      const distance =
+        W * 0.4 * (1 - progress);
+
+      const x = boss.x + Math.cos(angle) * distance;
+      const y = boss.y + Math.sin(angle) * distance;
+
+      ctx.globalAlpha =
+        Math.sin(progress * Math.PI) * 0.9;
+
+      ctx.fillStyle = '#ddf5ff';
+      ctx.shadowColor = '#66ccff';
+      ctx.shadowBlur = 10;
+      
+      // 攻撃開始時の閃光
+if (photonFlashTimer > 0) {
+  const flash = photonFlashTimer / 0.2;
+
+  ctx.shadowBlur += 35 * flash;
+}
+
+      ctx.beginPath();
+      ctx.arc(x, y, 1.5 + progress * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // 2秒周期の脈動
+  const pulse = Math.sin(elapsed * Math.PI);
+        // 被弾時の発光減衰
+  const hitGlow = 1 - (photonHitTimer / 0.15) * 0.6;
+
+  const glowRadius =
+    W * 0.175 * (1 + pulse * 0.05)
+    * introScale * warpGlow * hitGlow;
+
+  // 本体周囲の発光
+  const glow = ctx.createRadialGradient(
+    boss.x, boss.y, 0,
+    boss.x, boss.y, glowRadius
+  );
+
+  glow.addColorStop(0, 'rgba(230, 250, 255, 1)');
+  glow.addColorStop(0.35, 'rgba(140, 220, 255, 0.8)');
+  glow.addColorStop(0.7, 'rgba(70, 160, 255, 0.3)');
+  glow.addColorStop(1, 'rgba(40, 100, 255, 0)');
+
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(boss.x, boss.y, glowRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 結晶核の発光
+  ctx.shadowColor = '#aaddff';
+    ctx.shadowBlur = (20 + pulse * 5) * hitGlow;
+
+  ctx.drawImage(
+    image,
+    boss.x - drawWidth / 2,
+    boss.y - drawHeight / 2,
+    drawWidth,
+        drawHeight
+  );
+
+  ctx.restore();
+
+  // 被弾時の光粒子の描画
+  ctx.save();
+
+  ctx.fillStyle = '#ddf5ff';
+  ctx.shadowColor = '#66ccff';
+  ctx.shadowBlur = 8;
+
+  for (const p of photonParticles) {
+    ctx.globalAlpha = Math.min(1, p.life / 0.3);
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 // PHOTON 光柱の描画
 function drawPhotonPillars() {
   ctx.save();
