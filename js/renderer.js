@@ -66,3 +66,1179 @@ window.createRenderer = function (getState) {
       PRISM_CONFIG, getBastionArmBase, formatTime
     } = getState());
   };
+
+  // BASTION ミサイルの描画
+function drawBastionMissiles() {
+  if (
+    !bastionMissileImage.complete ||
+    bastionMissileImage.naturalWidth === 0
+  ) return;
+
+  const missileWidth = W * 0.055;
+  const missileHeight =
+    missileWidth *
+    bastionMissileImage.naturalHeight /
+    bastionMissileImage.naturalWidth;
+
+  for (const missile of bastionMissiles) {
+    if (missile.dead) continue;
+
+    ctx.save();
+    ctx.translate(missile.x, missile.y);
+    ctx.rotate(missile.angle - Math.PI / 2);
+    
+    // ミサイルの噴射炎
+  const flameLength =
+  missileWidth * (
+    0.9 + Math.sin(elapsed * 18 + missile.x * 0.03) * 0.1
+  );
+  
+ctx.fillStyle = '#ff6600';
+ctx.beginPath();
+ctx.moveTo(-missileWidth * 0.2, -missileHeight / 2);
+ctx.lineTo(missileWidth * 0.2, -missileHeight / 2);
+ctx.lineTo(0, -missileHeight / 2 - flameLength);
+ctx.closePath();
+ctx.fill();
+
+ctx.fillStyle = '#ffdd88';
+ctx.beginPath();
+ctx.moveTo(-missileWidth * 0.1, -missileHeight / 2);
+ctx.lineTo(missileWidth * 0.1, -missileHeight / 2);
+ctx.lineTo(0, -missileHeight / 2 - flameLength * 0.6);
+ctx.closePath();
+ctx.fill();
+
+    ctx.drawImage(
+      bastionMissileImage,
+      -missileWidth / 2,
+      -missileHeight / 2,
+      missileWidth,
+      missileHeight
+    );
+
+    ctx.restore();
+  }
+}
+
+// BASTION アームの描画
+function drawBastionArms() {
+  if (
+    !bastionArmImage.complete ||
+    bastionArmImage.naturalWidth === 0
+  ) return;
+
+  const armWidth = W * BASTION_ARM_WIDTH_RATIO;
+  const scaleX = bastionArmImage.naturalWidth / 512;
+  const scaleY = bastionArmImage.naturalHeight / 1536;
+
+  function drawPart(part, x, y, w, h) {
+    ctx.drawImage(
+      bastionArmImage,
+      part.x * scaleX,
+      part.y * scaleY,
+      part.w * scaleX,
+      part.h * scaleY,
+      x, y, w, h
+    );
+  }
+
+  for (const arm of bastionArms) {
+    const base = getBastionArmBase(arm, W);
+
+    const segmentHeight = armWidth * 474 / 320;
+    const tipHeight = armWidth * 468 / 320;
+    const baseHeight = armWidth * 594 / 512;
+
+    ctx.save();
+    ctx.translate(base.x, base.y);
+    ctx.rotate(arm.angle - Math.PI / 2);
+
+    // 連結装甲
+    for (
+      let y = 0;
+      y < arm.length;
+      y += segmentHeight * 0.9
+    ) {
+      drawPart(
+        BASTION_ARM_SPRITES.segment,
+        -armWidth / 2,
+        y,
+        armWidth,
+        segmentHeight
+      );
+    }
+
+    // 先端
+    drawPart(
+      BASTION_ARM_SPRITES.tip,
+      -armWidth / 2,
+      arm.length,
+      armWidth,
+      tipHeight
+    );
+
+    // 基部
+    drawPart(
+      BASTION_ARM_SPRITES.base,
+      -armWidth / 2,
+      -baseHeight / 2,
+      armWidth,
+      baseHeight
+    );
+
+    ctx.restore();
+  }
+}
+
+// =========================
+// 描画
+// =========================
+// PRISM 弾幕描画
+function drawPrismBullets() {
+  ctx.save();
+
+  ctx.fillStyle = PRISM_CONFIG.bulletColor;
+
+  for (const b of prismBullets) {
+    if (b.dead) continue;
+
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// PRISM パーティクル描画
+function drawPrismParticles() {
+  ctx.save();
+
+  ctx.fillStyle = '#ccf5ff';
+  ctx.shadowColor = '#66ccff';
+  ctx.shadowBlur = 6;
+
+  for (const p of prismParticles) {
+    ctx.globalAlpha = p.life / p.maxLife;
+
+    ctx.beginPath();
+    ctx.arc(
+      p.x,
+      p.y,
+      p.size,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// PRISM 機体描画
+function drawPrism() {
+  if (
+    !prismImage.complete ||
+    prismImage.naturalWidth === 0
+  ) return;
+
+  const scale = Math.min(
+    42 / prismImage.naturalWidth,
+    52 / prismImage.naturalHeight
+  );
+
+  const width = prismImage.naturalWidth * scale;
+  const height = prismImage.naturalHeight * scale;
+
+  for (const unit of prismUnits) {
+    ctx.save();
+
+    ctx.translate(unit.x, unit.y);
+    ctx.rotate(unit.angle);
+
+    if (unit.mirrored) {
+  ctx.scale(-1, 1);
+}
+
+// 被弾時の白色点滅
+if (
+  unit.hitTimer > 0 &&
+  Math.floor(unit.hitTimer * 40) % 2 === 0
+) {
+  ctx.filter = 'brightness(0) invert(1)';
+}
+
+ctx.drawImage(
+      prismImage,
+      -width / 2,
+      -height / 2,
+      width,
+      height
+    );
+
+    ctx.restore();
+  }
+}
+
+// PHOTON 結晶核の描画
+function drawPhoton() {
+  if (!boss || boss.id !== 'photon') return;
+
+  // 瞬間移動中の完全消失
+  if (photonState === 'warp_hidden') return;
+  
+  const image =
+    photonForm === 'single'
+      ? photonSingleImage
+      : photonForm === 'cluster'
+        ? photonClusterImage
+        : photonRoughImage;
+
+  if (!image.complete || image.naturalWidth === 0) return;
+
+    // 出現演出の進行度
+  const introProgress = photonState === 'intro'
+    ? Math.max(0, Math.min(1, 1 - photonIntroTimer / 3))
+    : 1;
+
+    let introScale = Math.max(0.02, introProgress);
+  let warpGlow = 1;
+
+  // 瞬間移動直前の演出
+  if (photonState === 'warp_pre') {
+    const progress = Math.max(
+      0, Math.min(1, 1 - photonWarpPhaseTimer)
+    );
+
+    if (progress < 0.8) {
+      warpGlow = 1 + progress / 0.8 * 0.5;
+    } else {
+      const collapse = (progress - 0.8) / 0.2;
+
+      introScale = Math.max(0.02, 1 - collapse);
+            warpGlow = 1.5;
+    }
+
+  // 瞬間移動後の再出現演出
+  } else if (photonState === 'warp_post') {
+    const progress = Math.max(
+      0, Math.min(1, 1 - photonWarpPhaseTimer)
+    );
+
+    if (progress < 0.2) {
+      introScale = Math.max(0.02, progress / 0.2);
+      warpGlow = 1.5;
+    } else {
+      introScale = 1;
+      warpGlow = 1.5 - (progress - 0.2) / 0.8 * 0.5;
+    }
+  }
+
+  const maxSize = W * 0.2 * introScale;
+
+  const scale = Math.min(
+    maxSize / image.naturalWidth,
+    maxSize / image.naturalHeight
+  );
+
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+
+      ctx.save();
+
+  // 出現時の光粒子収束演出
+  if (photonState === 'intro') {
+    ctx.save();
+
+    for (let i = 0; i < 32; i++) {
+      const angle = i * Math.PI * 2 / 32 + Math.sin(i * 7.3) * 0.3;
+
+      const progress =
+        (introProgress * 3 + i / 32) % 1;
+
+      const distance =
+        W * 0.4 * (1 - progress);
+
+      const x = boss.x + Math.cos(angle) * distance;
+      const y = boss.y + Math.sin(angle) * distance;
+
+      ctx.globalAlpha =
+        Math.sin(progress * Math.PI) * 0.9;
+
+      ctx.fillStyle = '#ddf5ff';
+      ctx.shadowColor = '#66ccff';
+      ctx.shadowBlur = 10;
+      
+      // 攻撃開始時の閃光
+if (photonFlashTimer > 0) {
+  const flash = photonFlashTimer / 0.2;
+
+  ctx.shadowBlur += 35 * flash;
+}
+
+      ctx.beginPath();
+      ctx.arc(x, y, 1.5 + progress * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // 2秒周期の脈動
+  const pulse = Math.sin(elapsed * Math.PI);
+        // 被弾時の発光減衰
+  const hitGlow = 1 - (photonHitTimer / 0.15) * 0.6;
+
+  const glowRadius =
+    W * 0.175 * (1 + pulse * 0.05)
+    * introScale * warpGlow * hitGlow;
+
+  // 本体周囲の発光
+  const glow = ctx.createRadialGradient(
+    boss.x, boss.y, 0,
+    boss.x, boss.y, glowRadius
+  );
+
+  glow.addColorStop(0, 'rgba(230, 250, 255, 1)');
+  glow.addColorStop(0.35, 'rgba(140, 220, 255, 0.8)');
+  glow.addColorStop(0.7, 'rgba(70, 160, 255, 0.3)');
+  glow.addColorStop(1, 'rgba(40, 100, 255, 0)');
+
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(boss.x, boss.y, glowRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 結晶核の発光
+  ctx.shadowColor = '#aaddff';
+    ctx.shadowBlur = (20 + pulse * 5) * hitGlow;
+
+  ctx.drawImage(
+    image,
+    boss.x - drawWidth / 2,
+    boss.y - drawHeight / 2,
+    drawWidth,
+        drawHeight
+  );
+
+  ctx.restore();
+
+  // 被弾時の光粒子の描画
+  ctx.save();
+
+  ctx.fillStyle = '#ddf5ff';
+  ctx.shadowColor = '#66ccff';
+  ctx.shadowBlur = 8;
+
+  for (const p of photonParticles) {
+    ctx.globalAlpha = Math.min(1, p.life / 0.3);
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// PHOTON 光柱の描画
+function drawPhotonPillars() {
+  ctx.save();
+
+    for (const p of photonPillars) {
+    if (
+      p.type !== 'converging' &&
+      p.type !== 'moving'
+    ) continue;
+
+    const left = p.x - p.width / 2;
+
+    const gradient = ctx.createLinearGradient(
+      left, 0,
+      left + p.width, 0
+    );
+
+    gradient.addColorStop(0, 'rgba(70, 170, 255, 0)');
+    gradient.addColorStop(0.2, 'rgba(100, 210, 255, 0.7)');
+    gradient.addColorStop(0.5, '#ffffff');
+    gradient.addColorStop(0.8, 'rgba(100, 210, 255, 0.7)');
+    gradient.addColorStop(1, 'rgba(70, 170, 255, 0)');
+
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = gradient;
+
+    ctx.shadowColor = '#88ddff';
+    ctx.shadowBlur = 15;
+
+        const height = p.type === 'moving'
+      ? p.height
+      : H;
+
+    ctx.fillRect(left, 0, p.width, height);
+  }
+
+  ctx.restore();
+}
+
+// PHOTON 光弾の描画
+function drawPhotonBullets() {
+  ctx.save();
+
+  ctx.shadowColor = '#66ccff';
+  ctx.shadowBlur = 12;
+
+  for (const b of photonBullets) {
+  if (b.dead) continue;
+
+  // 停滞中の発光演出
+  if (b.type === 'stagnant' && !b.released) {
+    const progress = Math.max(
+      0,
+      Math.min(1, 1 - b.waitTimer / 1.5)
+    );
+
+    ctx.shadowBlur = 5 + 25 * progress;
+    ctx.globalAlpha = 0.4 + 0.6 * progress;
+  } else {
+    ctx.shadowBlur = 12;
+    ctx.globalAlpha = 1;
+  }
+
+  // 光弾の外側
+    ctx.fillStyle = '#66ccff';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 光弾の中心
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r * 0.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// PHOTON 光球の描画
+function drawPhotonOrbs() {
+  ctx.save();
+
+  for (const orb of photonOrbs) {
+    if (orb.dead) continue;
+    
+    // 発射後の残光描画
+if (orb.phase === 'flying') {
+  drawPhotonOrbTrail(orb);
+}
+
+// チャージ中の演出
+if (orb.phase === 'charging') {
+  drawPhotonOrbParticles(orb);
+}
+
+    const progress = orb.phase === 'charging'
+      ? Math.max(0, Math.min(
+          1, 1 - orb.chargeTimer / orb.chargeTime
+        ))
+      : 1;
+
+    const gradient = ctx.createRadialGradient(
+      orb.x, orb.y, 0,
+      orb.x, orb.y, orb.r
+    );
+
+    gradient.addColorStop(0, '#ffffff');
+    gradient.addColorStop(0.5, '#ddf5ff');
+    gradient.addColorStop(0.8, '#66ccff');
+    gradient.addColorStop(1, 'rgba(40,160,255,0.2)');
+
+    ctx.globalAlpha = 0.3 + progress * 0.7;
+    ctx.shadowColor = '#66ccff';
+    ctx.shadowBlur = 10 + progress * 30;
+
+// 発射直後の閃光演出
+if (orb.flashTimer > 0) {
+  const flash = orb.flashTimer / 0.15;
+
+  ctx.shadowBlur += 40 * flash;
+}
+
+ctx.fillStyle = gradient;
+
+    ctx.beginPath();
+    ctx.arc(
+      orb.x, orb.y, orb.r,
+      0, Math.PI * 2
+    );
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// PHOTON 光球の集束粒子描画
+function drawPhotonOrbParticles(orb) {
+  ctx.save();
+
+  ctx.fillStyle = '#ddf5ff';
+  ctx.shadowColor = '#66ccff';
+  ctx.shadowBlur = 8;
+  ctx.globalAlpha = 0.9;
+
+  for (const p of orb.particles) {
+    ctx.beginPath();
+    ctx.arc(
+      p.x, p.y, p.size,
+      0, Math.PI * 2
+    );
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// PHOTON 光球の発射予告線
+function drawPhotonOrbWarning(orb) {
+  if (orb.phase !== 'charging') return;
+
+  const length = Math.hypot(W, H) * 2;
+
+  ctx.save();
+
+  ctx.strokeStyle = '#66ccff';
+  ctx.globalAlpha = 0.5;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
+
+  ctx.beginPath();
+  ctx.moveTo(orb.x, orb.y);
+  ctx.lineTo(
+    orb.x + Math.cos(orb.angle) * length,
+    orb.y + Math.sin(orb.angle) * length
+  );
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// PHOTON 光球の残光描画
+function drawPhotonOrbTrail(orb) {
+  ctx.save();
+
+  ctx.fillStyle = '#66ccff';
+  ctx.shadowColor = '#66ccff';
+  ctx.shadowBlur = 15;
+
+  for (const t of orb.trail) {
+    const progress = Math.max(
+      0, Math.min(1, t.life / 0.2)
+    );
+
+    ctx.globalAlpha = progress * 0.25;
+
+    ctx.beginPath();
+    ctx.arc(
+      t.x,
+      t.y,
+      orb.r * progress,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawBackground() {
+  ctx.fillStyle =
+  gameMode === 'boss' && selectedBossDifficulty === 'EXPERT'
+    ? '#3b1018'
+    : '#07111f';
+  ctx.fillRect(0, 0, W, H);
+  
+  for (let i = 0; i < 35; i++) {
+    const x = (i * 97) % W;
+    const y = (i * 173 + elapsed * 20) % H;
+    ctx.fillStyle = 'rgba(210,235,255,.45)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+}
+
+// =========================
+// 電磁防壁の破壊粒子を描画
+// =========================
+function drawShieldParticles() {
+  ctx.save();
+
+  for (const p of shieldParticles) {
+    // 寿命に応じて透明になる
+    const alpha = Math.max(0, p.life / p.maxLife);
+
+    ctx.fillStyle = `rgba(100, 220, 255, ${alpha})`;
+    ctx.shadowColor = '#66ddff';
+    ctx.shadowBlur = 8;
+
+    ctx.fillRect(
+      p.x - p.size / 2,
+      p.y - p.size / 2,
+      p.size,
+      p.size
+    );
+  }
+
+  ctx.restore();
+}
+
+// =========================
+// 電磁防壁の描画
+// =========================
+function drawShield() {
+  if (shieldHp <= 0) return;
+
+  ctx.save();
+
+  // 展開直後の発光の強さ（0〜1）
+  const flash = Math.min(1, shieldFlashTimer / 0.4);
+
+  // 防壁本体
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, 24, 0, Math.PI * 2);
+
+  ctx.fillStyle = `rgba(60, 200, 255, ${0.15 + flash * 0.35})`;
+  ctx.fill();
+
+  // 防壁の輪郭
+  ctx.strokeStyle = `rgba(100, 220, 255, ${0.85 + flash * 0.15})`;
+  ctx.lineWidth = 2 + flash * 2;
+
+  // 展開時だけ発光
+  ctx.shadowColor = '#66ddff';
+  ctx.shadowBlur = flash * 25;
+
+  ctx.stroke();
+
+  // 展開時に外側へ広がる光のリング
+  if (flash > 0) {
+    const radius = 24 + (1 - flash) * 18;
+
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(130, 230, 255, ${flash * 0.8})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawPlayer() {
+  if (invincibleTimer > 0 && Math.floor(invincibleTimer * 12) % 2 === 0) return;
+
+  const width = 42;
+  const height = 52;
+  
+    if (
+    selectedSkin === 'experimental' ||
+    selectedSkin === 'organic' ||
+    selectedSkin === 'special' ||
+    selectedSkin === 'saucer' ||
+    selectedSkin === 'heavyArmor' ||
+    selectedSkin === 'highMobility' ||
+    selectedSkin === 'heavyArmed'
+  ) {
+    if (!playerImage.complete || playerImage.naturalWidth === 0) return;
+
+    const maxWidth = width;
+    const maxHeight = height;
+
+    const scale = Math.min(
+      maxWidth / playerImage.naturalWidth,
+      maxHeight / playerImage.naturalHeight
+    );
+
+    const drawWidth = playerImage.naturalWidth * scale;
+    const drawHeight = playerImage.naturalHeight * scale;
+
+    ctx.drawImage(
+      playerImage,
+      player.x - drawWidth / 2,
+      player.y - drawHeight / 2,
+      drawWidth,
+      drawHeight
+    );
+    return;
+  }
+
+  if (selectedSkin === 'stealth') {
+    if (!stealthImage.complete || stealthImage.naturalWidth === 0) return;
+
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(Math.PI);
+
+    ctx.drawImage(
+      stealthImage,
+      48, 26, 238, 290,
+      -width / 2, -height / 2,
+      width, height
+    );
+
+    ctx.restore();
+    return;
+  }
+
+  if (!playerImage.complete || playerImage.naturalWidth === 0) return;
+
+  ctx.drawImage(
+    playerImage,
+    player.x - width / 2,
+    player.y - height / 2,
+    width,
+    height
+  );
+}
+
+function drawEnemy(e) {
+  ctx.save();
+
+  const img = enemyImages[e.type];
+
+  if (img && img.complete && img.naturalWidth > 0) {
+    let w = 42;
+    let h = 56;
+
+    // CHARGERは少し大きく表示
+    if (e.type === 'charger') {
+      w = 54;
+      h = 62;
+    }
+
+    // 画像は下向きのため回転させない
+    ctx.drawImage(
+      img,
+      e.x - w / 2,
+      e.y - h / 2,
+      w,
+      h
+    );
+  }
+
+  ctx.restore();
+}
+function drawGuard(m) {
+  const img = enemyImages.guard;
+
+  if (img && img.complete && img.naturalWidth > 0) {
+    const w = 42;
+    const h = 42;
+
+    ctx.drawImage(
+      img,
+      m.x - w / 2,
+      m.y - h / 2,
+      w,
+      h
+    );
+  }
+}
+function draw() {
+  syncState();
+
+  drawBackground();
+  if (!player) return;
+  // プレイヤー弾
+  ctx.fillStyle = '#9cecff';
+  for (const b of playerBullets) {
+    ctx.fillRect(b.x - 2, b.y - 9, 4, 18);
+  }
+    // 敵弾
+  ctx.fillStyle = '#ff3030';
+  for (const b of enemyBullets) {
+    ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+  }
+    // ボスの赤いビーム
+  ctx.save();
+  ctx.strokeStyle = '#ff2020';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+
+  for (const b of bossBeams) {
+    const length = b.length;
+    const dx = b.vx / Math.hypot(b.vx, b.vy);
+    const dy = b.vy / Math.hypot(b.vx, b.vy);
+
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(
+      b.x + dx * length,
+      b.y + dy * length
+    );
+    ctx.stroke();
+  }
+
+  ctx.restore();
+  enemies.forEach(drawEnemy);
+  guardGroups.forEach(g => g.members.filter(m => m.alive).forEach(drawGuard));
+    // ボスの触手
+if (gameMode === 'boss' && boss) {
+  for (let i = 0; i < bossTentacles.length; i++) {
+    const t = bossTentacles[i];
+
+    const img = i % 2 === 0
+      ? tentacleImageA
+      : tentacleImageB;
+
+    if (img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(
+        img,
+        t.x - 12,
+        0,
+        24,
+        t.length
+      );
+    }
+  }
+}
+if (gameMode === 'boss' && boss) {
+      // ボス画像表示
+if (boss.id === 'prism') {
+  drawPrism();
+  drawPrismParticles();
+  drawPrismBullets();
+} else if (boss.id === 'photon') {
+  drawPhoton();
+  drawPhotonPillars();
+  drawPhotonBullets();
+  drawPhotonOrbs();
+} else {
+
+const currentBossImage =
+  boss.id === 'bastion'
+    ? bastionBossImage
+    : boss.id === 'dreadnought'
+      ? dreadnoughtBossImage
+      : bossImage;
+
+if (currentBossImage.complete && currentBossImage.naturalWidth > 0) {
+    const aspectRatio =
+    currentBossImage.naturalHeight / currentBossImage.naturalWidth;
+
+  const imageWidth = boss.id === 'bastion'
+    ? Math.min(W * 0.45, H * 0.25 / aspectRatio)
+    : W * 1.25;
+
+  const imageHeight = imageWidth * aspectRatio;
+  
+  ctx.drawImage(
+    currentBossImage,
+    (W - imageWidth) / 2,
+    boss.y - imageHeight / 2,
+    imageWidth,
+        imageHeight
+  );
+}
+}
+
+// BASTION アーム・ミサイルの描画
+if (boss.id === 'bastion') {
+  drawBastionArms();
+  drawBastionMissiles();
+}
+
+// BASTION 装甲破壊パーティクルの描画
+if (boss.id === 'bastion') {
+  ctx.save();
+
+  for (const p of bastionArmorParticles) {
+    ctx.globalAlpha = Math.min(1, p.life * 2);
+    ctx.fillStyle = p.color;
+
+    ctx.fillRect(
+      p.x - p.size / 2,
+      p.y - p.size / 2,
+      p.size,
+      p.size
+    );
+  }
+
+  ctx.restore();
+}
+
+// BASTION 回転装甲の描画
+if (
+  boss.id === 'bastion' &&
+  bastionArmorImage.complete &&
+  bastionArmorImage.naturalWidth > 0
+) {
+  const orbitRadius = boss.w * 0.65;
+  const armorWidth = orbitRadius * 1.1;
+  const armorHeight =
+    armorWidth * bastionArmorImage.naturalHeight /
+    bastionArmorImage.naturalWidth;
+
+    for (const armor of bastionArmors) {
+    if (armor.destroyed) {
+      // 再生1秒前から再構築演出
+      if (armor.regenTimer <= 1) {
+        const progress = 1 - armor.regenTimer;
+
+        const angle =
+          bastionArmorAngle +
+          armor.index * Math.PI * 2 / BASTION_ARMOR_COUNT;
+
+        const x = boss.x + Math.cos(angle) * orbitRadius;
+        const y = boss.y + Math.sin(angle) * orbitRadius;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle + Math.PI / 2);
+
+        // 再構築中の発光
+        ctx.globalAlpha = progress * 0.8;
+        ctx.shadowColor = '#ff7700';
+        ctx.shadowBlur = 15;
+
+        ctx.drawImage(
+          bastionArmorImage,
+          -armorWidth / 2,
+          -armorHeight / 2,
+          armorWidth,
+          armorHeight
+        );
+
+        // 集まってくる金属片
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+
+        for (let i = 0; i < 12; i++) {
+          const direction = i * Math.PI * 2 / 12;
+          const distance = armorWidth * (1.5 - progress * 1.5);
+
+          ctx.fillStyle = i % 3 === 0
+            ? '#ff9922'
+            : '#71665b';
+
+          ctx.fillRect(
+            Math.cos(direction) * distance - 2,
+            Math.sin(direction) * distance - 2,
+            4,
+            4
+          );
+        }
+
+        ctx.restore();
+      }
+
+      continue;
+    }
+
+// 装甲の残り耐久率
+const hpRatio = armor.hp / armor.maxHp;
+
+let damageStage = 0;
+
+if (hpRatio <= 0.25) {
+  damageStage = 3;
+} else if (hpRatio <= 0.50) {
+  damageStage = 2;
+} else if (hpRatio <= 0.75) {
+  damageStage = 1;
+}
+
+    const angle =
+      bastionArmorAngle +
+      armor.index * Math.PI * 2 / BASTION_ARMOR_COUNT;
+
+    const x = boss.x + Math.cos(angle) * orbitRadius;
+    const y = boss.y + Math.sin(angle) * orbitRadius;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle + Math.PI / 2);
+
+    ctx.drawImage(
+      bastionArmorImage,
+      -armorWidth / 2,
+      -armorHeight / 2,
+      armorWidth,
+      armorHeight
+    );
+
+    // 装甲の亀裂
+    if (damageStage >= 1) {
+      ctx.strokeStyle = '#29201c';
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(-armorWidth * 0.18, -armorHeight * 0.25);
+      ctx.lineTo(-armorWidth * 0.05, -armorHeight * 0.08);
+      ctx.lineTo(-armorWidth * 0.12, armorHeight * 0.05);
+      ctx.lineTo(armorWidth * 0.02, armorHeight * 0.18);
+      ctx.stroke();
+    }
+
+    // 深刻な装甲損傷
+    if (damageStage >= 2) {
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.moveTo(armorWidth * 0.22, -armorHeight * 0.20);
+      ctx.lineTo(armorWidth * 0.08, -armorHeight * 0.02);
+      ctx.lineTo(armorWidth * 0.18, armorHeight * 0.10);
+      ctx.lineTo(armorWidth * 0.05, armorHeight * 0.28);
+      ctx.stroke();
+    }
+    
+        // 装甲内部の発光と火花
+    if (damageStage >= 3) {
+      ctx.save();
+
+      const glow = 0.6 + Math.sin(elapsed * 8) * 0.3;
+
+      ctx.globalAlpha = glow;
+      ctx.strokeStyle = '#ff7722';
+      ctx.shadowColor = '#ff5500';
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.moveTo(-armorWidth * 0.12, -armorHeight * 0.15);
+      ctx.lineTo(armorWidth * 0.05, 0);
+      ctx.lineTo(-armorWidth * 0.03, armorHeight * 0.20);
+      ctx.stroke();
+
+      // 断続的な火花
+      if (Math.sin(elapsed * 15 + armor.index) > 0.7) {
+        ctx.fillStyle = '#ffcc66';
+
+        for (let i = 0; i < 4; i++) {
+  const sx =
+    Math.sin(elapsed * 12 + armor.index * 3 + i * 5) *
+    armorWidth * 0.3;
+
+  const sy =
+    Math.cos(elapsed * 14 + armor.index * 2 + i * 4) *
+    armorHeight * 0.3;
+
+  ctx.fillRect(sx, sy, 2, 2);
+}
+      }
+
+      ctx.restore();
+    }
+    
+    ctx.restore();
+  }
+}
+
+  // DREADNOUGHT 主砲レーザー
+  if (boss.id === 'dreadnought') {
+    const laser = dreadnoughtLaser;
+    const cannonX = boss.x;
+    const cannonY = boss.y + 45;
+
+    // チャージ中の発光
+    if (laser.charging) {
+      const chargeRatio = 1 - laser.chargeTimer / 2;
+      const radius = 6 + chargeRatio * 12;
+
+      ctx.save();
+      ctx.globalAlpha = 0.5 + chargeRatio * 0.5;
+      ctx.fillStyle = '#ff3344';
+      ctx.shadowColor = '#ff2020';
+      ctx.shadowBlur = 12 + chargeRatio * 25;
+
+      ctx.beginPath();
+      ctx.arc(cannonX, cannonY, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // レーザー照射中
+    if (laser.firing) {
+      const length = Math.hypot(W, H) * 1.5;
+      const endX = cannonX + laser.directionX * length;
+      const endY = cannonY + laser.directionY * length;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+
+      ctx.strokeStyle = '#ff3344';
+      ctx.lineWidth = 60;
+      ctx.shadowColor = '#ff2020';
+      ctx.shadowBlur = 25;
+      ctx.beginPath();
+      ctx.moveTo(cannonX, cannonY);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 16;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(cannonX, cannonY);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+  
+  // ビーム発射前の赤い予告光
+  if (boss && boss.id === 'taint' && bossBeamWarning && !bossBeamWarning.firing) {
+    ctx.fillStyle = '#ff2020';
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y + 45, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+     // プレイヤー機体
+  drawPlayer();
+
+  // 電磁防壁
+  drawShield();
+
+  // 防壁破壊時の粒子
+  drawShieldParticles();
+  
+  // ボスHPバー
+  if (gameMode === 'boss' && boss) {
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText(boss.name, 20, 54);
+    const barWidth = W - 40;
+    const barHeight = 10;
+    const ratio = Math.max(0, boss.hp / boss.maxHp);
+
+    ctx.fillStyle = '#333';
+    ctx.fillRect(20, 62, barWidth, barHeight);
+
+    ctx.fillStyle = '#4fc5e8';
+    ctx.fillRect(20, 62, barWidth * ratio, barHeight);
+
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(20, 62, barWidth, barHeight);
+  }
+  
+  // HUD
+ctx.fillStyle = '#ff3333';
+ctx.font = 'bold 18px system-ui';
+ctx.textAlign = 'left';
+ctx.fillText('♥ '.repeat(player.hp), 14, 30);
+
+ctx.fillStyle = '#fff';
+ctx.textAlign = 'right';
+    ctx.fillText(`TIME ${formatTime(elapsed)}`, W - 14, 28);
+  if (gameMode === 'score') {
+    ctx.fillText(`SCORE ${score}`, W - 14, 52);
+  }
+}
+  return {
+    draw
+  };
+};
