@@ -4929,11 +4929,16 @@ if (hpRatio <= 0.25) {
         ctx.fillStyle = '#ffcc66';
 
         for (let i = 0; i < 4; i++) {
-          const sx = (Math.random() - 0.5) * armorWidth * 0.6;
-          const sy = (Math.random() - 0.5) * armorHeight * 0.6;
+  const sx =
+    Math.sin(elapsed * 12 + armor.index * 3 + i * 5) *
+    armorWidth * 0.3;
 
-          ctx.fillRect(sx, sy, 2, 2);
-        }
+  const sy =
+    Math.cos(elapsed * 14 + armor.index * 2 + i * 4) *
+    armorHeight * 0.3;
+
+  ctx.fillRect(sx, sy, 2, 2);
+}
       }
 
       ctx.restore();
