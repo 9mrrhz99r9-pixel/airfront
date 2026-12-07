@@ -5092,7 +5092,7 @@ function loop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.04);
   lastTime = now;
   update(dt);
-  draw();
+  renderer.draw();
   if (state === 'playing') requestAnimationFrame(loop);
 }
 
