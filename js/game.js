@@ -3636,11 +3636,11 @@ if (
     if (damaged) {
   if (shieldHp > 0) {
     // 電磁防壁でダメージを吸収
-    absorbShieldDamage();
+    shieldSystem.absorbShieldDamage();
 
   } else if (invincibleTimer <= 0) {
     // 緊急回避システムの判定
-    const evaded = tryEmergencyEvasion();
+    const evaded = shieldSystem.tryEmergencyEvasion();
 
     // 回避失敗時のみHP減少
     if (!evaded) {
