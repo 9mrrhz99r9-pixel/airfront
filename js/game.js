@@ -2815,6 +2815,7 @@ function updateBastionBossSize() {
 }
 
 function update(dt) {
+  updateBastionBossSize();
   
     // BASTION 装甲破壊パーティクルの更新
   for (const p of bastionArmorParticles) {
@@ -4742,11 +4743,6 @@ if (currentBossImage.complete && currentBossImage.naturalWidth > 0) {
     : W * 1.25;
 
   const imageHeight = imageWidth * aspectRatio;
-  
-    if (boss.id === 'bastion') {
-    boss.w = imageWidth;
-    boss.h = imageHeight;
-  }
   
   ctx.drawImage(
     currentBossImage,
