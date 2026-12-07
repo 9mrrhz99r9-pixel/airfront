@@ -2162,23 +2162,6 @@ let shieldFlashTimer = 0;
 // 戦闘開始時のアタッチメント情報
 let battleAttachment = null;
 
-// 防壁が攻撃を吸収
-function absorbShieldDamage() {
-  if (shieldHp <= 0) return false;
-
-  shieldHp--;
-
-  if (shieldHp <= 0) {
-    shieldHp = 0;
-    shieldCooldown = shieldCooldownTime;
-
-    // 防壁破壊時の粒子エフェクト
-    createShieldBreakEffect();
-  }
-
-  return true;
-}
-
 function resetGame() {
   // 戦闘開始時の装備を固定
   battleAttachment = equippedAttachment
