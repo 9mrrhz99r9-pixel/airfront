@@ -17,6 +17,7 @@ window.createEnemySystem = function (getState) {
   }
 
   function activeEnemyCount() {
+  syncState();
     return enemies.length + guardGroups.reduce(
       (sum, group) =>
         sum + group.members.filter(m => m.alive).length,
@@ -25,12 +26,14 @@ window.createEnemySystem = function (getState) {
   }
 
   function currentEnemyLimit() {
+  syncState();
     return CONFIG.enemyInitialLimit +
       Math.floor(elapsed / CONFIG.enemyLimitInterval) *
       CONFIG.enemyLimitIncrease;
   }
 
   function currentSpawnInterval() {
+  syncState();
     return Math.max(
       CONFIG.enemySpawnMin,
       CONFIG.enemySpawnInterval -
@@ -40,6 +43,7 @@ window.createEnemySystem = function (getState) {
   }
 
   function spawnEnemy() {
+  syncState();
     const roll = Math.random();
 
     if (roll < 0.43) {
@@ -56,6 +60,7 @@ window.createEnemySystem = function (getState) {
   }
 
   function makeEnemy(type, x) {
+  syncState();
     const size = type === 'guard' ? 25 : 30;
 
     return {
@@ -83,6 +88,7 @@ window.createEnemySystem = function (getState) {
   }
 
   function spawnGuardGroup() {
+  syncState();
     const count = Math.min(
       CONFIG.guardGroupSize,
       currentEnemyLimit() - activeEnemyCount()
@@ -119,6 +125,7 @@ window.createEnemySystem = function (getState) {
   }
 
   function spawnDreadnoughtGuards() {
+  syncState();
     for (const side of [-1, 1]) {
       const count = 3 + Math.floor(Math.random() * 3);
       const spacing = 34;
