@@ -2789,10 +2789,11 @@ for (const angle of angles) {
   // 難易度に応じた敵出現
 if (gameMode === 'score') {
   spawnTimer -= dt;
-  if (spawnTimer <= 0 && activeEnemyCount() < currentEnemyLimit()) {
-    spawnEnemy();
-    spawnTimer = currentSpawnInterval();
-  }
+  if (spawnTimer <= 0 &&
+    enemySystem.activeEnemyCount() < enemySystem.currentEnemyLimit()) {
+  enemySystem.spawnEnemy();
+  spawnTimer = enemySystem.currentSpawnInterval();
+}
 }
 
   // プレイヤー弾
@@ -3061,7 +3062,7 @@ if (gameMode === 'boss' && boss && boss.active && boss.id === 'dreadnought') {
   dreadnoughtGuardTimer -= dt;
 
 if (dreadnoughtGuardTimer <= 0) {
-  spawnDreadnoughtGuards();
+  enemySystem.spawnDreadnoughtGuards();
   dreadnoughtGuardTimer = 8;
 }
 
@@ -3263,7 +3264,7 @@ bossTentacles = bossTentacles.filter(t => t.alive);
     }
   } else if (e.type === 'splitter' && !e.isSplitterChild) {
     for (const direction of [-1, 1]) {
-      const child = makeEnemy('splitter', e.x);
+      const child = enemySystem.makeEnemy('splitter', e.x);
 
       child.x = e.x;
       child.y = e.y;
