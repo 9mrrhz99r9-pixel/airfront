@@ -3775,6 +3775,26 @@ if (
   guardGroups = guardGroups.filter(g => g.members.some(m => m.alive));
 }
 
+// 電磁防壁・緊急回避システムの初期化
+const shieldSystem = window.createShieldSystem(
+  () => ({
+    battleAttachment,
+    player,
+    shieldHp,
+    shieldMaxHp,
+    shieldCooldown,
+    shieldCooldownTime,
+    shieldFlashTimer
+  }),
+  values => {
+    if (values.shieldHp !== undefined) shieldHp = values.shieldHp;
+    if (values.shieldMaxHp !== undefined) shieldMaxHp = values.shieldMaxHp;
+    if (values.shieldCooldown !== undefined) shieldCooldown = values.shieldCooldown;
+    if (values.shieldCooldownTime !== undefined) shieldCooldownTime = values.shieldCooldownTime;
+    if (values.shieldFlashTimer !== undefined) shieldFlashTimer = values.shieldFlashTimer;
+  }
+);
+
 // 描画機能の初期化
 const renderer = window.createRenderer(() => ({
   ctx, W, H, elapsed,
