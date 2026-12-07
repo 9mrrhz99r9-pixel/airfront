@@ -3805,6 +3805,16 @@ const renderer = window.createRenderer(() => ({
   PRISM_CONFIG, getBastionArmBase, formatTime
 }));
 
+// 敵生成システムの初期化
+const enemySystem = window.createEnemySystem(() => ({
+  CONFIG,
+  enemies,
+  guardGroups,
+  elapsed,
+  W,
+  H
+}));
+
 // =========================
 // メインループ
 // =========================
