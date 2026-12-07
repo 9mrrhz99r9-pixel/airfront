@@ -3696,7 +3696,7 @@ if (
     for (const arm of bastionArms) {
       if (arm.phase === 'idle') continue;
 
-      const base = getBastionArmBase(arm);
+      const base = getBastionArmBase(arm, W);
       const dx = player.x - base.x;
       const dy = player.y - base.y;
 
