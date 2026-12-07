@@ -3706,7 +3706,8 @@ const renderer = window.createRenderer(() => ({
   photonFlashTimer, photonHitTimer,
   photonParticles, photonPillars,
   photonBullets, photonOrbs,
-  shieldHp, shieldFlashTimer, shieldParticles,
+  shieldHp, shieldFlashTimer,
+shieldParticles: shieldSystem.getParticles(),
   BASTION_ARM_WIDTH_RATIO,
   BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
   PRISM_CONFIG, getBastionArmBase, formatTime
