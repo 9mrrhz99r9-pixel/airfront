@@ -2606,10 +2606,10 @@ function update(dt) {
     bastionArmorParticles.filter(p => p.life > 0);
   
     // 電磁防壁の再展開タイマーを更新
-  updateShield(dt);
+  shieldSystem.updateShield(dt);
   
   // 防壁破壊エフェクトを更新
-  updateShieldParticles(dt);
+  shieldSystem.updateShieldParticles(dt);
   
   elapsed += dt;
   if (invincibleTimer > 0) invincibleTimer -= dt;
