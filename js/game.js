@@ -2793,6 +2793,27 @@ function spawnBossThirdTentacle(side) {
 // =========================
 // 更新処理
 // =========================
+// BASTIONのサイズ更新
+function updateBastionBossSize() {
+  if (!boss || boss.id !== 'bastion') return;
+
+  if (
+    !bastionBossImage.complete ||
+    bastionBossImage.naturalWidth === 0
+  ) return;
+
+  const aspectRatio =
+    bastionBossImage.naturalHeight /
+    bastionBossImage.naturalWidth;
+
+  boss.w = Math.min(
+    W * 0.45,
+    H * 0.25 / aspectRatio
+  );
+
+  boss.h = boss.w * aspectRatio;
+}
+
 function update(dt) {
   
     // BASTION 装甲破壊パーティクルの更新
