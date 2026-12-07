@@ -2220,10 +2220,7 @@ function resetGame() {
   firing = false;
 
   // 電磁防壁発生器を初期化
-  resetShield();
-  
-  // 前の戦闘の防壁破壊エフェクトを削除
-shieldParticles = [];
+shieldSystem.resetShield();
 
   boss = null;
   bossTentacles = [];
