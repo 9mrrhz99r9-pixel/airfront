@@ -1329,24 +1329,20 @@ if (
     break;
   }
 }
-        // ボスの触手との衝突
-if (
-  !damaged &&
-  gameMode === 'boss' &&
-  boss &&
-  boss.id === 'taint'
-) {
-  for (const t of bossTentacles) {
-    if (
-      Math.abs(player.x - t.x) < (shieldHp > 0 ? 21 : 14) &&
-      player.y >= 0 &&
-      player.y <= t.length
-    ) {
-      damaged = true;
-      break;
-    }
-  }
-}
+                // ボスの触手との衝突
+        if (
+          !damaged &&
+          gameMode === 'boss' &&
+          boss &&
+          boss.id === 'taint'
+        ) {
+          damaged = taintSystem.checkTentacleCollision(
+            player,
+            bossTentacles,
+            shieldHp
+          );
+        }
+        
             // ボスビームとの衝突
     if (
       !damaged &&
