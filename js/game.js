@@ -2872,9 +2872,9 @@ if (e.y < stopY) {
       boss.x = W / 2;
       boss.y = H * 0.18;
       boss.active = true;
-      updateBastionArms(dt);
-      updateBastionMissileAttack(dt);
-      updateBastionMissiles(dt);
+      bastionSystem.updateArms(dt);
+      bastionSystem.updateMissileAttack(dt);
+      bastionSystem.updateMissiles(dt);
 
       // 回転装甲の角度更新
       bastionArmorAngle += BASTION_ARMOR_ROTATION_SPEED * dt;
