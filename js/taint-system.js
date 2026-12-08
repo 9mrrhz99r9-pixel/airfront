@@ -48,8 +48,30 @@ window.createTaintSystem = function () {
     });
   }
 
-  return {
+  function updateTentacles(dt, bossTentacles) {
+    for (const t of bossTentacles) {
+      if (!t.retracting) {
+        t.length += t.speed * dt;
+
+        if (t.length >= t.maxLength) {
+          t.length = t.maxLength;
+          t.retracting = true;
+        }
+      } else {
+        t.length -= t.speed * dt;
+
+        if (t.length <= 0) {
+          t.alive = false;
+        }
+      }
+    }
+
+    return bossTentacles.filter(t => t.alive);
+  }
+  
+    return {
     spawnBossTentacles,
-    spawnBossThirdTentacle
+    spawnBossThirdTentacle,
+    updateTentacles
   };
 };
