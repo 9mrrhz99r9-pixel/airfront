@@ -161,11 +161,45 @@ window.createTaintSystem = function () {
     return bossBeams.filter(b => b.alive);
   }
   
+    function checkBeamCollision(player, bossBeams, shieldHp) {
+    for (const b of bossBeams) {
+      const length = Math.hypot(b.vx, b.vy);
+      const dx = b.vx / length;
+      const dy = b.vy / length;
+
+      const px = player.x - b.x;
+      const py = player.y - b.y;
+
+      const projection = Math.max(
+        0,
+        Math.min(
+          b.length,
+          px * dx + py * dy
+        )
+      );
+
+      const closestX = b.x + dx * projection;
+      const closestY = b.y + dy * projection;
+
+      if (
+        Math.hypot(
+          player.x - closestX,
+          player.y - closestY
+        ) < (shieldHp > 0 ? 26 : 19)
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+  
         return {
     spawnBossTentacles,
     spawnBossThirdTentacle,
     updateTentacles,
     updateBeamAttack,
-    updateBeamMovement
+    updateBeamMovement,
+    checkBeamCollision
   };
 };
