@@ -441,51 +441,6 @@ function stopPointer(e) {
 canvas.addEventListener('pointerup', stopPointer);
 canvas.addEventListener('pointercancel', stopPointer);
 
-// ボス触手の生成
-function spawnBossTentacles(side) {
-  // プレイヤーを狙う触手
-  bossTentacles.push({
-    x: player.x + side * 12,
-    length: 0,
-    maxLength: H + 50,
-    speed: 900,
-    retracting: false,
-    alive: true
-  });
-
-  // ランダム位置を狙う触手
-  const randomX = side === -1
-    ? Math.random() * (W / 2)
-    : W / 2 + Math.random() * (W / 2);
-
-  bossTentacles.push({
-    x: randomX,
-    y: boss.y + 40,
-    length: 0,
-    maxLength: H,
-    speed: 900,
-    retracting: false,
-    alive: true
-  });
-}
-
-// 3本目の触手
-function spawnBossThirdTentacle(side) {
-  const randomX = side === -1
-    ? Math.random() * (W / 2)
-    : W / 2 + Math.random() * (W / 2);
-
-  bossTentacles.push({
-    x: randomX,
-    y: boss.y + 40,
-    length: 0,
-    maxLength: H,
-    speed: 900,
-    retracting: false,
-    alive: true
-  });
-}
-
 // =========================
 // 更新処理
 // =========================
