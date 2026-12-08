@@ -2113,7 +2113,7 @@ if (selectedBoss.id === 'photon') {
 
 // PRISMの初期化
 if (selectedBoss.id === 'prism') {
-  resetPrism();
+  prismSystem.reset();
 }
 
 boss = {
@@ -2679,7 +2679,7 @@ if (e.y < stopY) {
     // ボスの登場
   if (gameMode === 'boss' && boss) {
     if (boss.id === 'prism') {
-      updatePrism(dt);
+      prismSystem.update(dt);
     } else if (boss.id === 'photon') {
       updatePhoton(dt);
 
@@ -3089,7 +3089,7 @@ if (boss.id === 'prism' && prismHitUnit) {
   prismHitUnit.hitTimer =
     PRISM_CONFIG.hitFlashDuration;
 
-  spawnPrismHitParticles(b.x, b.y);
+  prismSystem.spawnHitParticles(b.x, b.y);
 }
 
 // PHOTON 被弾演出
