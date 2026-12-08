@@ -58,9 +58,6 @@ let gameMode = 'score';
 let player, playerBullets, enemyBullets, enemies, guardGroups;
 let score = 0, elapsed = 0, spawnTimer = 0, fireTimer = 0;
 let boss = null;
-let bossTentacles = [];
-let bossBeams = [];
-let bossBeamTimer = 5;
 let dreadnoughtGuardTimer = 8;
 let dreadnoughtRainTimer = 0.4;
 
@@ -77,11 +74,6 @@ let dreadnoughtLaser = {
   firing: false
 };
 
-let bossBeamWarning = null;
-let leftTentacleTimer = 3;
-let rightTentacleTimer = 4.5;
-let leftThirdTentacleTimer = 6.5;
-let rightThirdTentacleTimer = 6.5;
 let invincibleTimer = 0, lastTime = 0;
 let pointerActive = false, firing = false;
 let bestScore = loadLocalBestScore();
