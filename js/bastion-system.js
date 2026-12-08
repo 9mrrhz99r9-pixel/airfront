@@ -1,0 +1,263 @@
+
+'use strict';
+
+// BASTION 専用システム
+window.createBastionSystem = function (getState, setState) {
+
+  // ミサイルの移動・誘導
+  function updateMissiles(dt) {
+    const {
+      bastionMissiles,
+      player,
+      W,
+      H
+    } = getState();
+
+    for (const missile of bastionMissiles) {
+      const targetAngle = Math.atan2(
+        player.y - missile.y,
+        player.x - missile.x
+      );
+
+      const minAngle = Math.PI / 6;
+      const maxAngle = Math.PI * 5 / 6;
+
+      const desiredAngle = Math.max(
+        minAngle,
+        Math.min(maxAngle, targetAngle)
+      );
+
+      const turnSpeed = 0.8;
+      const angleDiff = desiredAngle - missile.angle;
+
+      missile.angle += Math.max(
+        -turnSpeed * dt,
+        Math.min(turnSpeed * dt, angleDiff)
+      );
+
+      missile.x += Math.cos(missile.angle) * missile.speed * dt;
+      missile.y += Math.sin(missile.angle) * missile.speed * dt;
+
+      if (
+        missile.y > H + 80 ||
+        missile.x < -80 ||
+        missile.x > W + 80
+      ) {
+        missile.dead = true;
+      }
+    }
+
+    setState({
+      bastionMissiles: bastionMissiles.filter(
+        missile => !missile.dead
+      )
+    });
+  }
+
+  // ミサイルの生成
+  function spawnMissile() {
+    const {
+      boss,
+      bastionMissiles,
+      bastionMissileSide,
+      selectedBossDifficulty
+    } = getState();
+
+    const config =
+      BASTION_DIFFICULTY[selectedBossDifficulty];
+
+    bastionMissiles.push({
+      x: boss.x + boss.w * 0.4 * bastionMissileSide,
+      y: boss.y + boss.h * 0.2,
+      angle: Math.PI / 2,
+      speed: config.missileSpeed,
+      dead: false
+    });
+
+    setState({
+      bastionMissileSide: bastionMissileSide * -1
+    });
+  }
+
+  // ミサイルの発射制御
+  function updateMissileAttack(dt) {
+    const {
+      bastionMissileTimer,
+      bastionMissilesRemaining,
+      bastionMissileShotTimer,
+      selectedBossDifficulty
+    } = getState();
+
+    const config =
+      BASTION_DIFFICULTY[selectedBossDifficulty];
+
+    let nextTimer = bastionMissileTimer;
+    let remaining = bastionMissilesRemaining;
+    let shotTimer = bastionMissileShotTimer;
+
+    if (remaining === 0) {
+      nextTimer -= dt;
+
+      if (nextTimer <= 0) {
+        remaining = config.missileCount;
+        shotTimer = 0;
+      }
+    }
+
+    if (remaining > 0) {
+      shotTimer -= dt;
+
+      if (shotTimer <= 0) {
+        spawnMissile();
+        remaining--;
+
+        if (remaining === 0) {
+          nextTimer = BASTION_MISSILE_COOLDOWN;
+        } else {
+          shotTimer = BASTION_MISSILE_INTERVAL;
+        }
+      }
+    }
+
+    setState({
+      bastionMissileTimer: nextTimer,
+      bastionMissilesRemaining: remaining,
+      bastionMissileShotTimer: shotTimer
+    });
+  }
+
+  // アームの動作更新
+  function updateArms(dt) {
+    const {
+      bastionArms,
+      bastionNextArm,
+      bastionArmTimer,
+      selectedBossDifficulty,
+      player,
+      W,
+      H
+    } = getState();
+
+    const config =
+      BASTION_DIFFICULTY[selectedBossDifficulty];
+
+    let nextArm = bastionNextArm;
+    let nextTimer = bastionArmTimer;
+
+    for (const arm of bastionArms) {
+      const base = getBastionArmBase(arm, W);
+
+      if (arm.phase === 'idle') {
+        arm.angle = Math.atan2(
+          player.y - base.y,
+          player.x - base.x
+        );
+
+      } else if (arm.phase === 'extending') {
+        arm.timer += dt;
+
+        const progress = Math.min(
+          1,
+          arm.timer / BASTION_ARM_EXTEND_TIME
+        );
+
+        arm.length = arm.maxLength * progress;
+
+        if (progress >= 1) {
+          arm.phase = 'retracting';
+          arm.timer = 0;
+        }
+
+      } else if (arm.phase === 'retracting') {
+        arm.timer += dt;
+
+        const progress = Math.min(
+          1,
+          arm.timer / BASTION_ARM_RETRACT_TIME
+        );
+
+        arm.length = arm.maxLength * (1 - progress);
+
+        if (progress >= 1) {
+          arm.phase = 'idle';
+          arm.length = 0;
+          arm.timer = 0;
+
+          nextArm = 1 - nextArm;
+          nextTimer = config.armCooldown;
+
+          setState({
+            bastionNextArm: nextArm,
+            bastionArmTimer: nextTimer
+          });
+
+          return;
+        }
+      }
+    }
+
+    // 両方が待機中の場合のみ次の動作を開始
+    if (bastionArms.every(arm => arm.phase === 'idle')) {
+      nextTimer -= dt;
+
+      if (nextTimer <= 0) {
+        const arm = bastionArms[nextArm];
+        const base = getBastionArmBase(arm, W);
+
+        arm.maxLength =
+          (H - base.y + 80) /
+          Math.max(0.1, Math.sin(arm.angle));
+
+        arm.phase = 'extending';
+        arm.timer = 0;
+        arm.length = 0;
+      }
+    }
+
+    setState({
+      bastionArmTimer: nextTimer,
+      bastionNextArm: nextArm
+    });
+  }
+
+  // 装甲破壊エフェクト生成
+  function spawnArmorParticles(armor) {
+    const {
+      boss,
+      bastionArmorAngle,
+      bastionArmorParticles
+    } = getState();
+
+    const orbitRadius = boss.w * 0.65;
+
+    const angle =
+      bastionArmorAngle +
+      armor.index * Math.PI * 2 / BASTION_ARMOR_COUNT;
+
+    const x = boss.x + Math.cos(angle) * orbitRadius;
+    const y = boss.y + Math.sin(angle) * orbitRadius;
+
+    for (let i = 0; i < 24; i++) {
+      const direction = Math.random() * Math.PI * 2;
+      const speed = 40 + Math.random() * 120;
+      const isSpark = i < 10;
+
+      bastionArmorParticles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(direction) * speed,
+        vy: Math.sin(direction) * speed,
+        size: isSpark ? 2 : 3 + Math.random() * 4,
+        color: isSpark ? '#ff9922' : '#71665b',
+        life: 0.4 + Math.random() * 0.6
+      });
+    }
+  }
+
+  return {
+    updateMissiles,
+    updateMissileAttack,
+    updateArms,
+    spawnArmorParticles
+  };
+};
