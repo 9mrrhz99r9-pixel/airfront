@@ -997,24 +997,7 @@ if (
   bossBeams = bossBeams.filter(b => b.alive);
   
   // 触手の伸縮
-for (const t of bossTentacles) {
-  if (!t.retracting) {
-    t.length += t.speed * dt;
-
-    if (t.length >= t.maxLength) {
-      t.length = t.maxLength;
-      t.retracting = true;
-    }
-  } else {
-    t.length -= t.speed * dt;
-
-    if (t.length <= 0) {
-      t.alive = false;
-    }
-  }
-}
-
-bossTentacles = bossTentacles.filter(t => t.alive);
+bossTentacles = taintSystem.updateTentacles(dt, bossTentacles);
   for (const b of playerBullets) {
     if (b.dead) continue;
     for (const e of enemies) {
