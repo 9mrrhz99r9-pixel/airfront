@@ -145,9 +145,10 @@ window.createTaintSystem = function () {
     };
   }
   
-    return {
+      return {
     spawnBossTentacles,
     spawnBossThirdTentacle,
-    updateTentacles
+    updateTentacles,
+    updateBeamAttack
   };
 };
