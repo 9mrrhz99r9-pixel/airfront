@@ -939,20 +939,8 @@ bossBeamTimer = taintBeamState.bossBeamTimer;
 bossBeams = taintBeamState.bossBeams;
   
     // ボスビームの移動
-  for (const b of bossBeams) {
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
+bossBeams = taintSystem.updateBeamMovement(dt, bossBeams, W, H);
 
-    if (
-      b.x < -100 || b.x > W + 100 ||
-      b.y < -100 || b.y > H + 100
-    ) {
-      b.alive = false;
-    }
-  }
-
-  bossBeams = bossBeams.filter(b => b.alive);
-  
   // 触手の伸縮
 bossTentacles = taintSystem.updateTentacles(dt, bossTentacles);
   for (const b of playerBullets) {
