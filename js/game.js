@@ -879,49 +879,26 @@ if (dreadnoughtRainTimer <= 0) {
   }
 }
   
-      // ボスの触手攻撃
-  if (gameMode === 'boss' && boss && boss.active && boss.id === 'taint') {
-    leftTentacleTimer -= dt;
-    rightTentacleTimer -= dt;
+            // ボスの触手攻撃
+      const taintTentacleState = taintSystem.updateTentacleAttack(dt, {
+        gameMode,
+        boss,
+        selectedBossDifficulty,
+        leftTentacleTimer,
+        rightTentacleTimer,
+        leftThirdTentacleTimer,
+        rightThirdTentacleTimer,
+        bossTentacles,
+        player,
+        W,
+        H
+      });
 
-    // 左側
-    if (leftTentacleTimer <= 0) {
-      taintSystem.spawnBossTentacles(-1, {
-  bossTentacles, player, W, H, boss
-});
-      leftTentacleTimer = 3 + Math.random() * 2;
-    }
-
-    // 右側
-    if (rightTentacleTimer <= 0) {
-      taintSystem.spawnBossTentacles(1, {
-  bossTentacles, player, W, H, boss
-});
-      rightTentacleTimer = 3 + Math.random() * 2;
-    }
-    // HARD・EXPERT専用の3本目
-if (
-  selectedBossDifficulty === 'HARD' ||
-  selectedBossDifficulty === 'EXPERT'
-) {
-  leftThirdTentacleTimer -= dt;
-  rightThirdTentacleTimer -= dt;
-
-  if (leftThirdTentacleTimer <= 0) {
-    taintSystem.spawnBossThirdTentacle(-1, {
-  bossTentacles, W, H, boss
-});
-    leftThirdTentacleTimer = 3 + Math.random() * 2;
-  }
-
-  if (rightThirdTentacleTimer <= 0) {
-    taintSystem.spawnBossThirdTentacle(1, {
-  bossTentacles, W, H, boss
-});
-    rightThirdTentacleTimer = 3 + Math.random() * 2;
-  }
-}
-  }
+      bossTentacles = taintTentacleState.bossTentacles;
+      leftTentacleTimer = taintTentacleState.leftTentacleTimer;
+      rightTentacleTimer = taintTentacleState.rightTentacleTimer;
+      leftThirdTentacleTimer = taintTentacleState.leftThirdTentacleTimer;
+      rightThirdTentacleTimer = taintTentacleState.rightThirdTentacleTimer;
 
     // ボスのビーム攻撃
 const taintBeamState = taintSystem.updateBeamAttack(dt, {
