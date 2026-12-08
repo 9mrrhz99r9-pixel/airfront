@@ -265,6 +265,28 @@ window.createTaintSystem = function () {
     };
   }
   
+    function resetTaintState() {
+    return {
+      bossTentacles: [],
+      bossBeams: [],
+      bossBeamWarning: null,
+      bossBeamTimer: 5,
+      leftTentacleTimer: 3,
+      rightTentacleTimer: 4.5,
+      leftThirdTentacleTimer: 6.5,
+      rightThirdTentacleTimer: 6.5
+    };
+  }
+
+  function resetTaintTentacleTimers() {
+    return {
+      leftTentacleTimer: 3,
+      rightTentacleTimer: 4.5,
+      leftThirdTentacleTimer: 6.5,
+      rightThirdTentacleTimer: 6.5
+    };
+  }
+  
         return {
     spawnBossTentacles,
     spawnBossThirdTentacle,
