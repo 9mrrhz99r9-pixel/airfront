@@ -1592,6 +1592,8 @@ if (
   guardGroups = guardGroups.filter(g => g.members.some(m => m.alive));
 }
 
+const taintSystem = window.createTaintSystem();
+
 // 電磁防壁・緊急回避システムの初期化
 const shieldSystem = window.createShieldSystem(
   () => ({
