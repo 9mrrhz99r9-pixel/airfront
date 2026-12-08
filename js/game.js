@@ -1477,7 +1477,13 @@ bastionMissileSide = -1;
   
     // PHOTONの初期化
 if (selectedBoss.id === 'photon') {
-  resetPhoton();
+  photonSystem.reset({
+  W,
+  H,
+  boss,
+  player,
+  selectedBossDifficulty
+});
 }
 
 // PRISMの初期化
@@ -2050,7 +2056,13 @@ if (e.y < stopY) {
     if (boss.id === 'prism') {
       prismSystem.update(dt);
     } else if (boss.id === 'photon') {
-      updatePhoton(dt);
+      photonSystem.update(dt, {
+  W,
+  H,
+  boss,
+  player,
+  selectedBossDifficulty
+});
 
     } else if (boss.id === 'bastion') {
       boss.x = W / 2;
@@ -2464,7 +2476,13 @@ if (boss.id === 'prism' && prismHitUnit) {
 // PHOTON 被弾演出
   if (boss.id === 'photon') {
     photonHitTimer = 0.15;
-    spawnPhotonHitParticles(b.x, b.y);
+    photonSystem.spawnHitParticles(b.x, b.y, {
+  W,
+  H,
+  boss,
+  player,
+  selectedBossDifficulty
+});
   }
         b.dead = true;
 
