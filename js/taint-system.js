@@ -208,6 +208,63 @@ window.createTaintSystem = function () {
     return false;
   }
   
+    function updateTentacleAttack(dt, context) {
+    let {
+      gameMode,
+      boss,
+      selectedBossDifficulty,
+      leftTentacleTimer,
+      rightTentacleTimer,
+      leftThirdTentacleTimer,
+      rightThirdTentacleTimer,
+      bossTentacles,
+      player,
+      W,
+      H
+    } = context;
+
+    if (gameMode === 'boss' && boss && boss.active && boss.id === 'taint') {
+      leftTentacleTimer -= dt;
+      rightTentacleTimer -= dt;
+
+      if (leftTentacleTimer <= 0) {
+        spawnBossTentacles(-1, { bossTentacles, player, W, H, boss });
+        leftTentacleTimer = 3 + Math.random() * 2;
+      }
+
+      if (rightTentacleTimer <= 0) {
+        spawnBossTentacles(1, { bossTentacles, player, W, H, boss });
+        rightTentacleTimer = 3 + Math.random() * 2;
+      }
+
+      if (
+        selectedBossDifficulty === 'HARD' ||
+        selectedBossDifficulty === 'EXPERT'
+      ) {
+        leftThirdTentacleTimer -= dt;
+        rightThirdTentacleTimer -= dt;
+
+        if (leftThirdTentacleTimer <= 0) {
+          spawnBossThirdTentacle(-1, { bossTentacles, W, H, boss });
+          leftThirdTentacleTimer = 3 + Math.random() * 2;
+        }
+
+        if (rightThirdTentacleTimer <= 0) {
+          spawnBossThirdTentacle(1, { bossTentacles, W, H, boss });
+          rightThirdTentacleTimer = 3 + Math.random() * 2;
+        }
+      }
+    }
+
+    return {
+      bossTentacles,
+      leftTentacleTimer,
+      rightTentacleTimer,
+      leftThirdTentacleTimer,
+      rightThirdTentacleTimer
+    };
+  }
+  
         return {
     spawnBossTentacles,
     spawnBossThirdTentacle,
