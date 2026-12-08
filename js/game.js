@@ -157,10 +157,12 @@ bossBeamTimer = taintResetState.bossBeamTimer;
   firing: false
 };
 
-  leftTentacleTimer = 3;
-  rightTentacleTimer = 4.5;
-  leftThirdTentacleTimer = 6.5;
-  rightThirdTentacleTimer = 6.5;
+  const taintTimerState = taintSystem.resetTaintTentacleTimers();
+
+leftTentacleTimer = taintTimerState.leftTentacleTimer;
+rightTentacleTimer = taintTimerState.rightTentacleTimer;
+leftThirdTentacleTimer = taintTimerState.leftThirdTentacleTimer;
+rightThirdTentacleTimer = taintTimerState.rightThirdTentacleTimer;
 
 if (gameMode === 'boss') {
     const difficultyTable =
