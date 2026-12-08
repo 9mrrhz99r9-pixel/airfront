@@ -287,7 +287,7 @@ window.createTaintSystem = function () {
     };
   }
   
-        return {
+    return {
     spawnBossTentacles,
     spawnBossThirdTentacle,
     updateTentacles,
@@ -295,6 +295,8 @@ window.createTaintSystem = function () {
     updateBeamAttack,
     updateBeamMovement,
     checkBeamCollision,
-    checkTentacleCollision
+    checkTentacleCollision,
+    resetTaintState,
+    resetTaintTentacleTimers
   };
 };
