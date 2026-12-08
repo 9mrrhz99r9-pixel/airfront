@@ -21,6 +21,7 @@ window.createPrismSystem = function (getState, setState) {
   let prismFireTimer;
   let prismBullets;
   let prismParticles;
+  let W, H, boss, selectedBossDifficulty;
 
   // 外部状態の取得
   function syncFromState() {
