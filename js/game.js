@@ -136,10 +136,12 @@ function resetGame() {
 shieldSystem.resetShield();
 
   boss = null;
-  bossTentacles = [];
-  bossBeams = [];
-  bossBeamWarning = null;
-  bossBeamTimer = 5;
+  const taintResetState = taintSystem.resetTaintState();
+
+bossTentacles = taintResetState.bossTentacles;
+bossBeams = taintResetState.bossBeams;
+bossBeamWarning = taintResetState.bossBeamWarning;
+bossBeamTimer = taintResetState.bossBeamTimer;
   dreadnoughtGuardTimer = 8;
   dreadnoughtRainTimer = 0.4;
   
