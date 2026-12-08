@@ -194,6 +194,20 @@ window.createTaintSystem = function () {
     return false;
   }
   
+    function checkTentacleCollision(player, bossTentacles, shieldHp) {
+    for (const t of bossTentacles) {
+      if (
+        Math.abs(player.x - t.x) < (shieldHp > 0 ? 21 : 14) &&
+        player.y >= 0 &&
+        player.y <= t.length
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+  
         return {
     spawnBossTentacles,
     spawnBossThirdTentacle,
