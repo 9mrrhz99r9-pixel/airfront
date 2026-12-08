@@ -3664,6 +3664,57 @@ const shieldSystem = window.createShieldSystem(
   }
 );
 
+
+// BASTION 専用システムの初期化
+const bastionSystem = window.createBastionSystem(
+  () => ({
+    boss,
+    player,
+    W,
+    H,
+    selectedBossDifficulty,
+    bastionMissiles,
+    bastionMissileTimer,
+    bastionMissilesRemaining,
+    bastionMissileShotTimer,
+    bastionMissileSide,
+    bastionArms,
+    bastionArmTimer,
+    bastionNextArm,
+    bastionArmorAngle,
+    bastionArmorParticles
+  }),
+  values => {
+    if (values.bastionMissiles !== undefined) {
+      bastionMissiles = values.bastionMissiles;
+    }
+    if (values.bastionMissileTimer !== undefined) {
+      bastionMissileTimer = values.bastionMissileTimer;
+    }
+    if (values.bastionMissilesRemaining !== undefined) {
+      bastionMissilesRemaining = values.bastionMissilesRemaining;
+    }
+    if (values.bastionMissileShotTimer !== undefined) {
+      bastionMissileShotTimer = values.bastionMissileShotTimer;
+    }
+    if (values.bastionMissileSide !== undefined) {
+      bastionMissileSide = values.bastionMissileSide;
+    }
+    if (values.bastionArms !== undefined) {
+      bastionArms = values.bastionArms;
+    }
+    if (values.bastionArmTimer !== undefined) {
+      bastionArmTimer = values.bastionArmTimer;
+    }
+    if (values.bastionNextArm !== undefined) {
+      bastionNextArm = values.bastionNextArm;
+    }
+    if (values.bastionArmorParticles !== undefined) {
+      bastionArmorParticles = values.bastionArmorParticles;
+    }
+  }
+);
+
 // 描画機能の初期化
 const renderer = window.createRenderer(() => ({
   ctx, W, H, elapsed,
