@@ -215,7 +215,6 @@ window.createTaintSystem = function () {
     updateBeamAttack,
     updateBeamMovement,
     checkBeamCollision,
-    checkBeamCollision,
     checkTentacleCollision
   };
 };
