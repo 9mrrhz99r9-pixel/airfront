@@ -6,6 +6,7 @@
 // =========================
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
+const photonSystem = window.createPhotonSystem();
 
 const titleScreen = document.getElementById('titleScreen');
 const modeScreen = document.getElementById('modeScreen');
