@@ -1347,45 +1347,18 @@ if (
     }
   }
 }
-        // ボスビームとの衝突
+            // ボスビームとの衝突
     if (
-  !damaged &&
-  gameMode === 'boss' &&
-  boss &&
-  boss.id === 'taint'
-) {
-      for (const b of bossBeams) {
-        const length = Math.hypot(b.vx, b.vy);
-        const dx = b.vx / length;
-        const dy = b.vy / length;
-
-        const endX = b.x + dx * b.length;
-        const endY = b.y + dy * b.length;
-
-        const px = player.x - b.x;
-        const py = player.y - b.y;
-
-        const projection = Math.max(
-          0,
-          Math.min(
-            b.length,
-            px * dx + py * dy
-          )
-        );
-
-        const closestX = b.x + dx * projection;
-        const closestY = b.y + dy * projection;
-
-        if (
-          Math.hypot(
-            player.x - closestX,
-            player.y - closestY
-          ) < (shieldHp > 0 ? 26 : 19)
-        ) {
-          damaged = true;
-          break;
-        }
-      }
+      !damaged &&
+      gameMode === 'boss' &&
+      boss &&
+      boss.id === 'taint'
+    ) {
+      damaged = taintSystem.checkBeamCollision(
+        player,
+        bossBeams,
+        shieldHp
+      );
     }
     
     // DREADNOUGHT 主砲レーザーとの衝突
