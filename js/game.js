@@ -931,13 +931,17 @@ if (dreadnoughtRainTimer <= 0) {
 
     // 左側
     if (leftTentacleTimer <= 0) {
-      spawnBossTentacles(-1);
+      taintSystem.spawnBossTentacles(-1, {
+  bossTentacles, player, W, H, boss
+});
       leftTentacleTimer = 3 + Math.random() * 2;
     }
 
     // 右側
     if (rightTentacleTimer <= 0) {
-      spawnBossTentacles(1);
+      taintSystem.spawnBossTentacles(1, {
+  bossTentacles, player, W, H, boss
+});
       rightTentacleTimer = 3 + Math.random() * 2;
     }
     // HARD・EXPERT専用の3本目
@@ -949,12 +953,16 @@ if (
   rightThirdTentacleTimer -= dt;
 
   if (leftThirdTentacleTimer <= 0) {
-    spawnBossThirdTentacle(-1);
+    taintSystem.spawnBossThirdTentacle(-1, {
+  bossTentacles, W, H, boss
+});
     leftThirdTentacleTimer = 3 + Math.random() * 2;
   }
 
   if (rightThirdTentacleTimer <= 0) {
-    spawnBossThirdTentacle(1);
+    taintSystem.spawnBossThirdTentacle(1, {
+  bossTentacles, W, H, boss
+});
     rightThirdTentacleTimer = 3 + Math.random() * 2;
   }
 }
