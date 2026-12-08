@@ -924,62 +924,19 @@ if (
   }
 
     // ボスのビーム攻撃
-  if (gameMode === 'boss' && boss && boss.active && boss.id === 'taint') {
-    if (!bossBeamWarning) {
-      bossBeamTimer -= dt;
+const taintBeamState = taintSystem.updateBeamAttack(dt, {
+  gameMode,
+  boss,
+  player,
+  selectedBossDifficulty,
+  bossBeamWarning,
+  bossBeamTimer,
+  bossBeams
+});
 
-      if (bossBeamTimer <= 0) {
-        bossBeamWarning = {
-          timer: 0.5,
-          shotsFired: 0,
-          firing: false,
-          shotTimer: 0
-        };
-      }
-    }
-
-    if (bossBeamWarning) {
-      if (!bossBeamWarning.firing) {
-        bossBeamWarning.timer -= dt;
-
-        if (bossBeamWarning.timer <= 0) {
-          bossBeamWarning.firing = true;
-          bossBeamWarning.shotTimer = 0;
-        }
-      }
-
-      if (bossBeamWarning.firing) {
-        bossBeamWarning.shotTimer -= dt;
-
-        if (bossBeamWarning.shotTimer <= 0) {
-          const dx = player.x - boss.x;
-          const dy = player.y - (boss.y + 45);
-          const distance = Math.hypot(dx, dy);
-          const speed = 700;
-
-          bossBeams.push({
-            x: boss.x,
-            y: boss.y + 45,
-            vx: (dx / distance) * speed,
-            vy: (dy / distance) * speed,
-            length: 70,
-            alive: true
-          });
-
-          bossBeamWarning.shotsFired++;
-
-          if (
-          bossBeamWarning.shotsFired >=
-          (selectedBossDifficulty === 'EXPERT' ? 5 : 3)
-         ) {bossBeamWarning = null;
-            bossBeamTimer = 3 + Math.random() * 3;
-          } else {
-            bossBeamWarning.shotTimer = 0.5;
-          }
-        }
-      }
-    }
-  }
+bossBeamWarning = taintBeamState.bossBeamWarning;
+bossBeamTimer = taintBeamState.bossBeamTimer;
+bossBeams = taintBeamState.bossBeams;
   
     // ボスビームの移動
   for (const b of bossBeams) {
