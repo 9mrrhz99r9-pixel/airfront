@@ -3530,6 +3530,50 @@ const bastionSystem = window.createBastionSystem(
   }
 );
 
+// PRISM専用システムの初期化
+const prismSystem = window.createPrismSystem(
+  () => ({
+    prismUnits,
+    prismState,
+    prismIntroTimer,
+    prismOrbitAngle,
+    prismAttack,
+    prismLastAttack,
+    prismAttackTimer,
+    prismAttackCooldown,
+    prismMoveDirection,
+    prismFanStartSide,
+    prismTransition,
+    prismVolleyCount,
+    prismCrossingCount,
+    prismFireTimer,
+    prismBullets,
+    prismParticles,
+    W,
+    H,
+    boss,
+    selectedBossDifficulty
+  }),
+  values => {
+    if (values.prismUnits !== undefined) prismUnits = values.prismUnits;
+    if (values.prismState !== undefined) prismState = values.prismState;
+    if (values.prismIntroTimer !== undefined) prismIntroTimer = values.prismIntroTimer;
+    if (values.prismOrbitAngle !== undefined) prismOrbitAngle = values.prismOrbitAngle;
+    if (values.prismAttack !== undefined) prismAttack = values.prismAttack;
+    if (values.prismLastAttack !== undefined) prismLastAttack = values.prismLastAttack;
+    if (values.prismAttackTimer !== undefined) prismAttackTimer = values.prismAttackTimer;
+    if (values.prismAttackCooldown !== undefined) prismAttackCooldown = values.prismAttackCooldown;
+    if (values.prismMoveDirection !== undefined) prismMoveDirection = values.prismMoveDirection;
+    if (values.prismFanStartSide !== undefined) prismFanStartSide = values.prismFanStartSide;
+    if (values.prismTransition !== undefined) prismTransition = values.prismTransition;
+    if (values.prismVolleyCount !== undefined) prismVolleyCount = values.prismVolleyCount;
+    if (values.prismCrossingCount !== undefined) prismCrossingCount = values.prismCrossingCount;
+    if (values.prismFireTimer !== undefined) prismFireTimer = values.prismFireTimer;
+    if (values.prismBullets !== undefined) prismBullets = values.prismBullets;
+    if (values.prismParticles !== undefined) prismParticles = values.prismParticles;
+  }
+);
+
 // 描画機能の初期化
 const renderer = window.createRenderer(() => ({
   ctx, W, H, elapsed,
