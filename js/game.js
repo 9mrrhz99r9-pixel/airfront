@@ -800,10 +800,12 @@ if (e.y < stopY) {
         boss.y = 100;
         dreadnoughtGuardTimer = 8;
         boss.active = true;
-      leftTentacleTimer = 3;
-      rightTentacleTimer = 4.5;
-      leftThirdTentacleTimer = 6.5;
-      rightThirdTentacleTimer = 6.5;
+      const taintTimerState = taintSystem.resetTaintTentacleTimers();
+
+leftTentacleTimer = taintTimerState.leftTentacleTimer;
+rightTentacleTimer = taintTimerState.rightTentacleTimer;
+leftThirdTentacleTimer = taintTimerState.leftThirdTentacleTimer;
+rightThirdTentacleTimer = taintTimerState.rightThirdTentacleTimer;
       }
     }
   }
