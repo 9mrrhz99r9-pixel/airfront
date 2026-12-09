@@ -27,6 +27,23 @@ window.createBastionSystem = function (getState, setState) {
     });
   }
   
+    // 破壊された装甲の再生処理
+  function updateArmorRegeneration(dt) {
+    const { bastionArmors } = getState();
+
+    for (const armor of bastionArmors) {
+      if (!armor.destroyed) continue;
+
+      armor.regenTimer -= dt;
+
+      if (armor.regenTimer <= 0) {
+        armor.hp = armor.maxHp;
+        armor.destroyed = false;
+        armor.regenTimer = 0;
+      }
+    }
+  }
+  
   // ミサイルの移動・誘導
   function updateMissiles(dt) {
     const {
