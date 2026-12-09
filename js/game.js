@@ -1065,69 +1065,14 @@ if (
     }
   }
   
-  // BASTION ミサイルとの接触判定
-if (
-  gameMode === 'boss' &&
-  boss &&
-  boss.id === 'bastion'
-) {
-  const missileRadius = W * 0.055 / 2;
-  const playerRadius = shieldHp > 0 ? 24 : 17;
-
-  for (const missile of bastionMissiles) {
-    if (missile.dead) continue;
-
-    if (
-      hit(
-        missile.x,
-        missile.y,
-        missileRadius,
-        player.x,
-        player.y,
-        playerRadius
-      )
-    ) {
-      missile.dead = true;
-      damaged = true;
-      break;
-    }
-  }
-}
-
-    // BASTION アームとの接触判定
+    // BASTIONの攻撃との接触判定
   if (
     gameMode === 'boss' &&
     boss &&
-    boss.active &&
     boss.id === 'bastion'
   ) {
-    const armWidth = W * BASTION_ARM_WIDTH_RATIO;
-    const playerRadius = shieldHp > 0 ? 24 : 17;
-
-    for (const arm of bastionArms) {
-      if (arm.phase === 'idle') continue;
-
-      const base = getBastionArmBase(arm, W);
-      const dx = player.x - base.x;
-      const dy = player.y - base.y;
-
-      const cos = Math.cos(arm.angle);
-      const sin = Math.sin(arm.angle);
-
-      const forward = dx * cos + dy * sin;
-      const sideways = -dx * sin + dy * cos;
-
-      const totalLength =
-        arm.length + armWidth * 468 / 320;
-
-      if (
-        forward >= -playerRadius &&
-        forward <= totalLength + playerRadius &&
-        Math.abs(sideways) <= armWidth / 2 + playerRadius
-      ) {
-        damaged = true;
-        break;
-      }
+    if (bastionSystem.checkPlayerCollision(shieldHp)) {
+      damaged = true;
     }
   }
     for (const b of enemyBullets) {
