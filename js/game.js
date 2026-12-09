@@ -1387,6 +1387,9 @@ const bastionSystem = window.createBastionSystem(
     if (values.bastionNextArm !== undefined) {
       bastionNextArm = values.bastionNextArm;
     }
+    if (values.bastionArmorAngle !== undefined) {
+      bastionArmorAngle = values.bastionArmorAngle;
+    }
     if (values.bastionArmorParticles !== undefined) {
       bastionArmorParticles = values.bastionArmorParticles;
     }
