@@ -1355,7 +1355,10 @@ const bastionSystem = window.createBastionSystem(
     bastionArmTimer,
     bastionNextArm,
     bastionArmorAngle,
-    bastionArmorParticles
+    bastionArmorParticles,
+    bastionArmorAngle,
+    bastionArmorParticles,
+    bastionArmors
   }),
   values => {
     if (values.bastionMissiles !== undefined) {
