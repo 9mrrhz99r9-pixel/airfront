@@ -58,21 +58,6 @@ let gameMode = 'score';
 let player, playerBullets, enemyBullets, enemies, guardGroups;
 let score = 0, elapsed = 0, spawnTimer = 0, fireTimer = 0;
 let boss = null;
-let dreadnoughtGuardTimer = 8;
-let dreadnoughtRainTimer = 0.4;
-
-// DREADNOUGHT 主砲レーザー
-let dreadnoughtLaser = {
-  chargeTimer: 0,
-  firingTimer: 0,
-  reloadTimer: 0,
-  targetX: 0,
-  targetY: 0,
-  directionX: 0,
-  directionY: 0,
-  charging: false,
-  firing: false
-};
 
 let invincibleTimer = 0, lastTime = 0;
 let pointerActive = false, firing = false;
