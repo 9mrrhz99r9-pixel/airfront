@@ -1345,8 +1345,6 @@ const bastionSystem = window.createBastionSystem(
     bastionNextArm,
     bastionArmorAngle,
     bastionArmorParticles,
-    bastionArmorAngle,
-    bastionArmorParticles,
     bastionArmors
   }),
   values => {
