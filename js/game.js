@@ -877,7 +877,7 @@ bossTentacles = taintSystem.updateTentacles(dt, bossTentacles);
       boss.id === 'bastion'
     ) {
       bastionSystem.checkArmorCollision(b);
-    
+    }
          // ボスとの衝突
     if (!b.dead && gameMode === 'boss' && boss && boss.active) {
 
