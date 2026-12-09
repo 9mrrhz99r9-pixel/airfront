@@ -516,7 +516,8 @@ window.createBastionSystem = function (getState, setState) {
     }
   }
 
-      return {
+  return {
+    initialize,
     updateBossPosition,
     updateArmorAngle,
     updateArmorRegeneration,
