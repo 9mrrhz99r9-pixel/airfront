@@ -4,6 +4,54 @@
 // BASTION 専用システム
 window.createBastionSystem = function (getState, setState) {
 
+  // BASTIONの初期化
+  function initialize(bossId, difficultyConfig) {
+    const armors = [];
+
+    if (bossId === 'bastion') {
+      for (let i = 0; i < BASTION_ARMOR_COUNT; i++) {
+        armors.push({
+          index: i,
+          hp: difficultyConfig.armorHp,
+          maxHp: difficultyConfig.armorHp,
+          destroyed: false,
+          regenTimer: 0
+        });
+      }
+    }
+
+    setState({
+      bastionArmors: armors,
+      bastionArmorAngle: 0,
+      bastionArmorParticles: [],
+      bastionMissiles: [],
+      bastionMissileTimer: 5,
+      bastionMissilesRemaining: 0,
+      bastionMissileShotTimer: 0,
+      bastionMissileSide: -1,
+      bastionArmTimer: 3,
+      bastionNextArm: 0,
+      bastionArms: [
+        {
+          side: -1,
+          phase: 'idle',
+          angle: 0,
+          length: 0,
+          maxLength: 0,
+          timer: 0
+        },
+        {
+          side: 1,
+          phase: 'idle',
+          angle: 0,
+          length: 0,
+          maxLength: 0,
+          timer: 0
+        }
+      ]
+    });
+  }
+  
   // ボス本体の位置更新
   function updateBossPosition() {
     const { boss, W, H } = getState();
