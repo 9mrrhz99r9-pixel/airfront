@@ -44,6 +44,23 @@ window.createBastionSystem = function (getState, setState) {
     }
   }
   
+    // 装甲破壊パーティクルの更新
+  function updateArmorParticles(dt) {
+    const { bastionArmorParticles } = getState();
+
+    for (const p of bastionArmorParticles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 80 * dt;
+      p.life -= dt;
+    }
+
+    setState({
+      bastionArmorParticles:
+        bastionArmorParticles.filter(p => p.life > 0)
+    });
+  }
+  
   // ミサイルの移動・誘導
   function updateMissiles(dt) {
     const {
@@ -298,6 +315,7 @@ window.createBastionSystem = function (getState, setState) {
     updateBossPosition,
     updateArmorAngle,
     updateArmorRegeneration,
+    updateArmorParticles,
     updateMissiles,
     updateMissileAttack,
     updateArms,
