@@ -294,9 +294,10 @@ window.createBastionSystem = function (getState, setState) {
     }
   }
 
-    return {
+      return {
     updateBossPosition,
     updateArmorAngle,
+    updateArmorRegeneration,
     updateMissiles,
     updateMissileAttack,
     updateArms,
