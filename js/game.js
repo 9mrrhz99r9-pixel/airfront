@@ -128,6 +128,8 @@ bossBeams = taintResetState.bossBeams;
 bossBeamWarning = taintResetState.bossBeamWarning;
 bossBeamTimer = taintResetState.bossBeamTimer;
 
+resetDreadnoughtState();
+
   const taintTimerState = taintSystem.resetTaintTentacleTimers();
 
 leftTentacleTimer = taintTimerState.leftTentacleTimer;
