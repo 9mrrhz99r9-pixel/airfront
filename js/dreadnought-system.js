@@ -81,7 +81,7 @@ const dreadnoughtSystem = {
         laser.reloadTimer = reloadDelay;
       }
     }
-  }
+  },
     checkLaserCollision(player, boss, shieldHp, W, H) {
     if (!boss || boss.id !== 'dreadnought' || !dreadnoughtLaser.firing) {
       return false;
