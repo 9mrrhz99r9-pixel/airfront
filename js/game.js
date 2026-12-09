@@ -748,19 +748,8 @@ if (e.y < stopY) {
       bastionSystem.updateMissileAttack(dt);
       bastionSystem.updateMissiles(dt);
       bastionSystem.updateArmorAngle(dt);
+      bastionSystem.updateArmorRegeneration(dt);
       
-            // 破壊された装甲の再生処理
-      for (const armor of bastionArmors) {
-        if (!armor.destroyed) continue;
-        
-        armor.regenTimer -= dt;
-
-        if (armor.regenTimer <= 0) {
-          armor.hp = armor.maxHp;
-          armor.destroyed = false;
-          armor.regenTimer = 0;
-        }
-      }
     } else if (!boss.active) {
       boss.y += boss.speed * dt;
 
