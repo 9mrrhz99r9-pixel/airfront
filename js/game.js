@@ -152,51 +152,7 @@ if (gameMode === 'boss') {
   const difficultyConfig =
     difficultyTable[selectedBossDifficulty] || difficultyTable.EASY;
 
-  bastionArmors = [];
-  bastionArmorAngle = 0;
-  bastionArmorParticles = [];
-  
-  // BASTION ミサイルの初期化
-bastionMissiles = [];
-bastionMissileTimer = 5;
-bastionMissilesRemaining = 0;
-bastionMissileShotTimer = 0;
-bastionMissileSide = -1;
-
-    // BASTION アームの初期化
-  bastionArmTimer = 3;
-  bastionNextArm = 0;
-
-  bastionArms = [
-    {
-      side: -1,
-      phase: 'idle',
-      angle: 0,
-      length: 0,
-      maxLength: 0,
-      timer: 0
-    },
-    {
-      side: 1,
-      phase: 'idle',
-      angle: 0,
-      length: 0,
-      maxLength: 0,
-      timer: 0
-    }
-  ];
-
-  if (selectedBoss.id === 'bastion') {
-    for (let i = 0; i < BASTION_ARMOR_COUNT; i++) {
-      bastionArmors.push({
-        index: i,
-        hp: difficultyConfig.armorHp,
-        maxHp: difficultyConfig.armorHp,
-        destroyed: false,
-        regenTimer: 0
-      });
-    }
-  }
+    bastionSystem.initialize(selectedBoss.id, difficultyConfig);
   
     // PHOTONの初期化
 if (selectedBoss.id === 'photon') {
