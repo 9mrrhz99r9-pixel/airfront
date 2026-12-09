@@ -783,7 +783,16 @@ rightThirdTentacleTimer = taintTimerState.rightThirdTentacleTimer;
     }
   }
   
- dreadnoughtSystem.update(dt);
+ dreadnoughtSystem.update(dt, {
+  gameMode,
+  boss,
+  selectedBossDifficulty,
+  enemyBullets,
+  W,
+  CONFIG,
+  player,
+  enemySystem
+});
   
             // ボスの触手攻撃
       const taintTentacleState = taintSystem.updateTentacleAttack(dt, {
