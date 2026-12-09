@@ -4,6 +4,29 @@
 // BASTION 専用システム
 window.createBastionSystem = function (getState, setState) {
 
+  // ボス本体の位置更新
+  function updateBossPosition() {
+    const { boss, W, H } = getState();
+
+    boss.x = W / 2;
+    boss.y = H * 0.18;
+    boss.active = true;
+  }
+
+  // 回転装甲の角度更新
+  function updateArmorAngle(dt) {
+    const { bastionArmorAngle } = getState();
+
+    let nextAngle =
+      bastionArmorAngle + BASTION_ARMOR_ROTATION_SPEED * dt;
+
+    nextAngle %= Math.PI * 2;
+
+    setState({
+      bastionArmorAngle: nextAngle
+    });
+  }
+  
   // ミサイルの移動・誘導
   function updateMissiles(dt) {
     const {
