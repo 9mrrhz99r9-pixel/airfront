@@ -743,16 +743,11 @@ if (e.y < stopY) {
 });
 
     } else if (boss.id === 'bastion') {
-      boss.x = W / 2;
-      boss.y = H * 0.18;
-      boss.active = true;
+      bastionSystem.updateBossPosition();
       bastionSystem.updateArms(dt);
       bastionSystem.updateMissileAttack(dt);
       bastionSystem.updateMissiles(dt);
-
-      // 回転装甲の角度更新
-      bastionArmorAngle += BASTION_ARMOR_ROTATION_SPEED * dt;
-      bastionArmorAngle %= Math.PI * 2;
+      bastionSystem.updateArmorAngle(dt);
       
             // 破壊された装甲の再生処理
       for (const armor of bastionArmors) {
