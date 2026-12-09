@@ -4,7 +4,17 @@
 // DREADNOUGHT 攻撃更新
 // =========================
 const dreadnoughtSystem = {
-  update(dt) {
+    update(dt, context) {
+    const {
+      gameMode,
+      boss,
+      selectedBossDifficulty,
+      enemyBullets,
+      W,
+      CONFIG,
+      player,
+      enemySystem
+    } = context;
     if (gameMode !== 'boss' || !boss || !boss.active || boss.id !== 'dreadnought') {
       return;
     }
