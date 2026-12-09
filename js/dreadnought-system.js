@@ -82,4 +82,33 @@ const dreadnoughtSystem = {
       }
     }
   }
+    checkLaserCollision(player, boss, shieldHp, W, H) {
+    if (!boss || boss.id !== 'dreadnought' || !dreadnoughtLaser.firing) {
+      return false;
+    }
+
+    const laser = dreadnoughtLaser;
+    const startX = boss.x;
+    const startY = boss.y + 55;
+    const length = Math.hypot(W, H) * 1.5;
+
+    const px = player.x - startX;
+    const py = player.y - startY;
+
+    const projection = Math.max(
+      0,
+      Math.min(
+        length,
+        px * laser.directionX + py * laser.directionY
+      )
+    );
+
+    const closestX = startX + laser.directionX * projection;
+    const closestY = startY + laser.directionY * projection;
+
+    return Math.hypot(
+      player.x - closestX,
+      player.y - closestY
+    ) < (shieldHp > 0 ? 34 : 27);
+  },
 };
