@@ -905,7 +905,6 @@ bossTentacles = taintSystem.updateTentacles(dt, bossTentacles);
     })()
   : hit(b.x, b.y, 5, boss.x, boss.y, boss.w / 2);
 
-if (bossHit) {
     if (bossHit) {
     // BASTIONの回転装甲による防御判定
     if (bastionSystem.checkArmorDefense(b)) {
