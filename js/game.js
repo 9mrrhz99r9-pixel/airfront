@@ -1240,38 +1240,14 @@ if (
       );
     }
     
-    // DREADNOUGHT 主砲レーザーとの衝突
-    if (!damaged && boss && boss.id === 'dreadnought' && dreadnoughtLaser.firing) {
-      const laser = dreadnoughtLaser;
-      const startX = boss.x;
-      const startY = boss.y + 55;
-      const length = Math.hypot(W, H) * 1.5;
-
-      const endX = startX + laser.directionX * length;
-      const endY = startY + laser.directionY * length;
-
-      const px = player.x - startX;
-      const py = player.y - startY;
-
-      const projection = Math.max(
-        0,
-        Math.min(
-          length,
-          px * laser.directionX + py * laser.directionY
-        )
+        if (!damaged) {
+      damaged = dreadnoughtSystem.checkLaserCollision(
+        player,
+        boss,
+        shieldHp,
+        W,
+        H
       );
-
-      const closestX = startX + laser.directionX * projection;
-      const closestY = startY + laser.directionY * projection;
-
-      if (
-        Math.hypot(
-          player.x - closestX,
-          player.y - closestY
-        ) < (shieldHp > 0 ? 34 : 27)
-      ) {
-        damaged = true;
-      }
     }
     
     if (!damaged) {
