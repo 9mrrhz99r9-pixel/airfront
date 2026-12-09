@@ -1065,8 +1065,9 @@ if (
     }
   }
   
-    // BASTIONの攻撃との接触判定
+      // BASTIONの攻撃との接触判定
   if (
+    !damaged &&
     gameMode === 'boss' &&
     boss &&
     boss.id === 'bastion'
