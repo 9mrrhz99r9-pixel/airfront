@@ -363,6 +363,77 @@ window.createBastionSystem = function (getState, setState) {
     return true;
   }
 
+  // プレイヤーとBASTIONの攻撃との接触判定
+  function checkPlayerCollision(shieldHp) {
+    const {
+      boss,
+      bastionMissiles,
+      bastionArms,
+      player,
+      W
+    } = getState();
+
+    if (!boss || boss.id !== 'bastion') return false;
+
+    let damaged = false;
+
+    // ミサイルとの接触判定
+    const missileRadius = W * 0.055 / 2;
+    const playerRadius = shieldHp > 0 ? 24 : 17;
+
+    for (const missile of bastionMissiles) {
+      if (missile.dead) continue;
+
+      if (
+        hit(
+          missile.x,
+          missile.y,
+          missileRadius,
+          player.x,
+          player.y,
+          playerRadius
+        )
+      ) {
+        missile.dead = true;
+        damaged = true;
+        break;
+      }
+    }
+
+    // アームとの接触判定
+    if (boss.active) {
+      const armWidth = W * BASTION_ARM_WIDTH_RATIO;
+
+      for (const arm of bastionArms) {
+        if (arm.phase === 'idle') continue;
+
+        const base = getBastionArmBase(arm, W);
+        const dx = player.x - base.x;
+        const dy = player.y - base.y;
+
+        const cos = Math.cos(arm.angle);
+        const sin = Math.sin(arm.angle);
+
+        const forward = dx * cos + dy * sin;
+        const sideways = -dx * sin + dy * cos;
+
+        const totalLength =
+          arm.length + armWidth * 468 / 320;
+
+        if (
+          forward >= -playerRadius &&
+          forward <= totalLength + playerRadius &&
+          Math.abs(sideways) <= armWidth / 2 + playerRadius
+        ) {
+          damaged = true;
+          break;
+        }
+      }
+    }
+
+    return damaged;
+  }
+  
   // 装甲破壊エフェクト生成
   function spawnArmorParticles(armor) {
     const {
