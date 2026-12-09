@@ -1299,6 +1299,7 @@ const enemySystem = window.createEnemySystem(() => ({
   CONFIG,
   enemies,
   guardGroups,
+  enemyBullets,
   elapsed,
   W,
   H
