@@ -868,7 +868,7 @@ bossTentacles = taintSystem.updateTentacles(dt, bossTentacles);
       if (b.dead) break;
     }
     
-    // BASTION 回転装甲との衝突
+        // BASTION 回転装甲との衝突
     if (
       !b.dead &&
       gameMode === 'boss' &&
@@ -876,6 +876,8 @@ bossTentacles = taintSystem.updateTentacles(dt, bossTentacles);
       boss.active &&
       boss.id === 'bastion'
     ) {
+      bastionSystem.checkArmorCollision(b);
+    } {
       const orbitRadius = boss.w * 0.65;
       const armorRadius = orbitRadius * 0.55;
 
@@ -934,38 +936,11 @@ bossTentacles = taintSystem.updateTentacles(dt, bossTentacles);
   : hit(b.x, b.y, 5, boss.x, boss.y, boss.w / 2);
 
 if (bossHit) {
+    if (bossHit) {
     // BASTIONの回転装甲による防御判定
-  if (boss.id === 'bastion') {
-    const hitAngle = Math.atan2(
-      b.y - boss.y,
-      b.x - boss.x
-    );
-
-    const sectorSize = Math.PI * 2 / BASTION_ARMOR_COUNT;
-
-    const relativeAngle =
-      ((hitAngle - bastionArmorAngle + sectorSize / 2)
-      % (Math.PI * 2) + Math.PI * 2)
-      % (Math.PI * 2);
-
-    const armorIndex = Math.floor(relativeAngle / sectorSize);
-    const armor = bastionArmors[armorIndex];
-
-    if (armor && !armor.destroyed) {
-      armor.hp--;
-      b.dead = true;
-
-      if (armor.hp <= 0) {
-        armor.hp = 0;
-        armor.destroyed = true;
-        bastionSystem.spawnArmorParticles(armor);
-        armor.regenTimer =
-          BASTION_DIFFICULTY[selectedBossDifficulty].armorRegenTime;
-      }
-
+    if (bastionSystem.checkArmorDefense(b)) {
       continue;
     }
-  }
 
     boss.hp--;
 
