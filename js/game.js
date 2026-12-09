@@ -127,20 +127,6 @@ bossTentacles = taintResetState.bossTentacles;
 bossBeams = taintResetState.bossBeams;
 bossBeamWarning = taintResetState.bossBeamWarning;
 bossBeamTimer = taintResetState.bossBeamTimer;
-  dreadnoughtGuardTimer = 8;
-  dreadnoughtRainTimer = 0.4;
-  
-  dreadnoughtLaser = {
-  chargeTimer: 0,
-  firingTimer: 0,
-  reloadTimer: 0,
-  targetX: 0,
-  targetY: 0,
-  directionX: 0,
-  directionY: 0,
-  charging: false,
-  firing: false
-};
 
   const taintTimerState = taintSystem.resetTaintTentacleTimers();
 
