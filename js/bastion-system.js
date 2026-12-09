@@ -478,6 +478,7 @@ window.createBastionSystem = function (getState, setState) {
     updateArms,
     spawnArmorParticles,
     checkArmorCollision,
-    checkArmorDefense
+    checkArmorDefense,
+    checkPlayerCollision
   };
 };
