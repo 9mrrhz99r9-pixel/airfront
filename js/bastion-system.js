@@ -277,6 +277,92 @@ window.createBastionSystem = function (getState, setState) {
     });
   }
 
+
+  // 装甲へのダメージ処理
+  function damageArmor(armor) {
+    const {
+      bastionArmorParticles,
+      selectedBossDifficulty
+    } = getState();
+
+    armor.hp--;
+
+    if (armor.hp <= 0) {
+      armor.hp = 0;
+      armor.destroyed = true;
+      spawnArmorParticles(armor);
+      armor.regenTimer =
+        BASTION_DIFFICULTY[selectedBossDifficulty].armorRegenTime;
+    }
+  }
+
+  // 回転装甲そのものへの被弾判定
+  function checkArmorCollision(bullet) {
+    const {
+      boss,
+      bastionArmors,
+      bastionArmorAngle
+    } = getState();
+
+    if (!boss || !boss.active || boss.id !== 'bastion') {
+      return false;
+    }
+
+    const orbitRadius = boss.w * 0.65;
+    const armorRadius = orbitRadius * 0.55;
+
+    for (const armor of bastionArmors) {
+      if (armor.destroyed) continue;
+
+      const angle =
+        bastionArmorAngle +
+        armor.index * Math.PI * 2 / BASTION_ARMOR_COUNT;
+
+      const x = boss.x + Math.cos(angle) * orbitRadius;
+      const y = boss.y + Math.sin(angle) * orbitRadius;
+
+      if (hit(bullet.x, bullet.y, 5, x, y, armorRadius)) {
+        damageArmor(armor);
+        bullet.dead = true;
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  // ボス本体への攻撃を装甲が防ぐ判定
+  function checkArmorDefense(bullet) {
+    const {
+      boss,
+      bastionArmors,
+      bastionArmorAngle
+    } = getState();
+
+    if (!boss || boss.id !== 'bastion') return false;
+
+    const hitAngle = Math.atan2(
+      bullet.y - boss.y,
+      bullet.x - boss.x
+    );
+
+    const sectorSize = Math.PI * 2 / BASTION_ARMOR_COUNT;
+
+    const relativeAngle =
+      ((hitAngle - bastionArmorAngle + sectorSize / 2)
+      % (Math.PI * 2) + Math.PI * 2)
+      % (Math.PI * 2);
+
+    const armorIndex = Math.floor(relativeAngle / sectorSize);
+    const armor = bastionArmors[armorIndex];
+
+    if (!armor || armor.destroyed) return false;
+
+    damageArmor(armor);
+    bullet.dead = true;
+    return true;
+  }
+
   // 装甲破壊エフェクト生成
   function spawnArmorParticles(armor) {
     const {
@@ -319,6 +405,8 @@ window.createBastionSystem = function (getState, setState) {
     updateMissiles,
     updateMissileAttack,
     updateArms,
-    spawnArmorParticles
+    spawnArmorParticles,
+    checkArmorCollision,
+    checkArmorDefense
   };
 };
