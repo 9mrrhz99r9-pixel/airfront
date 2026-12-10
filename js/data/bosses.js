@@ -258,7 +258,7 @@ const PHOTON_DIFFICULTY = {
 const NOVA_DIFFICULTY = {
   EASY: {
     hp: 100,
-    planetHp: 10,
+    planetHp: 20,
     launchCooldown: 20,
     explosionInterval: 60,
     pillarIntervalMin: 5,
@@ -266,7 +266,7 @@ const NOVA_DIFFICULTY = {
   },
   NORMAL: {
     hp: 150,
-    planetHp: 20,
+    planetHp: 40,
     launchCooldown: 18,
     explosionInterval: 50,
     pillarIntervalMin: 4,
@@ -274,7 +274,7 @@ const NOVA_DIFFICULTY = {
   },
   HARD: {
     hp: 200,
-    planetHp: 30,
+    planetHp: 60,
     launchCooldown: 15,
     explosionInterval: 40,
     pillarIntervalMin: 3,
@@ -282,7 +282,7 @@ const NOVA_DIFFICULTY = {
   },
   EXPERT: {
     hp: 350,
-    planetHp: 40,
+    planetHp: 80,
     launchCooldown: 10,
     explosionInterval: 35,
     pillarIntervalMin: 2.5,
