@@ -314,9 +314,9 @@ function nextExplosionInterval() {
           player.y - planet.y,
           player.x - planet.x
         );
-        const speed = randomRange(
-          NOVA_CONFIG.launchSpeedMin,
-          NOVA_CONFIG.launchSpeedMax
+        novaPillarTimer = randomRange(
+          difficulty().pillarIntervalMin,
+          difficulty().pillarIntervalMax
         );
         planet.vx = Math.cos(angle) * speed;
         planet.vy = Math.sin(angle) * speed;
