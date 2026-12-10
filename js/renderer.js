@@ -335,8 +335,7 @@ function drawNova() {
   }
 
   // 発光（恒星爆発の充電中と被弾時に強くなる）
-  const hitGlow = novaHitTimer > 0 ? novaHitTimer / 0.25 : 0;
-  const glowLevel = Math.max(novaGlowLevel, hitGlow);
+  const glowLevel = novaGlowLevel;
   const glowRadius = boss.w * (0.95 + glowLevel * 0.9);
   const glowAlpha = Math.min(1, 0.35 + glowLevel * 0.65);
   const gradient = ctx.createRadialGradient(
