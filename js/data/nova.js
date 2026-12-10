@@ -21,18 +21,16 @@ const NOVA_CONFIG = {
   enterDuration: 1.5,          // 復活時の軌道合流時間（秒）
 
   // 恒星爆発
-explosionChargeTime: 3,
-explosionIntervalVariation: 3,
-explosionPlanetDamage: 3,
-safeZoneWidthRatio: 1.5,
+  explosionChargeTime: 3,
+  explosionIntervalVariation: 3,
+  explosionPlanetDamage: 3,
+  safeZoneWidthRatio: 1.5,
 
   // エネルギー柱
   pillarCountMin: 2,
   pillarCountMax: 5,
   pillarWarningTime: 1,        // 予告線の表示時間（秒）
   pillarActiveTime: 0.3,       // 柱の持続時間（秒）
-  pillarIntervalMin: 5,        // 発動間隔（秒・ランダム）
-  pillarIntervalMax: 10,
   pillarWidthRatio: 0.1,       // 柱の幅（画面幅に対する割合）
   pillarMinSpacingRatio: 0.14, // 線同士の最低中心間隔（画面幅に対する割合）
 
