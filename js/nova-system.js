@@ -321,8 +321,13 @@ window.createNovaSystem = function () {
           player.x - planet.x
         );
         novaPillarTimer = nextPillarInterval();
-        planet.vx = Math.cos(angle) * speed;
-        planet.vy = Math.sin(angle) * speed;
+        const launchSpeed = randomRange(
+  NOVA_CONFIG.launchSpeedMin,
+  NOVA_CONFIG.launchSpeedMax
+);
+
+planet.vx = Math.cos(angle) * launchSpeed;
+planet.vy = Math.sin(angle) * launchSpeed;
         planet.state = 'launched';
         novaLaunchTimer = difficulty().launchCooldown;
         finishAttack();
