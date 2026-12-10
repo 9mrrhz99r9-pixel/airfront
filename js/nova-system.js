@@ -52,10 +52,6 @@ window.createNovaSystem = function () {
       Math.floor(Math.random() * NOVA_CONFIG.planetSizeRatios.length)
     ];
     planet.r = W * planet.sizeRatio / 2;
-    planet.orbitOffset = randomRange(
-      NOVA_CONFIG.orbitRadiusOffsetMin,
-      NOVA_CONFIG.orbitRadiusOffsetMax
-    );
     planet.orbitSpeed = randomRange(
       NOVA_CONFIG.orbitSpeedMin,
       NOVA_CONFIG.orbitSpeedMax
@@ -70,7 +66,6 @@ window.createNovaSystem = function () {
       state: 'orbit',
       angle: index * Math.PI * 2 / NOVA_CONFIG.planetMax +
         Math.random() * 0.6,
-      orbitOffset: 0,
       orbitSpeed: 0,
       sizeRatio: 0,
       r: 0,
@@ -113,12 +108,15 @@ window.createNovaSystem = function () {
   }
 
   function orbitPosition(planet) {
-    const orbitRadius = boss.w / 2 + planet.orbitOffset;
-    return {
-      x: boss.x + Math.cos(planet.angle) * orbitRadius,
-      y: boss.y + Math.sin(planet.angle) * orbitRadius
-    };
-  }
+  const mainRadius = boss.w / 2;
+  const orbitRadius =
+    mainRadius + planet.r + mainRadius * 0.5;
+
+  return {
+    x: boss.x + Math.cos(planet.angle) * orbitRadius,
+    y: boss.y + Math.sin(planet.angle) * orbitRadius
+  };
+}
 
   // 惑星を破壊状態にして復活タイマーを開始する
   function destroyPlanet(planet) {
