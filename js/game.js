@@ -418,6 +418,18 @@ function update(dt) {
    // プレイヤー弾の移動
   playerSystem.updateBullets(dt);
 
+    // 難易度に応じた敵出現
+  if (gameMode === 'score') {
+    spawnTimer -= dt;
+    if (
+      spawnTimer <= 0 &&
+      enemySystem.activeEnemyCount() < enemySystem.currentEnemyLimit()
+    ) {
+      enemySystem.spawnEnemy();
+      spawnTimer = enemySystem.currentSpawnInterval();
+    }
+  }
+
 // 敵弾
 for (const b of enemyBullets) {
   if (b.vx !== undefined && b.vy !== undefined) {
