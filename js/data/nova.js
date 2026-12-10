@@ -10,8 +10,6 @@ const NOVA_CONFIG = {
   // 惑星
   planetMax: 5,
   planetSizeRatios: [0.2, 0.3, 0.4], // 小・中・大（直径・画面幅に対する割合）
-  orbitRadiusOffsetMin: 45,    // 公転半径 = 本体半径 + この範囲
-  orbitRadiusOffsetMax: 115,
   orbitSpeedMin: 0.175,        // rad/秒
   orbitSpeedMax: 0.45,
   launchStopTime: 0.5,         // 射出前の停止時間（秒）
