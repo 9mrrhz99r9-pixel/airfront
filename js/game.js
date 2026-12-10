@@ -430,20 +430,8 @@ function update(dt) {
     }
   }
 
-// 敵弾
-for (const b of enemyBullets) {
-  if (b.vx !== undefined && b.vy !== undefined) {
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-  } else {
-    b.y += (b.speed || CONFIG.enemyBulletSpeed) * dt;
-  }
-}
-
-enemyBullets = enemyBullets.filter(b =>
-  b.x > -30 && b.x < W + 30 &&
-  b.y > -30 && b.y < H + 30
-);
+  // 敵弾の移動
+  enemyBullets = enemySystem.updateEnemyBullets(dt);
 
   // 通常敵・防御型集団の移動
 const movementResult = enemySystem.updateMovement(dt, player);
