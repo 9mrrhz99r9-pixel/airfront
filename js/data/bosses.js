@@ -254,10 +254,9 @@ const PHOTON_DIFFICULTY = {
   }
 };
 
-// NOVA 難易度別設定
 const NOVA_DIFFICULTY = {
   EASY: {
-    hp: 100,
+    hp: 150,
     planetHp: 20,
     launchCooldown: 20,
     explosionInterval: 60,
@@ -265,7 +264,7 @@ const NOVA_DIFFICULTY = {
     pillarIntervalMax: 7
   },
   NORMAL: {
-    hp: 150,
+    hp: 225,
     planetHp: 40,
     launchCooldown: 18,
     explosionInterval: 50,
@@ -273,7 +272,7 @@ const NOVA_DIFFICULTY = {
     pillarIntervalMax: 6
   },
   HARD: {
-    hp: 200,
+    hp: 300,
     planetHp: 60,
     launchCooldown: 15,
     explosionInterval: 40,
@@ -281,7 +280,7 @@ const NOVA_DIFFICULTY = {
     pillarIntervalMax: 5
   },
   EXPERT: {
-    hp: 350,
+    hp: 525,
     planetHp: 80,
     launchCooldown: 10,
     explosionInterval: 35,
