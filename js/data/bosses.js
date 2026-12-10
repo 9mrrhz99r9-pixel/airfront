@@ -259,25 +259,25 @@ const NOVA_DIFFICULTY = {
   EASY: {
     hp: 100,
     planetHp: 5,
-    launchCooldown: 5,
+    launchCooldown: 20,
     explosionInterval: 40
   },
   NORMAL: {
     hp: 150,
     planetHp: 10,
-    launchCooldown: 4,
+    launchCooldown: 18,
     explosionInterval: 30
   },
   HARD: {
     hp: 200,
     planetHp: 15,
-    launchCooldown: 3,
+    launchCooldown: 15,
     explosionInterval: 20
   },
   EXPERT: {
     hp: 350,
     planetHp: 20,
-    launchCooldown: 1,
+    launchCooldown: 10,
     explosionInterval: 15
   }
 };

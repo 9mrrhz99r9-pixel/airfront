@@ -8,15 +8,15 @@ const NOVA_CONFIG = {
   targetYRatio: 0.22,          // 停止位置（画面高さに対する割合）
 
   // 惑星
-  planetMax: 3,
-  planetRadii: [14, 20, 28],   // 小・中・大
+  planetMax: 5,
+  planetSizeRatios: [0.2, 0.3, 0.4], // 小・中・大（直径・画面幅に対する割合）
   orbitRadiusOffsetMin: 45,    // 公転半径 = 本体半径 + この範囲
   orbitRadiusOffsetMax: 115,
-  orbitSpeedMin: 0.35,         // rad/秒
-  orbitSpeedMax: 0.9,
+  orbitSpeedMin: 0.175,        // rad/秒
+  orbitSpeedMax: 0.45,
   launchStopTime: 0.5,         // 射出前の停止時間（秒）
-  launchSpeedMin: 260,         // px/秒
-  launchSpeedMax: 420,
+  launchSpeedMin: 520,         // px/秒
+  launchSpeedMax: 840,
   respawnTime: 5,              // 破壊から復活までの時間（秒）
   enterDuration: 1.5,          // 復活時の軌道合流時間（秒）
 
@@ -32,7 +32,7 @@ const NOVA_CONFIG = {
   pillarActiveTime: 0.3,       // 柱の持続時間（秒）
   pillarIntervalMin: 5,        // 発動間隔（秒・ランダム）
   pillarIntervalMax: 10,
-  pillarWidthRatio: 0.05,      // 柱の幅（画面幅に対する割合）
+  pillarWidthRatio: 0.1,       // 柱の幅（画面幅に対する割合）
   pillarMinSpacingRatio: 0.14, // 線同士の最低中心間隔（画面幅に対する割合）
 
   // 攻撃管理

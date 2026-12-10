@@ -29,9 +29,10 @@ window.createNovaSystem = function () {
 
   // 惑星のパラメータを抽選する
   function rollPlanetParams(planet) {
-    planet.r = NOVA_CONFIG.planetRadii[
-      Math.floor(Math.random() * NOVA_CONFIG.planetRadii.length)
+    planet.sizeRatio = NOVA_CONFIG.planetSizeRatios[
+      Math.floor(Math.random() * NOVA_CONFIG.planetSizeRatios.length)
     ];
+    planet.r = W * planet.sizeRatio / 2;
     planet.orbitOffset = randomRange(
       NOVA_CONFIG.orbitRadiusOffsetMin,
       NOVA_CONFIG.orbitRadiusOffsetMax
@@ -52,6 +53,7 @@ window.createNovaSystem = function () {
         Math.random() * 0.6,
       orbitOffset: 0,
       orbitSpeed: 0,
+      sizeRatio: 0,
       r: 0,
       hp: 0,
       maxHp: 0,
@@ -143,6 +145,7 @@ window.createNovaSystem = function () {
   // 惑星の更新
   function updatePlanets(dt) {
     for (const planet of novaPlanets) {
+      planet.r = W * planet.sizeRatio / 2;
       if (planet.hitTimer > 0) {
         planet.hitTimer = Math.max(0, planet.hitTimer - dt);
       }

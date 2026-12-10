@@ -322,15 +322,6 @@ function drawNovaPlanet(planet) {
     ctx.globalAlpha = 1;
   }
 
-  // 射出前の停止中は輪で知らせる
-  if (planet.state === 'stopping') {
-    ctx.strokeStyle = 'rgba(255, 90, 60, 0.9)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(planet.x, planet.y, planet.r + 5, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
   ctx.restore();
 }
 
@@ -343,9 +334,11 @@ function drawNova() {
     if (planet.y < boss.y) drawNovaPlanet(planet);
   }
 
-  // 発光（恒星爆発の充電中は強くなる）
-  const glowRadius = boss.w * (0.95 + novaGlowLevel * 0.7);
-  const glowAlpha = 0.35 + novaGlowLevel * 0.45;
+  // 発光（恒星爆発の充電中と被弾時に強くなる）
+  const hitGlow = novaHitTimer > 0 ? novaHitTimer / 0.25 : 0;
+  const glowLevel = Math.max(novaGlowLevel, hitGlow);
+  const glowRadius = boss.w * (0.95 + glowLevel * 0.9);
+  const glowAlpha = Math.min(1, 0.35 + glowLevel * 0.65);
   const gradient = ctx.createRadialGradient(
     boss.x, boss.y, boss.w * 0.2,
     boss.x, boss.y, glowRadius
@@ -382,7 +375,7 @@ function drawNova() {
   // 被弾時の点滅
   if (novaHitTimer > 0) {
     ctx.save();
-    ctx.globalAlpha = novaHitTimer / 0.15 * 0.5;
+    ctx.globalAlpha = novaHitTimer / 0.25 * 0.5;
     ctx.fillStyle = '#fff';
     ctx.beginPath();
     ctx.arc(boss.x, boss.y, boss.w / 2, 0, Math.PI * 2);
