@@ -312,16 +312,6 @@ function drawNovaPlanet(planet) {
     ctx.fill();
   }
 
-  // 被弾時の点滅
-  if (planet.hitTimer > 0) {
-    ctx.globalAlpha = planet.hitTimer / 0.12 * 0.6;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
   ctx.restore();
 }
 
