@@ -298,7 +298,7 @@ function nextExplosionInterval() {
 
     novaGlowLevel = 0;
     novaFlashTimer = 0.35;
-    novaExplosionTimer = difficulty().explosionInterval;
+    novaExplosionTimer = nextExplosionInterval();
     finishAttack();
   }
 
