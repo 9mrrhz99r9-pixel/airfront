@@ -199,135 +199,9 @@ boss = {
 }
 }
 
-function startGame() {
-  resize();
-  resetGame();
-  state = 'playing';
-  titleScreen.classList.add('hidden');
-  gameOverScreen.classList.add('hidden');
-  lastTime = performance.now();
-  requestAnimationFrame(loop);
-}
 
-// 難易度別クリアタイム上位3件
-function renderBossRecords(difficulty) {
-  const bossRecordId =
-  selectedBoss.id === 'prism' ? 'boss5' :
-  selectedBoss.id === 'photon' ? 'boss4' :
-  selectedBoss.id === 'bastion' ? 'boss3' :
-  selectedBoss.id === 'dreadnought' ? 'boss2' :
-  'boss1';
-  const recordKey = `sky_defender_${bossRecordId}_records_${difficulty}`;
-  const records = loadBossRecords(recordKey);
 
-  records.sort((a, b) => a - b);
 
-  const topRecords = records.slice(0, 3);
-
-  bossRecordList.innerHTML = `
-    <h3>BEST TIME</h3>
-    ${
-      topRecords.length > 0
-        ? topRecords.map((time, index) =>
-            `<p>${index + 1}位：${formatBossTime(time)}</p>`
-          ).join('')
-        : '<p>記録なし</p>'
-    }
-  `;
-}
-
-function endGame(isClear = false) {
-  if (state !== 'playing') return;
-  state = 'gameover';
-  
-  // 低被探知型迎撃機の解放判定
-if (
-  score >= 10000 &&
-  PLAYER_SKINS.stealth &&
-  !PLAYER_SKINS.stealth.unlocked
-) {
-  PLAYER_SKINS.stealth.unlocked = true;
-  saveStealthUnlocked();
-}
-  firing = false;
-  
-  resultTitle.textContent =
-  gameMode === 'boss' && isClear
-    ? 'BOSS CLEAR!'
-    : 'GAME OVER';
-    
-  if (gameMode === 'boss' && isClear) {
-    // ボス固有のドロップ候補
-  const dropIds = BOSS_ATTACHMENT_DROPS[boss.id] ?? [];
-
-  // 難易度に応じてドロップ抽選
-  const attachmentDrop = rollBossAttachmentDrop(
-    selectedBossDifficulty,
-    dropIds
-  );
-
-  // ドロップした場合は所持品に追加して保存
-  if (attachmentDrop) {
-    addAttachment(
-      attachmentDrop.id,
-      attachmentDrop.rarity,
-      1
-    );
-  }
-  const bossRecordId =
-  boss.id === 'prism' ? 'boss5' :
-  boss.id === 'photon' ? 'boss4' :
-  boss.id === 'bastion' ? 'boss3' :
-  boss.id === 'dreadnought' ? 'boss2' :
-  'boss1';
-const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty}`;
-  const topRecords = saveBossRecords(recordKey, elapsed);
-
-    // 獲得アタッチメントの表示情報
-  let dropHtml = '';
-
-  if (attachmentDrop) {
-    const attachment = ATTACHMENT_DATA.find(
-      item => item.id === attachmentDrop.id
-    );
-
-    const rarity = ATTACHMENT_RARITIES.find(
-      item => item.id === attachmentDrop.rarity
-    );
-
-    if (attachment && rarity) {
-      dropHtml = `
-        <div class="attachment-drop-result">
-          <strong>獲得アタッチメント</strong>
-          <div>${attachment.name}</div>
-          <div style="color: ${rarity.color}">
-            ${rarity.name}
-          </div>
-        </div>
-      `;
-    }
-  }
-
-  resultEl.innerHTML = `
-    <strong>${boss.name} CLEAR!</strong><br>
-    難易度：${selectedBossDifficulty}<br>
-    討伐タイム：${formatBossTime(elapsed)}<br>
-    最速討伐タイム：${formatBossTime(topRecords[0])}
-    ${dropHtml}
-  `;
-} else {
-  const isNewBest = score > bestScore;
-
- if (isNewBest) {
-    bestScore = score;
-    saveLocalBestScore(bestScore);
-    saveBestScore(score);
-}
-
-  resultEl.innerHTML = `今回のスコア：<strong>${score}</strong><br>自己ベスト：<strong>${bestScore}</strong>${isNewBest ? '<br>NEW RECORD!' : ''}`;
-}
-  gameOverScreen.classList.remove('hidden');
-}
   
 // =========================
 // 入力
@@ -724,6 +598,64 @@ const playerSystem = window.createPlayerSystem(
   }
 );
 
+  // 画面処理システムの初期化
+const screensSystem = window.createScreensSystem(
+  () => ({
+    titleScreen,
+    modeScreen,
+    bossSelectScreen,
+    gameOverScreen,
+    bossRecordList,
+    resultTitle,
+    resultEl,
+    startButton,
+    scoreButton,
+    bossButton,
+    bossStartButton,
+    bossBackButton,
+    retryButton,
+    titleButton,
+    bossList,
+    bossInfoName,
+    bossInfoText,
+    state,
+    gameMode,
+    score,
+    bestScore,
+    boss,
+    selectedBoss,
+    selectedBossDifficulty,
+    elapsed,
+    resize,
+    resetGame,
+    loop,
+    saveBestScore
+  }),
+  values => {
+    if (values.state !== undefined) {
+      state = values.state;
+    }
+    if (values.gameMode !== undefined) {
+      gameMode = values.gameMode;
+    }
+    if (values.firing !== undefined) {
+      firing = values.firing;
+    }
+    if (values.bestScore !== undefined) {
+      bestScore = values.bestScore;
+    }
+    if (values.lastTime !== undefined) {
+      lastTime = values.lastTime;
+    }
+    if (values.selectedBoss !== undefined) {
+      selectedBoss = values.selectedBoss;
+    }
+    if (values.selectedBossDifficulty !== undefined) {
+      selectedBossDifficulty = values.selectedBossDifficulty;
+    }
+  }
+);
+
   // 戦闘判定システムの初期化
 const combatSystem = window.createCombatSystem(
   () => ({
@@ -757,7 +689,7 @@ const combatSystem = window.createCombatSystem(
     taintSystem,
     dreadnoughtSystem,
     shieldSystem,
-    endGame
+    endGame: clear => screensSystem.endGame(clear)
   }),
   values => {
     if (values.score !== undefined) {
@@ -806,58 +738,10 @@ async function saveBestScore(newScore) {
   // DB接続に失敗してもゲーム本体には影響させない。
 }
 
-// START → モード選択画面
-startButton.addEventListener('click', () => {
-  titleScreen.classList.add('hidden');
-  modeScreen.classList.remove('hidden');
-});
 
-// SCORE ATTACK選択
-scoreButton.addEventListener('click', () => {
-  gameMode = 'score';
-  modeScreen.classList.add('hidden');
-  startGame();
-});
 
-// BOSS BATTLE選択
-bossButton.addEventListener('click', () => {
-  renderBossList({
-  bossList,
-  bossInfoName,
-  bossInfoText,
-  bossStartButton,
-  bossData: BOSS_DATA,
-  getSelectedBoss: () => selectedBoss,
-  setSelectedBoss: boss => {
-    selectedBoss = boss;
-  },
-  setSelectedBossDifficulty: difficulty => {
-    selectedBossDifficulty = difficulty;
-  },
-  renderBossRecords
-});
-  modeScreen.classList.add('hidden');
-  bossSelectScreen.classList.remove('hidden');
-  bossInfoName.textContent = '未選択';
-  bossInfoText.textContent = 'ボスを選択してください。';
-  bossStartButton.disabled = true;
-});
-
-// BATTLE START
-bossStartButton.addEventListener('click', () => {
-  gameMode = 'boss';
-  bossSelectScreen.classList.add('hidden');
-  startGame();
-});
-
-// ボス選択から戻る
-bossBackButton.addEventListener('click', () => {
-  bossSelectScreen.classList.add('hidden');
-  modeScreen.classList.remove('hidden');
-});
-
-// リトライ
-retryButton.addEventListener('click', startGame);
+// 画面遷移ボタンの登録（タイトル／モード選択／ボス選択／リトライ／タイトル復帰）
+screensSystem.setupScreenListeners();
 
 // 機体選択画面
 skinButton.addEventListener('click', () => {
@@ -871,11 +755,7 @@ skinBackButton.addEventListener('click', () => {
   titleScreen.classList.remove('hidden');
 });
 
-titleButton.addEventListener('click', () => {
-  state = 'title';
-  gameOverScreen.classList.add('hidden');
-  titleScreen.classList.remove('hidden');
-});
+
 
 // 機体選択 → アタッチメント選択
 attachmentSelectButton.addEventListener('click', () => {
