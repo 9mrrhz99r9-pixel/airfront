@@ -104,10 +104,7 @@ function nextExplosionInterval()
 
     novaLaunchTimer = difficulty().launchCooldown;
     novaExplosionTimer = nextExplosionInterval();
-    novaPillarTimer = randomRange(
-      difficulty().pillarIntervalMin,
-      difficulty().pillarIntervalMax
-    );
+    novaPillarTimer = nextPillarInterval();
 
     novaGlowLevel = 0;
     novaFlashTimer = 0;
@@ -323,10 +320,7 @@ function nextExplosionInterval()
           player.y - planet.y,
           player.x - planet.x
         );
-        novaPillarTimer = randomRange(
-          difficulty().pillarIntervalMin,
-          difficulty().pillarIntervalMax
-        );
+        novaPillarTimer = nextPillarInterval();
         planet.vx = Math.cos(angle) * speed;
         planet.vy = Math.sin(angle) * speed;
         planet.state = 'launched';
@@ -355,10 +349,7 @@ function nextExplosionInterval()
           novaAttack.timer = NOVA_CONFIG.pillarActiveTime;
         } else {
           novaPillars = [];
-          novaPillarTimer = randomRange(
-            NOVA_CONFIG.pillarIntervalMin,
-            NOVA_CONFIG.pillarIntervalMax
-          );
+          novaPillarTimer = nextPillarInterval();
           finishAttack();
         }
       }
