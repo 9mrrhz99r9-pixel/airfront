@@ -23,6 +23,16 @@ window.createNovaSystem = function () {
       NOVA_DIFFICULTY.EASY;
   }
 
+function nextExplosionInterval() {
+  const base = difficulty().explosionInterval;
+  const variation = NOVA_CONFIG.explosionIntervalVariation;
+
+  return randomRange(
+    base - variation,
+    base + variation
+  );
+}
+
   function randomRange(min, max) {
     return min + Math.random() * (max - min);
   }
