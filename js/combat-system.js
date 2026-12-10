@@ -154,7 +154,7 @@ if (boss.id === 'prism' && prismHitUnit) {
 
 // NOVA 被弾演出
   if (boss.id === 'nova') {
-    novaHitTimer = 0.15;
+    novaHitTimer = 0.25;
   }
 
 // PHOTON 被弾演出

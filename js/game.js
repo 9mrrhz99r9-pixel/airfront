@@ -192,15 +192,17 @@ boss = {
         ? H * 0.18
         : -80,
 
-    w: selectedBoss.id === 'photon' ||
-        selectedBoss.id === 'nova'
+    w: selectedBoss.id === 'nova'
+      ? W * 0.5
+      : selectedBoss.id === 'photon'
       ? W * 0.2
       : selectedBoss.id === 'bastion'
         ? Math.min(W * 0.45, H * 0.25)
         : 120,
 
-    h: selectedBoss.id === 'photon' ||
-        selectedBoss.id === 'nova'
+    h: selectedBoss.id === 'nova'
+      ? W * 0.5
+      : selectedBoss.id === 'photon'
       ? W * 0.2
       : selectedBoss.id === 'bastion'
         ? Math.min(W * 0.45, H * 0.25)
