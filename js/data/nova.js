@@ -21,9 +21,10 @@ const NOVA_CONFIG = {
   enterDuration: 1.5,          // 復活時の軌道合流時間（秒）
 
   // 恒星爆発
-  explosionChargeTime: 2,      // 光が強くなる時間（秒）
-  explosionPlanetDamage: 3,    // 爆発時に惑星が失う耐久値
-  safeZoneWidthRatio: 1.5,     // 安全地帯の横幅 = 惑星の横幅 × この値
+explosionChargeTime: 3,
+explosionIntervalVariation: 3,
+explosionPlanetDamage: 3,
+safeZoneWidthRatio: 1.5,
 
   // エネルギー柱
   pillarCountMin: 2,
