@@ -29,6 +29,9 @@ window.createRenderer = function (getState) {
     photonFlashTimer, photonHitTimer,
     photonParticles, photonPillars,
     photonBullets, photonOrbs,
+    novaImage, novaPlanetImages,
+    novaPlanets, novaPillars,
+    novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -60,6 +63,9 @@ window.createRenderer = function (getState) {
       photonFlashTimer, photonHitTimer,
       photonParticles, photonPillars,
       photonBullets, photonOrbs,
+      novaImage, novaPlanetImages,
+      novaPlanets, novaPillars,
+      novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -279,6 +285,169 @@ ctx.drawImage(
 
     ctx.restore();
   }
+}
+
+// NOVA 惑星の描画
+function drawNovaPlanet(planet) {
+  if (planet.state === 'destroyed') return;
+
+  const image = novaPlanetImages[planet.imageIndex];
+  const size = planet.r * 2;
+
+  ctx.save();
+
+  if (image && image.complete && image.naturalWidth > 0) {
+    ctx.drawImage(
+      image,
+      planet.x - planet.r,
+      planet.y - planet.r,
+      size,
+      size
+    );
+  } else {
+    // 画像が未追加・未読み込みの場合は円で描く
+    ctx.fillStyle = '#8a7f72';
+    ctx.beginPath();
+    ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 被弾時の点滅
+  if (planet.hitTimer > 0) {
+    ctx.globalAlpha = planet.hitTimer / 0.12 * 0.6;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // 射出前の停止中は輪で知らせる
+  if (planet.state === 'stopping') {
+    ctx.strokeStyle = 'rgba(255, 90, 60, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(planet.x, planet.y, planet.r + 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+// NOVA 本体の描画（canvasによる発光＋本体画像）
+function drawNova() {
+  if (!boss || boss.id !== 'nova') return;
+
+  // 本体より奥にある惑星
+  for (const planet of novaPlanets) {
+    if (planet.y < boss.y) drawNovaPlanet(planet);
+  }
+
+  // 発光（恒星爆発の充電中は強くなる）
+  const glowRadius = boss.w * (0.95 + novaGlowLevel * 0.7);
+  const glowAlpha = 0.35 + novaGlowLevel * 0.45;
+  const gradient = ctx.createRadialGradient(
+    boss.x, boss.y, boss.w * 0.2,
+    boss.x, boss.y, glowRadius
+  );
+  gradient.addColorStop(0, `rgba(255, 220, 150, ${glowAlpha})`);
+  gradient.addColorStop(0.55, `rgba(255, 160, 60, ${glowAlpha * 0.45})`);
+  gradient.addColorStop(1, 'rgba(255, 120, 40, 0)');
+
+  ctx.save();
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(boss.x, boss.y, glowRadius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 本体画像
+  if (novaImage.complete && novaImage.naturalWidth > 0) {
+    ctx.drawImage(
+      novaImage,
+      boss.x - boss.w / 2,
+      boss.y - boss.h / 2,
+      boss.w,
+      boss.h
+    );
+  } else {
+    ctx.save();
+    ctx.fillStyle = '#ffd98a';
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y, boss.w / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 被弾時の点滅
+  if (novaHitTimer > 0) {
+    ctx.save();
+    ctx.globalAlpha = novaHitTimer / 0.15 * 0.5;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y, boss.w / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 本体より手前にある惑星
+  for (const planet of novaPlanets) {
+    if (planet.y >= boss.y) drawNovaPlanet(planet);
+  }
+
+  // 恒星爆発の閃光
+  if (novaFlashTimer > 0) {
+    ctx.save();
+    ctx.globalAlpha = novaFlashTimer / 0.35 * 0.75;
+    ctx.fillStyle = '#fff6e0';
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+}
+
+// NOVA エネルギー柱の描画
+function drawNovaPillars() {
+  if (!boss || boss.id !== 'nova') return;
+  if (novaPillars.length === 0) return;
+
+  ctx.save();
+
+  const active =
+    novaAttack &&
+    novaAttack.type === 'pillar' &&
+    novaAttack.phase === 'active';
+
+  for (const pillar of novaPillars) {
+    if (active) {
+      // エネルギー柱（太い柱）
+      const gradient = ctx.createLinearGradient(
+        pillar.x - pillar.width / 2, 0,
+        pillar.x + pillar.width / 2, 0
+      );
+      gradient.addColorStop(0, 'rgba(255, 140, 40, 0)');
+      gradient.addColorStop(0.3, 'rgba(255, 170, 60, 0.85)');
+      gradient.addColorStop(0.5, 'rgba(255, 250, 230, 1)');
+      gradient.addColorStop(0.7, 'rgba(255, 170, 60, 0.85)');
+      gradient.addColorStop(1, 'rgba(255, 140, 40, 0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(
+        pillar.x - pillar.width / 2,
+        0,
+        pillar.width,
+        H
+      );
+    } else {
+      // 予告線（細い縦線）
+      ctx.strokeStyle = 'rgba(255, 80, 80, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pillar.x, 0);
+      ctx.lineTo(pillar.x, H);
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
 }
 
 // PHOTON 結晶核の描画
@@ -913,6 +1082,9 @@ if (boss.id === 'prism') {
   drawPhotonPillars();
   drawPhotonBullets();
   drawPhotonOrbs();
+} else if (boss.id === 'nova') {
+  drawNova();
+  drawNovaPillars();
 } else {
 
 const currentBossImage =

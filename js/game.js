@@ -7,6 +7,7 @@
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const photonSystem = window.createPhotonSystem();
+const novaSystem = window.createNovaSystem();
 
 const titleScreen = document.getElementById('titleScreen');
 const modeScreen = document.getElementById('modeScreen');
@@ -137,7 +138,9 @@ rightThirdTentacleTimer = taintTimerState.rightThirdTentacleTimer;
 
 if (gameMode === 'boss') {
     const difficultyTable =
-    selectedBoss.id === 'prism'
+    selectedBoss.id === 'nova'
+      ? NOVA_DIFFICULTY
+      : selectedBoss.id === 'prism'
       ? PRISM_DIFFICULTY
       : selectedBoss.id === 'photon'
         ? PHOTON_DIFFICULTY
@@ -168,6 +171,17 @@ if (selectedBoss.id === 'prism') {
   prismSystem.reset();
 }
 
+// NOVAの初期化
+if (selectedBoss.id === 'nova') {
+  novaSystem.reset({
+  W,
+  H,
+  boss,
+  player,
+  selectedBossDifficulty
+});
+}
+
 boss = {
     id: selectedBoss.id,
     name: selectedBoss.name,
@@ -178,13 +192,15 @@ boss = {
         ? H * 0.18
         : -80,
 
-    w: selectedBoss.id === 'photon'
+    w: selectedBoss.id === 'photon' ||
+        selectedBoss.id === 'nova'
       ? W * 0.2
       : selectedBoss.id === 'bastion'
         ? Math.min(W * 0.45, H * 0.25)
         : 120,
 
-    h: selectedBoss.id === 'photon'
+    h: selectedBoss.id === 'photon' ||
+        selectedBoss.id === 'nova'
       ? W * 0.2
       : selectedBoss.id === 'bastion'
         ? Math.min(W * 0.45, H * 0.25)
@@ -322,6 +338,14 @@ enemies = movementResult.enemies;
   selectedBossDifficulty
 });
 
+    } else if (boss.id === 'nova') {
+      novaSystem.update(dt, {
+  W,
+  H,
+  boss,
+  player,
+  selectedBossDifficulty
+});
     } else if (boss.id === 'bastion') {
       bastionSystem.updateBossPosition();
       bastionSystem.updateArms(dt);
@@ -552,6 +576,9 @@ const renderer = window.createRenderer(() => ({
   photonFlashTimer, photonHitTimer,
   photonParticles, photonPillars,
   photonBullets, photonOrbs,
+  novaImage, novaPlanetImages,
+  novaPlanets, novaPillars,
+  novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
   BASTION_ARM_WIDTH_RATIO,
@@ -683,6 +710,8 @@ const combatSystem = window.createCombatSystem(
     bastionSystem,
     prismSystem,
     photonSystem,
+    novaSystem,
+    novaHitTimer,
     taintSystem,
     dreadnoughtSystem,
     shieldSystem,
@@ -694,6 +723,9 @@ const combatSystem = window.createCombatSystem(
     }
     if (values.photonHitTimer !== undefined) {
       photonHitTimer = values.photonHitTimer;
+    }
+    if (values.novaHitTimer !== undefined) {
+      novaHitTimer = values.novaHitTimer;
     }
     if (values.invincibleTimer !== undefined) {
       invincibleTimer = values.invincibleTimer;
