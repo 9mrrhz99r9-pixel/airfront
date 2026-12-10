@@ -361,17 +361,6 @@ function drawNova() {
     ctx.restore();
   }
 
-  // 被弾時の点滅
-  if (novaHitTimer > 0) {
-    ctx.save();
-    ctx.globalAlpha = novaHitTimer / 0.25 * 0.5;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(boss.x, boss.y, boss.w / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
   // 本体より手前にある惑星
   for (const planet of novaPlanets) {
     if (planet.y >= boss.y) drawNovaPlanet(planet);
