@@ -94,10 +94,10 @@ function nextExplosionInterval() {
     novaAttackGapTimer = 0;
 
     novaLaunchTimer = difficulty().launchCooldown;
-    novaExplosionTimer = difficulty().explosionInterval;
+    novaExplosionTimer = nextExplosionInterval();
     novaPillarTimer = randomRange(
-      NOVA_CONFIG.pillarIntervalMin,
-      NOVA_CONFIG.pillarIntervalMax
+      difficulty().pillarIntervalMin,
+      difficulty().pillarIntervalMax
     );
 
     novaGlowLevel = 0;
