@@ -3,13 +3,14 @@
 
 // 敵の生成・出現管理
 window.createEnemySystem = function (getState) {
-  let CONFIG, enemies, guardGroups, elapsed, W, H;
+  let CONFIG, enemies, guardGroups, enemyBullets, elapsed, W, H;
 
   function syncState() {
     ({
       CONFIG,
       enemies,
       guardGroups,
+      enemyBullets,
       elapsed,
       W,
       H
@@ -325,6 +326,25 @@ window.createEnemySystem = function (getState) {
     return { enemies: updatedEnemies };
   }
 
+  // 敵弾の移動と画面外削除
+  function updateEnemyBullets(dt) {
+    syncState();
+
+    for (const b of enemyBullets) {
+      if (b.vx !== undefined && b.vy !== undefined) {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+      } else {
+        b.y += (b.speed || CONFIG.enemyBulletSpeed) * dt;
+      }
+    }
+
+    return enemyBullets.filter(b =>
+      b.x > -30 && b.x < W + 30 &&
+      b.y > -30 && b.y < H + 30
+    );
+  }
+
   return {
     activeEnemyCount,
     currentEnemyLimit,
@@ -332,6 +352,7 @@ window.createEnemySystem = function (getState) {
     spawnEnemy,
     makeEnemy,
     spawnDreadnoughtGuards,
-    updateMovement
+    updateMovement,
+    updateEnemyBullets
   };
 };
