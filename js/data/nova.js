@@ -8,10 +8,10 @@ const NOVA_CONFIG = {
   targetYRatio: 0.22,          // 停止位置（画面高さに対する割合）
 
   // 惑星
-  planetMax: 5,
+  planetMax: 7,
   planetSizeRatios: [0.2, 0.3, 0.4], // 小・中・大（直径・画面幅に対する割合）
-  orbitSpeedMin: 0.175,        // rad/秒
-  orbitSpeedMax: 0.45,
+  orbitSpeedMin: 0.1225,
+  orbitSpeedMax: 0.315,
   launchStopTime: 0.5,         // 射出前の停止時間（秒）
   launchSpeedMin: 520,         // px/秒
   launchSpeedMax: 840,
