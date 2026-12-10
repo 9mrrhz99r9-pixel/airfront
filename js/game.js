@@ -12,11 +12,9 @@ const titleScreen = document.getElementById('titleScreen');
 const modeScreen = document.getElementById('modeScreen');
 const bossButton = document.getElementById('bossButton');
 const bossSelectScreen = document.getElementById('bossSelectScreen');
-const taintButton = document.getElementById('taintButton');
 const bossInfoName = document.getElementById('bossInfoName');
 const bossInfoText = document.getElementById('bossInfoText');
 const bossRecordList = document.getElementById('bossRecordList');
-const bossDifficultyList = document.getElementById('bossDifficultyList');
 const bossList = document.getElementById('bossList');
 const bossBackButton = document.getElementById('bossBackButton');
 const bossStartButton = document.getElementById('bossStartButton');
@@ -60,7 +58,7 @@ let score = 0, elapsed = 0, spawnTimer = 0, fireTimer = 0;
 let boss = null;
 
 let invincibleTimer = 0, lastTime = 0;
-let pointerActive = false, firing = false;
+let firing = false;
 let bestScore = loadLocalBestScore();
 
 // =========================
@@ -207,7 +205,6 @@ boss = {
 // 入力
 // =========================
 let movePointerId = null;
-let firePointerId = null;
 
 let lastPointerX = 0;
 let moveDeltaX = 0;
