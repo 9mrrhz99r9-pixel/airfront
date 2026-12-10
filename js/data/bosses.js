@@ -71,6 +71,21 @@ const BOSS_DATA = [
       'HARD',
       'EXPERT'
     ]
+  },
+  {
+    id: 'nova',
+    name: 'NOVA',
+    description:
+      '恒星そのものが意思を持ったかのような天体生命体。' +
+      '人類への敵意はないが、その活動が生む膨大なエネルギーは' +
+      '周囲のすべてを焼き尽くす。' +
+      '周囲を公転する惑星を盾とし、時に弾丸として射出する。',
+    difficulties: [
+      'EASY',
+      'NORMAL',
+      'HARD',
+      'EXPERT'
+    ]
   }
 ];
 
@@ -236,5 +251,33 @@ const PHOTON_DIFFICULTY = {
     hp: 350,
     attackCooldown: 0.3,
     chargeTime: 1.5
+  }
+};
+
+// NOVA 難易度別設定
+const NOVA_DIFFICULTY = {
+  EASY: {
+    hp: 100,
+    planetHp: 5,
+    launchCooldown: 5,
+    explosionInterval: 40
+  },
+  NORMAL: {
+    hp: 150,
+    planetHp: 10,
+    launchCooldown: 4,
+    explosionInterval: 30
+  },
+  HARD: {
+    hp: 200,
+    planetHp: 15,
+    launchCooldown: 3,
+    explosionInterval: 20
+  },
+  EXPERT: {
+    hp: 350,
+    planetHp: 20,
+    launchCooldown: 1,
+    explosionInterval: 15
   }
 };

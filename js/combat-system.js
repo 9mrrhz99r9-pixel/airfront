@@ -25,6 +25,8 @@ window.createCombatSystem = function (getState, setState) {
       bastionSystem,
       prismSystem,
       photonSystem,
+      novaSystem,
+      novaHitTimer,
       endGame
     } = getState();
 
@@ -96,6 +98,17 @@ window.createCombatSystem = function (getState, setState) {
     ) {
       bastionSystem.checkArmorCollision(b);
     }
+
+    // NOVA 惑星との衝突（弾を遮断する）
+    if (
+      !b.dead &&
+      gameMode === 'boss' &&
+      boss &&
+      boss.active &&
+      boss.id === 'nova'
+    ) {
+      novaSystem.checkPlanetBulletCollision(b);
+    }
          // ボスとの衝突
     if (!b.dead && gameMode === 'boss' && boss && boss.active) {
 
@@ -139,6 +152,11 @@ if (boss.id === 'prism' && prismHitUnit) {
   prismSystem.spawnHitParticles(b.x, b.y);
 }
 
+// NOVA 被弾演出
+  if (boss.id === 'nova') {
+    novaHitTimer = 0.15;
+  }
+
 // PHOTON 被弾演出
   if (boss.id === 'photon') {
     photonHitTimer = 0.15;
@@ -166,6 +184,7 @@ if (boss.id === 'prism' && prismHitUnit) {
     setState({
       score,
       photonHitTimer,
+      novaHitTimer,
       playerBullets,
       enemies,
       guardGroups
@@ -196,6 +215,7 @@ if (boss.id === 'prism' && prismHitUnit) {
       taintSystem,
       dreadnoughtSystem,
       shieldSystem,
+      novaSystem,
       endGame
     } = getState();
 
@@ -240,9 +260,16 @@ if (gameMode === 'boss' && boss && boss.id === 'photon') {
   }
 }
 
+// NOVA 恒星爆発との衝突判定
+let novaExplosionHit = false;
+
+if (gameMode === 'boss' && boss && boss.id === 'nova') {
+  novaExplosionHit = novaSystem.consumeExplosionHit();
+}
+
 // 被弾判定
 if (invincibleTimer <= 0 || shieldHp > 0) {
-  let damaged = photonPillarHit;
+  let damaged = photonPillarHit || novaExplosionHit;
   
   // PRISM 弾幕との衝突判定
 if (
@@ -327,6 +354,18 @@ if (
     boss.id === 'bastion'
   ) {
     if (bastionSystem.checkPlayerCollision(shieldHp)) {
+      damaged = true;
+    }
+  }
+
+  // NOVAの惑星・エネルギー柱との接触判定
+  if (
+    !damaged &&
+    gameMode === 'boss' &&
+    boss &&
+    boss.id === 'nova'
+  ) {
+    if (novaSystem.checkPlayerCollision(shieldHp)) {
       damaged = true;
     }
   }

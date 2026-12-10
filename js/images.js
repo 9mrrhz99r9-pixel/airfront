@@ -59,3 +59,14 @@ photonRoughImage.src = 'assets/boss/photon_rough.PNG';
 // PRISM 機体画像
 const prismImage = new Image();
 prismImage.src = 'assets/boss/prism.PNG';
+
+// NOVA 本体画像
+const novaImage = new Image();
+novaImage.src = 'assets/boss/nova.PNG';
+
+// NOVA 惑星画像（a〜e。未追加のものは読み込みに失敗し、候補から外れる）
+const novaPlanetImages = ['a', 'b', 'c', 'd', 'e'].map(suffix => {
+  const image = new Image();
+  image.src = `assets/boss/nova_planet_${suffix}.PNG`;
+  return image;
+});
