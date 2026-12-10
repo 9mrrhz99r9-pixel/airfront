@@ -23,24 +23,24 @@ window.createNovaSystem = function () {
       NOVA_DIFFICULTY.EASY;
   }
 
-function nextExplosionInterval()
- function nextPillarInterval() {
-  const d = difficulty();
+  function nextExplosionInterval() {
+    const base = difficulty().explosionInterval;
+    const variation = NOVA_CONFIG.explosionIntervalVariation;
 
-  return randomRange(
-    d.pillarIntervalMin,
-    d.pillarIntervalMax
-  );
-}
-{
-  const base = difficulty().explosionInterval;
-  const variation = NOVA_CONFIG.explosionIntervalVariation;
+    return randomRange(
+      base - variation,
+      base + variation
+    );
+  }
 
-  return randomRange(
-    base - variation,
-    base + variation
-  );
-}
+  function nextPillarInterval() {
+    const d = difficulty();
+
+    return randomRange(
+      d.pillarIntervalMin,
+      d.pillarIntervalMax
+    );
+  }
 
   function randomRange(min, max) {
     return min + Math.random() * (max - min);
