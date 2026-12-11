@@ -23,6 +23,25 @@ window.createNovaSystem = function () {
       NOVA_DIFFICULTY.EASY;
   }
 
+  function nextExplosionInterval() {
+    const base = difficulty().explosionInterval;
+    const variation = NOVA_CONFIG.explosionIntervalVariation;
+
+    return randomRange(
+      base - variation,
+      base + variation
+    );
+  }
+
+  function nextPillarInterval() {
+    const d = difficulty();
+
+    return randomRange(
+      d.pillarIntervalMin,
+      d.pillarIntervalMax
+    );
+  }
+
   function randomRange(min, max) {
     return min + Math.random() * (max - min);
   }
@@ -33,10 +52,6 @@ window.createNovaSystem = function () {
       Math.floor(Math.random() * NOVA_CONFIG.planetSizeRatios.length)
     ];
     planet.r = W * planet.sizeRatio / 2;
-    planet.orbitOffset = randomRange(
-      NOVA_CONFIG.orbitRadiusOffsetMin,
-      NOVA_CONFIG.orbitRadiusOffsetMax
-    );
     planet.orbitSpeed = randomRange(
       NOVA_CONFIG.orbitSpeedMin,
       NOVA_CONFIG.orbitSpeedMax
@@ -51,7 +66,6 @@ window.createNovaSystem = function () {
       state: 'orbit',
       angle: index * Math.PI * 2 / NOVA_CONFIG.planetMax +
         Math.random() * 0.6,
-      orbitOffset: 0,
       orbitSpeed: 0,
       sizeRatio: 0,
       r: 0,
@@ -85,11 +99,8 @@ window.createNovaSystem = function () {
     novaAttackGapTimer = 0;
 
     novaLaunchTimer = difficulty().launchCooldown;
-    novaExplosionTimer = difficulty().explosionInterval;
-    novaPillarTimer = randomRange(
-      NOVA_CONFIG.pillarIntervalMin,
-      NOVA_CONFIG.pillarIntervalMax
-    );
+    novaExplosionTimer = nextExplosionInterval();
+    novaPillarTimer = nextPillarInterval();
 
     novaGlowLevel = 0;
     novaFlashTimer = 0;
@@ -98,12 +109,15 @@ window.createNovaSystem = function () {
   }
 
   function orbitPosition(planet) {
-    const orbitRadius = boss.w / 2 + planet.orbitOffset;
-    return {
-      x: boss.x + Math.cos(planet.angle) * orbitRadius,
-      y: boss.y + Math.sin(planet.angle) * orbitRadius
-    };
-  }
+  const mainRadius = boss.w / 2;
+  const orbitRadius =
+    mainRadius + planet.r + mainRadius * 0.5;
+
+  return {
+    x: boss.x + Math.cos(planet.angle) * orbitRadius,
+    y: boss.y + Math.sin(planet.angle) * orbitRadius
+  };
+}
 
   // 惑星を破壊状態にして復活タイマーを開始する
   function destroyPlanet(planet) {
@@ -289,7 +303,7 @@ window.createNovaSystem = function () {
 
     novaGlowLevel = 0;
     novaFlashTimer = 0.35;
-    novaExplosionTimer = difficulty().explosionInterval;
+    novaExplosionTimer = nextExplosionInterval();
     finishAttack();
   }
 
@@ -305,12 +319,14 @@ window.createNovaSystem = function () {
           player.y - planet.y,
           player.x - planet.x
         );
-        const speed = randomRange(
-          NOVA_CONFIG.launchSpeedMin,
-          NOVA_CONFIG.launchSpeedMax
-        );
-        planet.vx = Math.cos(angle) * speed;
-        planet.vy = Math.sin(angle) * speed;
+        novaPillarTimer = nextPillarInterval();
+        const launchSpeed = randomRange(
+  NOVA_CONFIG.launchSpeedMin,
+  NOVA_CONFIG.launchSpeedMax
+);
+
+planet.vx = Math.cos(angle) * launchSpeed;
+planet.vy = Math.sin(angle) * launchSpeed;
         planet.launchDrawAngle = planet.angle - Math.PI / 2;
         planet.state = 'launched';
         novaLaunchTimer = difficulty().launchCooldown;
@@ -338,10 +354,7 @@ window.createNovaSystem = function () {
           novaAttack.timer = NOVA_CONFIG.pillarActiveTime;
         } else {
           novaPillars = [];
-          novaPillarTimer = randomRange(
-            NOVA_CONFIG.pillarIntervalMin,
-            NOVA_CONFIG.pillarIntervalMax
-          );
+          novaPillarTimer = nextPillarInterval();
           finishAttack();
         }
       }
