@@ -44,7 +44,7 @@ const NOVA_CONFIG = {
   // フェーズ2 岩石・コア
   rockCount: 6,
   coreSizeRatio: 0.22,         // コア直径（画面幅に対する割合）
-  rockOrbitRatio: 0.19,        // 岩石の軌道半径（画面幅に対する割合）
+  rockOrbitRatio: 0.22,        // 岩石の軌道半径（画面幅に対する割合）
   rockSizeRatioMin: 0.14,      // 岩石直径（画面幅に対する割合）
   rockSizeRatioMax: 0.2,
   rockRotateSpeed: 0.15,       // rad/秒
