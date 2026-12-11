@@ -297,19 +297,31 @@ function drawNovaPlanet(planet) {
   ctx.save();
 
   if (image && image.complete && image.naturalWidth > 0) {
-    ctx.drawImage(
-      image,
-      planet.x - planet.r,
-      planet.y - planet.r,
-      size,
-      size
-    );
+    // 常に同じ面が本体を向くよう、公転角に同期して回転させる
+    const drawAngle = planet.state === 'launched'
+      ? planet.launchDrawAngle
+      : planet.angle - Math.PI / 2;
+    ctx.save();
+    ctx.translate(planet.x, planet.y);
+    ctx.rotate(drawAngle);
+    ctx.drawImage(image, -planet.r, -planet.r, size, size);
+    ctx.restore();
   } else {
     // 画像が未追加・未読み込みの場合は円で描く
     ctx.fillStyle = '#8a7f72';
     ctx.beginPath();
     ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // 被弾時の点滅
+  if (planet.hitTimer > 0) {
+    ctx.globalAlpha = planet.hitTimer / 0.12 * 0.6;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
   ctx.restore();
@@ -325,7 +337,8 @@ function drawNova() {
   }
 
   // 発光（恒星爆発の充電中と被弾時に強くなる）
-  const glowLevel = novaGlowLevel;
+  const hitGlow = novaHitTimer > 0 ? novaHitTimer / 0.25 : 0;
+  const glowLevel = Math.max(novaGlowLevel, hitGlow);
   const glowRadius = boss.w * (0.95 + glowLevel * 0.9);
   const glowAlpha = Math.min(1, 0.35 + glowLevel * 0.65);
   const gradient = ctx.createRadialGradient(
@@ -343,18 +356,33 @@ function drawNova() {
   ctx.fill();
   ctx.restore();
 
-  // 本体画像
+  // 本体画像（15秒で1回転する速度で自転）
   if (novaImage.complete && novaImage.naturalWidth > 0) {
+    ctx.save();
+    ctx.translate(boss.x, boss.y);
+    ctx.rotate(elapsed * Math.PI * 2 / 15);
     ctx.drawImage(
       novaImage,
-      boss.x - boss.w / 2,
-      boss.y - boss.h / 2,
+      -boss.w / 2,
+      -boss.h / 2,
       boss.w,
       boss.h
     );
+    ctx.restore();
   } else {
     ctx.save();
     ctx.fillStyle = '#ffd98a';
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y, boss.w / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 被弾時の点滅
+  if (novaHitTimer > 0) {
+    ctx.save();
+    ctx.globalAlpha = novaHitTimer / 0.25 * 0.5;
+    ctx.fillStyle = '#fff';
     ctx.beginPath();
     ctx.arc(boss.x, boss.y, boss.w / 2, 0, Math.PI * 2);
     ctx.fill();
