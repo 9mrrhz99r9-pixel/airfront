@@ -346,7 +346,8 @@ enemies = movementResult.enemies;
   H,
   boss,
   player,
-  selectedBossDifficulty
+  selectedBossDifficulty,
+  shieldHp
 });
     } else if (boss.id === 'bastion') {
       bastionSystem.updateBossPosition();
@@ -578,9 +579,11 @@ const renderer = window.createRenderer(() => ({
   photonFlashTimer, photonHitTimer,
   photonParticles, photonPillars,
   photonBullets, photonOrbs,
-  novaImage, novaPlanetImages,
+  novaImage, novaPlanetImages, novaRockImages,
   novaPlanets, novaPillars,
   novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
+  novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
+  novaRocks, novaBeam,
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
   BASTION_ARM_WIDTH_RATIO,
@@ -714,6 +717,7 @@ const combatSystem = window.createCombatSystem(
     photonSystem,
     novaSystem,
     novaHitTimer,
+    novaPhase,
     taintSystem,
     dreadnoughtSystem,
     shieldSystem,
