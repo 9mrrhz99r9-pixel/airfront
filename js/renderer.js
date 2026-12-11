@@ -314,16 +314,6 @@ function drawNovaPlanet(planet) {
     ctx.fill();
   }
 
-  // 被弾時の点滅
-  if (planet.hitTimer > 0) {
-    ctx.globalAlpha = planet.hitTimer / 0.12 * 0.6;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
   ctx.restore();
 }
 
@@ -337,8 +327,7 @@ function drawNova() {
   }
 
   // 発光（恒星爆発の充電中と被弾時に強くなる）
-  const hitGlow = novaHitTimer > 0 ? novaHitTimer / 0.25 : 0;
-  const glowLevel = Math.max(novaGlowLevel, hitGlow);
+  const glowLevel = novaGlowLevel;
   const glowRadius = boss.w * (0.95 + glowLevel * 0.9);
   const glowAlpha = Math.min(1, 0.35 + glowLevel * 0.65);
   const gradient = ctx.createRadialGradient(
@@ -372,17 +361,6 @@ function drawNova() {
   } else {
     ctx.save();
     ctx.fillStyle = '#ffd98a';
-    ctx.beginPath();
-    ctx.arc(boss.x, boss.y, boss.w / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // 被弾時の点滅
-  if (novaHitTimer > 0) {
-    ctx.save();
-    ctx.globalAlpha = novaHitTimer / 0.25 * 0.5;
-    ctx.fillStyle = '#fff';
     ctx.beginPath();
     ctx.arc(boss.x, boss.y, boss.w / 2, 0, Math.PI * 2);
     ctx.fill();
