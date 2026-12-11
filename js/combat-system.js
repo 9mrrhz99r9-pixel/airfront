@@ -27,6 +27,7 @@ window.createCombatSystem = function (getState, setState) {
       photonSystem,
       novaSystem,
       novaHitTimer,
+      novaPhase,
       endGame
     } = getState();
 
@@ -134,11 +135,19 @@ window.createCombatSystem = function (getState, setState) {
         b.y - 5 <= hitboxY + boss.h / 2
       );
     })()
+  : boss.id === 'nova' && novaPhase === 2
+  ? hit(b.x, b.y, 5, boss.x, boss.y, W * NOVA_CONFIG.coreSizeRatio / 2)
   : hit(b.x, b.y, 5, boss.x, boss.y, boss.w / 2);
 
     if (bossHit) {
     // BASTIONの回転装甲による防御判定
     if (bastionSystem.checkArmorDefense(b)) {
+      continue;
+    }
+
+    // NOVA移行中・待機中は無敵（弾は消える）
+    if (boss.id === 'nova' && novaSystem.isInvincible()) {
+      b.dead = true;
       continue;
     }
 
@@ -264,7 +273,8 @@ if (gameMode === 'boss' && boss && boss.id === 'photon') {
 let novaExplosionHit = false;
 
 if (gameMode === 'boss' && boss && boss.id === 'nova') {
-  novaExplosionHit = novaSystem.consumeExplosionHit();
+  novaExplosionHit = novaSystem.consumeExplosionHit() ||
+    novaSystem.consumeBeamHit();
 }
 
 // 被弾判定
