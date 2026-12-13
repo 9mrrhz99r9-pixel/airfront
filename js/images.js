@@ -71,3 +71,9 @@ const novaPlanetImages = ['a', 'b', 'c', 'd', 'e'].map(suffix => {
   return image;
 });
 
+// NOVA 破片画像（a〜e。読み込めないものはcanvas描画で代替）
+const novaFragmentImages = ['a', 'b', 'c', 'd', 'e'].map(suffix => {
+  const image = new Image();
+  image.src = `assets/boss/nova_fragment_${suffix}.PNG`;
+  return image;
+});

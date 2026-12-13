@@ -29,7 +29,7 @@ window.createRenderer = function (getState) {
     photonFlashTimer, photonHitTimer,
     photonParticles, photonPillars,
     photonBullets, photonOrbs,
-    novaImage, novaPlanetImages,
+    novaImage, novaPlanetImages, novaFragmentImages,
     novaPlanets, novaPillars,
     novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
     novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
@@ -65,7 +65,7 @@ window.createRenderer = function (getState) {
       photonFlashTimer, photonHitTimer,
       photonParticles, photonPillars,
       photonBullets, photonOrbs,
-      novaImage, novaPlanetImages,
+      novaImage, novaPlanetImages, novaFragmentImages,
       novaPlanets, novaPillars,
       novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
       novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
@@ -406,6 +406,13 @@ function drawNovaFragment(fragment) {
   ctx.save();
   ctx.translate(fragment.x, fragment.y);
   ctx.rotate(fragment.rotation);
+  const image = novaFragmentImages[fragment.imageIndex];
+  if (image && image.complete && image.naturalWidth > 0) {
+    const size = fragment.r * 2;
+    ctx.drawImage(image, -fragment.r, -fragment.r, size, size);
+    ctx.restore();
+    return;
+  }
   ctx.beginPath();
   fragment.vertices.forEach((vertex, i) => {
     const x = Math.cos(vertex.angle) * fragment.r * vertex.radiusRatio;
