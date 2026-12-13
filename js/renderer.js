@@ -414,8 +414,8 @@ function drawNovaFragment(fragment) {
     else ctx.lineTo(x, y);
   });
   ctx.closePath();
-  // 背景（暗い紺・暗い赤）と同化しない明るめの赤茶色
-  ctx.fillStyle = `hsl(14, 38%, ${fragment.lightness + 22}%)`;
+  // 明るい灰褐色（ウォームグレー〜サンドブラウン、本体 #9C8468 前後）
+  ctx.fillStyle = `hsl(32, 22%, ${fragment.lightness + 40}%)`;
   ctx.fill();
   // ハイライト（左上寄りの明るい面）
   ctx.beginPath();
@@ -428,7 +428,7 @@ function drawNovaFragment(fragment) {
     else ctx.lineTo(x, y);
   });
   ctx.closePath();
-  ctx.fillStyle = `hsla(22, 45%, ${fragment.lightness + 38}%, 0.55)`;
+  ctx.fillStyle = 'rgba(203, 181, 147, 0.55)'; // 明部 #CBB593
   ctx.fill();
   // 明るい輪郭線
   ctx.beginPath();
@@ -439,7 +439,7 @@ function drawNovaFragment(fragment) {
     else ctx.lineTo(x, y);
   });
   ctx.closePath();
-  ctx.strokeStyle = 'rgba(255, 190, 150, 0.85)';
+  ctx.strokeStyle = 'rgba(232, 220, 194, 0.9)'; // 輪郭 #E8DCC2
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
