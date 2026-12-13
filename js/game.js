@@ -347,7 +347,8 @@ enemies = movementResult.enemies;
   boss,
   player,
   selectedBossDifficulty,
-  shieldHp
+  shieldHp,
+  enemyBullets
 });
     } else if (boss.id === 'bastion') {
       bastionSystem.updateBossPosition();
