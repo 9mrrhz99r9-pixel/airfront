@@ -38,31 +38,21 @@ const NOVA_CONFIG = {
   // フェーズ2移行
   transitionGlowTime: 2,       // 発光が強まる時間（秒）
   transitionWhiteoutTime: 0.5, // 最大輝度で画面を覆う時間（秒）
-  transitionFormTime: 2.5,     // 岩石が集合して球体を形成する時間（秒）
-  phase2WaitTime: 2,           // 形成完了後の待機時間（秒）
 
-  // フェーズ2 岩石・コア
-  rockCount: 6,
-  coreSizeRatio: 0.22,         // コア直径（画面幅に対する割合）
-  rockOrbitRatio: 0.22,        // 岩石の軌道半径（画面幅に対する割合）
-  rockSizeRatioMin: 0.14,      // 岩石直径（画面幅に対する割合）
-  rockSizeRatioMax: 0.2,
-  rockRotateSpeed: 0.15,       // rad/秒
-  rockPulsationAmp: 6,         // 脈動の振幅（px）
-  rockPulsationPeriod: 4,      // 脈動の周期（秒）
-
-  // フェーズ2 コアビーム
-  beamChargeFirstTime: 1,      // 初回チャージ時間（秒）
-  beamChargeTime: 0.5,         // 2発目以降のチャージ時間（秒）
-  beamFlashTime: 0.12,         // ビーム表示時間（秒）
-  beamHalfWidth: 4,            // ビーム判定の半幅（px）
-
-  // フェーズ2 岩石の拡張攻撃
-  expandStopTime: 0.4,         // 回転停止（予告）時間（秒）
-  expandTime: 0.6,             // 拡張にかける時間（秒）
-  expandHoldTime: 0.5,         // 外側での停止時間（秒）
-  retractTime: 0.6,            // 収縮にかける時間（秒）
-  expandMargin: 40             // プレイヤーラインを越える余白（px）
+  // フェーズ2 コア・岩石破片（仮値、テストプレイで調整）
+  coreSizeRatio: 0.16,         // コア直径（画面幅に対する割合）
+  fragmentSizes: [8, 12, 18, 26, 36], // 破片直径5段階（px）
+  fragmentCounts: [24, 18, 10, 6, 2], // 段階ごとの個数
+  fragmentDefenseTier: 3,      // この段階以上が弾を遮る（0始まり）
+  fragmentOrbitRxMinRatio: 0.14, // 軌道横半径の最小（画面幅に対する割合）
+  fragmentOrbitRxMaxRatio: 0.38, // 軌道横半径の最大（画面幅に対する割合）
+  fragmentOrbitRyRatio: 0.38,  // 軌道縦半径（横半径に対する割合）
+  fragmentOrbitSpeedInner: 0.9,  // 内側の公転速度（rad/秒）
+  fragmentOrbitSpeedOuter: 0.35, // 外側の公転速度（rad/秒）
+  fragmentWobbleAmp: 4,        // 軌道の揺らぎ（px）
+  fragmentGatherTimeMin: 2.5,  // 集合にかける時間（秒）
+  fragmentGatherTimeMax: 4,
+  fragmentGatherDelayMax: 0.8  // 集合開始の遅延（秒）
 };
 
 // =========================
@@ -85,14 +75,8 @@ let novaExplosionHitPending = false;
 
 // フェーズ2状態
 let novaPhase = 1;
-let novaPhaseState = 'battle'; // battle / transition / wait
+let novaPhaseState = 'battle'; // battle / transition
 let novaPhaseTimer = 0;
 let novaWhiteoutAlpha = 0;     // 移行時の白い光の強さ（0〜1）
 let novaCoreScale = 0;         // コアの大きさの割合（形成中 0〜1）
-let novaRocks = [];
-let novaRockAngle = 0;
-let novaPulsationTime = 0;
-let novaBeam = null;
-let novaBeamTimer = 0;
-let novaExpandTimer = 0;
-let novaBeamHitPending = false;
+let novaFragments = [];
