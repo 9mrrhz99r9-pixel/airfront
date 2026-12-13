@@ -414,10 +414,33 @@ function drawNovaFragment(fragment) {
     else ctx.lineTo(x, y);
   });
   ctx.closePath();
-  ctx.fillStyle = `hsl(8, 42%, ${fragment.lightness}%)`;
+  // 背景（暗い紺・暗い赤）と同化しない明るめの赤茶色
+  ctx.fillStyle = `hsl(14, 38%, ${fragment.lightness + 22}%)`;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-  ctx.lineWidth = 1;
+  // ハイライト（左上寄りの明るい面）
+  ctx.beginPath();
+  fragment.vertices.forEach((vertex, i) => {
+    const x = Math.cos(vertex.angle) * fragment.r *
+      vertex.radiusRatio * 0.55 - fragment.r * 0.18;
+    const y = Math.sin(vertex.angle) * fragment.r *
+      vertex.radiusRatio * 0.55 - fragment.r * 0.18;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = `hsla(22, 45%, ${fragment.lightness + 38}%, 0.55)`;
+  ctx.fill();
+  // 明るい輪郭線
+  ctx.beginPath();
+  fragment.vertices.forEach((vertex, i) => {
+    const x = Math.cos(vertex.angle) * fragment.r * vertex.radiusRatio;
+    const y = Math.sin(vertex.angle) * fragment.r * vertex.radiusRatio;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.strokeStyle = 'rgba(255, 190, 150, 0.85)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
 }
