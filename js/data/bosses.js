@@ -262,7 +262,8 @@ const NOVA_DIFFICULTY = {
     explosionInterval: 60,
     pillarIntervalMin: 5,
     pillarIntervalMax: 7,
-    fragmentLaunchInterval: 26
+    fragmentLaunchInterval: 26,
+    energyInterval: 7
   },
   NORMAL: {
     hp: 225,
@@ -271,7 +272,8 @@ const NOVA_DIFFICULTY = {
     explosionInterval: 50,
     pillarIntervalMin: 4,
     pillarIntervalMax: 6,
-    fragmentLaunchInterval: 22
+    fragmentLaunchInterval: 22,
+    energyInterval: 6
   },
   HARD: {
     hp: 300,
@@ -280,7 +282,8 @@ const NOVA_DIFFICULTY = {
     explosionInterval: 40,
     pillarIntervalMin: 3,
     pillarIntervalMax: 5,
-    fragmentLaunchInterval: 18
+    fragmentLaunchInterval: 18,
+    energyInterval: 5
   },
   EXPERT: {
     hp: 525,
@@ -289,6 +292,7 @@ const NOVA_DIFFICULTY = {
     explosionInterval: 35,
     pillarIntervalMin: 2.5,
     pillarIntervalMax: 4,
-    fragmentLaunchInterval: 15
+    fragmentLaunchInterval: 15,
+    energyInterval: 4
   }
 };

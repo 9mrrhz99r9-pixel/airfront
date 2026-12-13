@@ -9,6 +9,7 @@ window.createNovaSystem = function () {
   let boss = null;
   let player = null;
   let selectedBossDifficulty = null;
+  let enemyBullets = [];
 
   function sync(context) {
     W = context.W;
@@ -16,6 +17,7 @@ window.createNovaSystem = function () {
     boss = context.boss;
     player = context.player;
     selectedBossDifficulty = context.selectedBossDifficulty;
+    if (context.enemyBullets) enemyBullets = context.enemyBullets;
   }
 
   function difficulty() {
@@ -115,6 +117,8 @@ window.createNovaSystem = function () {
     novaFragments = [];
     novaFragmentLaunchTimer = 0;
     novaFragmentAttack = null;
+    novaEnergyTimer = 0;
+    novaEnergyDeferred = false;
   }
 
   function orbitPosition(planet) {
@@ -543,6 +547,8 @@ planet.vy = Math.sin(angle) * launchSpeed;
         novaWhiteoutAlpha = 0;
         novaCoreScale = 1;
         novaFragmentLaunchTimer = difficulty().fragmentLaunchInterval;
+        novaEnergyTimer = difficulty().energyInterval;
+        novaEnergyDeferred = false;
       }
     }
   }
@@ -623,6 +629,11 @@ planet.vy = Math.sin(angle) * launchSpeed;
       ) {
         attack.phase = 'waiting';
         attack.timer = NOVA_CONFIG.fragmentRespawnWaitTime;
+        // 延期していたエネルギー弾は射出終了1.5秒後に実行
+        if (novaEnergyDeferred) {
+          novaEnergyDeferred = false;
+          novaEnergyTimer = NOVA_CONFIG.energyDeferTime;
+        }
       }
     } else if (attack.phase === 'waiting') {
       attack.timer -= dt;
@@ -639,6 +650,50 @@ planet.vy = Math.sin(angle) * launchSpeed;
     }
   }
 
+  // エネルギー弾の発射
+  function fireEnergyBullets() {
+    const count = NOVA_CONFIG.energyBulletCountMin + Math.floor(
+      Math.random() *
+      (NOVA_CONFIG.energyBulletCountMax -
+        NOVA_CONFIG.energyBulletCountMin + 1)
+    );
+    const centerAngle = randomRange(
+      -NOVA_CONFIG.energyCenterAngleRange,
+      NOVA_CONFIG.energyCenterAngleRange
+    );
+    for (let i = 0; i < count; i++) {
+      const angleDeg = centerAngle +
+        (count === 1
+          ? 0
+          : -NOVA_CONFIG.energyFanHalfAngle +
+            NOVA_CONFIG.energyFanHalfAngle * 2 * i / (count - 1));
+      const angle = angleDeg * Math.PI / 180;
+      enemyBullets.push({
+        x: boss.x,
+        y: boss.y,
+        r: NOVA_CONFIG.energyBulletRadius,
+        vx: Math.sin(angle) * NOVA_CONFIG.energyBulletSpeed,
+        vy: Math.cos(angle) * NOVA_CONFIG.energyBulletSpeed,
+        novaEnergy: true
+      });
+    }
+  }
+
+  // エネルギー弾タイマーの更新（破片射出中は延期）
+  function updateEnergyTimer(dt) {
+    novaEnergyTimer -= dt;
+    if (novaEnergyTimer > 0) return;
+    if (
+      novaFragmentAttack &&
+      novaFragmentAttack.phase === 'launching'
+    ) {
+      novaEnergyDeferred = true;
+      return;
+    }
+    fireEnergyBullets();
+    novaEnergyTimer = difficulty().energyInterval;
+  }
+
   // フェーズ2戦闘の更新
   function updatePhase2Battle(dt) {
     novaPhaseTimer += dt;
@@ -650,6 +705,7 @@ planet.vy = Math.sin(angle) * launchSpeed;
         startFragmentLaunch();
       }
     }
+    updateEnergyTimer(dt);
     updateFragments(dt);
   }
 

@@ -1094,7 +1094,22 @@ function draw() {
     // 敵弾
   ctx.fillStyle = '#ff3030';
   for (const b of enemyBullets) {
+    if (b.novaEnergy) continue;
     ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+  }
+  // NOVA エネルギー弾（青白い球）
+  for (const b of enemyBullets) {
+    if (!b.novaEnergy) continue;
+    ctx.save();
+    ctx.fillStyle = 'rgba(120, 200, 255, 0.45)';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#eaf8ff';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
     // ボスの赤いビーム
   ctx.save();

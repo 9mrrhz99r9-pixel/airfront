@@ -60,7 +60,16 @@ const NOVA_CONFIG = {
   fragmentLaunchGapMax: 0.2,   // 射出間隔の最大（秒）
   fragmentLaunchSpeedMin: 300, // 射出速度（px/秒）
   fragmentLaunchSpeedMax: 420,
-  fragmentRespawnWaitTime: 1.5 // 全射出後の待機時間（秒）
+  fragmentRespawnWaitTime: 1.5, // 全射出後の待機時間（秒）
+
+  // フェーズ2 エネルギー弾（仮値、テストプレイで調整）
+  energyBulletCountMin: 6,
+  energyBulletCountMax: 8,
+  energyFanHalfAngle: 25,      // 扇の半角（度）
+  energyCenterAngleRange: 30,  // 中心方向のランダム範囲（度、真下基準）
+  energyBulletSpeed: 240,      // 弾速（px/秒）
+  energyBulletRadius: 6,
+  energyDeferTime: 1.5         // 破片射出終了から延期実行までの時間（秒）
 };
 
 // =========================
@@ -90,3 +99,5 @@ let novaCoreScale = 0;         // コアの大きさの割合（形成中 0〜1�
 let novaFragments = [];
 let novaFragmentLaunchTimer = 0;
 let novaFragmentAttack = null; // 破片射出攻撃の状態
+let novaEnergyTimer = 0;
+let novaEnergyDeferred = false; // 破片射出中に延期されたエネルギー弾
