@@ -119,6 +119,12 @@ window.createNovaSystem = function () {
     novaFragmentAttack = null;
     novaEnergyTimer = 0;
     novaEnergyDeferred = false;
+    novaPulse = null;
+    novaPulseWaitTimer = 0;
+    novaPulseLotteryTimer = 0;
+    novaPulseRays = [];
+    novaFragmentSpeedMultiplier = 1;
+    novaCoreGlowLevel = 0;
   }
 
   function orbitPosition(planet) {
@@ -478,7 +484,8 @@ planet.vy = Math.sin(angle) * launchSpeed;
         continue;
       }
       if (fragment.state === 'gone') continue;
-      fragment.angle += fragment.angularSpeed * dt;
+      fragment.angle += fragment.angularSpeed *
+        novaFragmentSpeedMultiplier * dt;
       const orbit = fragmentOrbitPosition(fragment, time);
       if (fragment.state === 'gather') {
         fragment.gatherTimer += dt;
@@ -549,6 +556,8 @@ planet.vy = Math.sin(angle) * launchSpeed;
         novaFragmentLaunchTimer = difficulty().fragmentLaunchInterval;
         novaEnergyTimer = difficulty().energyInterval;
         novaEnergyDeferred = false;
+        novaPulseWaitTimer = difficulty().pulseWaitTime;
+        novaPulseLotteryTimer = 0;
       }
     }
   }
@@ -694,18 +703,130 @@ planet.vy = Math.sin(angle) * launchSpeed;
     novaEnergyTimer = difficulty().energyInterval;
   }
 
+  // マグネティック・パルスの開始
+  function startPulse() {
+    const dx = player.x - boss.x;
+    const dy = player.y - boss.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    novaPulse = {
+      phase: 'charge',
+      timer: NOVA_CONFIG.pulseChargeTime,
+      shotsFired: 0,
+      directionX: dx / distance,
+      directionY: dy / distance
+    };
+  }
+
+  // 光線の発射（チャージ開始時点の方向で固定）
+  function firePulseRay() {
+    novaPulseRays.push({
+      x: boss.x,
+      y: boss.y,
+      directionX: novaPulse.directionX,
+      directionY: novaPulse.directionY
+    });
+    novaPulse.shotsFired++;
+  }
+
+  // 光線の移動
+  function updatePulseRays(dt) {
+    for (const ray of novaPulseRays) {
+      ray.x += ray.directionX * NOVA_CONFIG.pulseRaySpeed * dt;
+      ray.y += ray.directionY * NOVA_CONFIG.pulseRaySpeed * dt;
+    }
+    novaPulseRays = novaPulseRays.filter(ray => {
+      const tailX = ray.x -
+        ray.directionX * NOVA_CONFIG.pulseRayLength;
+      const tailY = ray.y -
+        ray.directionY * NOVA_CONFIG.pulseRayLength;
+      return tailX > -80 && tailX < W + 80 &&
+        tailY > -80 && tailY < H + 80;
+    });
+  }
+
+  // マグネティック・パルスの更新
+  function updatePulse(dt) {
+    const pulse = novaPulse;
+    pulse.timer -= dt;
+
+    if (pulse.phase === 'charge') {
+      const progress = Math.max(0, Math.min(1,
+        1 - pulse.timer / NOVA_CONFIG.pulseChargeTime
+      ));
+      novaFragmentSpeedMultiplier = 1 +
+        (NOVA_CONFIG.pulseMaxSpeedMultiplier - 1) * progress;
+      novaCoreGlowLevel = progress;
+      if (pulse.timer <= 0) {
+        novaFragmentSpeedMultiplier =
+          NOVA_CONFIG.pulseMaxSpeedMultiplier;
+        novaCoreGlowLevel = 1;
+        firePulseRay();
+        pulse.phase = 'firing';
+        pulse.timer = NOVA_CONFIG.pulseShotInterval;
+      }
+    } else if (pulse.phase === 'firing') {
+      if (pulse.timer <= 0) {
+        firePulseRay();
+        if (pulse.shotsFired >= NOVA_CONFIG.pulseShotCount) {
+          pulse.phase = 'decel';
+          pulse.timer = NOVA_CONFIG.pulseDecelTime;
+        } else {
+          pulse.timer = NOVA_CONFIG.pulseShotInterval;
+        }
+      }
+    } else if (pulse.phase === 'decel') {
+      const progress = Math.max(0, Math.min(1,
+        1 - pulse.timer / NOVA_CONFIG.pulseDecelTime
+      ));
+      novaFragmentSpeedMultiplier =
+        NOVA_CONFIG.pulseMaxSpeedMultiplier -
+        (NOVA_CONFIG.pulseMaxSpeedMultiplier - 1) * progress;
+      novaCoreGlowLevel = 1 - progress;
+      if (pulse.timer <= 0) {
+        novaPulse = null;
+        novaFragmentSpeedMultiplier = 1;
+        novaCoreGlowLevel = 0;
+        novaPulseWaitTimer = difficulty().pulseWaitTime;
+        novaPulseLotteryTimer = 0;
+      }
+    }
+  }
+
+  // 抽選の更新（リングが揃っているときのみ）
+  function updatePulseLottery(dt) {
+    if (novaFragmentAttack) return;
+    if (novaPulseWaitTimer > 0) {
+      novaPulseWaitTimer -= dt;
+      return;
+    }
+    novaPulseLotteryTimer -= dt;
+    if (novaPulseLotteryTimer <= 0) {
+      novaPulseLotteryTimer = NOVA_CONFIG.pulseLotteryInterval;
+      if (Math.random() < difficulty().pulseChance) {
+        startPulse();
+      }
+    }
+  }
+
   // フェーズ2戦闘の更新
   function updatePhase2Battle(dt) {
     novaPhaseTimer += dt;
-    if (novaFragmentAttack) {
-      updateFragmentAttack(dt);
+    if (novaPulse) {
+      // パルス中は他の攻撃タイマーを停止
+      updatePulse(dt);
     } else {
-      novaFragmentLaunchTimer -= dt;
-      if (novaFragmentLaunchTimer <= 0) {
-        startFragmentLaunch();
+      if (novaFragmentAttack) {
+        updateFragmentAttack(dt);
+      } else {
+        novaFragmentLaunchTimer -= dt;
+        if (novaFragmentLaunchTimer <= 0) {
+          startFragmentLaunch();
+        }
       }
+      updateEnergyTimer(dt);
+      updatePulseLottery(dt);
     }
-    updateEnergyTimer(dt);
+    updatePulseRays(dt);
     updateFragments(dt);
   }
 
@@ -807,6 +928,27 @@ planet.vy = Math.sin(angle) * launchSpeed;
     }
 
     if (novaPhase === 2) {
+      // 光線との接触（DREADNOUGHT主砲と同じ判定基準）
+      for (const ray of novaPulseRays) {
+        const tailX = ray.x -
+          ray.directionX * NOVA_CONFIG.pulseRayLength;
+        const tailY = ray.y -
+          ray.directionY * NOVA_CONFIG.pulseRayLength;
+        const px = player.x - tailX;
+        const py = player.y - tailY;
+        const projection = Math.max(0, Math.min(
+          NOVA_CONFIG.pulseRayLength,
+          px * ray.directionX + py * ray.directionY
+        ));
+        const closestX = tailX + ray.directionX * projection;
+        const closestY = tailY + ray.directionY * projection;
+        if (
+          Math.hypot(player.x - closestX, player.y - closestY) <
+          (shieldHp > 0 ? 34 : 27)
+        ) {
+          return true;
+        }
+      }
       // 破片との接触（集合中は移行状態のため判定なし）
       for (const fragment of novaFragments) {
         if (fragment.state === 'gone') continue;
