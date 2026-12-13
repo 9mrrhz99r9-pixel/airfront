@@ -584,7 +584,7 @@ const renderer = window.createRenderer(() => ({
   novaPlanets, novaPillars,
   novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
   novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
-  novaFragments, novaPulseRays, novaCoreGlowLevel,
+  novaFragments, novaPulseBeam, novaCoreGlowLevel,
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
   BASTION_ARM_WIDTH_RATIO,

@@ -33,7 +33,7 @@ window.createRenderer = function (getState) {
     novaPlanets, novaPillars,
     novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
     novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
-    novaFragments, novaPulseRays, novaCoreGlowLevel,
+    novaFragments, novaPulseBeam, novaCoreGlowLevel,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -69,7 +69,7 @@ window.createRenderer = function (getState) {
       novaPlanets, novaPillars,
       novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
       novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
-      novaFragments, novaPulseRays, novaCoreGlowLevel,
+      novaFragments, novaPulseBeam, novaCoreGlowLevel,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -465,12 +465,12 @@ function drawNovaPhase2() {
     if (fragment.y >= boss.y) drawNovaFragment(fragment);
   }
 
-  // マグネティック・パルスの光線
-  for (const ray of novaPulseRays) {
-    const tailX = ray.x -
-      ray.directionX * NOVA_CONFIG.pulseRayLength;
-    const tailY = ray.y -
-      ray.directionY * NOVA_CONFIG.pulseRayLength;
+  // マグネティック・パルスの持続ビーム
+  if (novaPulseBeam) {
+    const beamLength = Math.hypot(W, H) * 1.5 *
+      novaPulseBeam.lengthRatio;
+    const endX = boss.x + Math.cos(novaPulseBeam.angle) * beamLength;
+    const endY = boss.y + Math.sin(novaPulseBeam.angle) * beamLength;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(90, 190, 255, 0.75)';
@@ -478,15 +478,15 @@ function drawNovaPhase2() {
     ctx.shadowColor = '#55baff';
     ctx.shadowBlur = 25;
     ctx.beginPath();
-    ctx.moveTo(tailX, tailY);
-    ctx.lineTo(ray.x, ray.y);
+    ctx.moveTo(boss.x, boss.y);
+    ctx.lineTo(endX, endY);
     ctx.stroke();
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = NOVA_CONFIG.pulseRayInnerWidth;
     ctx.shadowBlur = 12;
     ctx.beginPath();
-    ctx.moveTo(tailX, tailY);
-    ctx.lineTo(ray.x, ray.y);
+    ctx.moveTo(boss.x, boss.y);
+    ctx.lineTo(endX, endY);
     ctx.stroke();
     ctx.restore();
   }
