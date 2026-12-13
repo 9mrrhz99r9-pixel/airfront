@@ -113,6 +113,8 @@ window.createNovaSystem = function () {
     novaWhiteoutAlpha = 0;
     novaCoreScale = 0;
     novaFragments = [];
+    novaFragmentLaunchTimer = 0;
+    novaFragmentAttack = null;
   }
 
   function orbitPosition(planet) {
@@ -433,6 +435,8 @@ planet.vy = Math.sin(angle) * launchSpeed;
             NOVA_CONFIG.fragmentGatherTimeMax
           ),
           gatherTimer: 0,
+          vx: 0,
+          vy: 0,
           x: fromLeft ? -30 : W + 30,
           y: boss.y
         });
@@ -457,6 +461,19 @@ planet.vy = Math.sin(angle) * launchSpeed;
   function updateFragments(dt) {
     const time = novaPhaseTimer;
     for (const fragment of novaFragments) {
+      if (fragment.state === 'launched') {
+        fragment.x += fragment.vx * dt;
+        fragment.y += fragment.vy * dt;
+        if (
+          fragment.y > H + 40 ||
+          fragment.x < -60 ||
+          fragment.x > W + 60
+        ) {
+          fragment.state = 'gone';
+        }
+        continue;
+      }
+      if (fragment.state === 'gone') continue;
       fragment.angle += fragment.angularSpeed * dt;
       const orbit = fragmentOrbitPosition(fragment, time);
       if (fragment.state === 'gather') {
@@ -525,13 +542,114 @@ planet.vy = Math.sin(angle) * launchSpeed;
         novaPhaseTimer = 0;
         novaWhiteoutAlpha = 0;
         novaCoreScale = 1;
+        novaFragmentLaunchTimer = difficulty().fragmentLaunchInterval;
       }
     }
   }
 
-  // フェーズ2戦闘の更新（攻撃は後段階で追加）
+  // 破片射出攻撃の開始
+  function startFragmentLaunch() {
+    const queue = novaFragments.filter(f => f.state === 'orbit');
+    // 射出順序をランダム化
+    for (let i = queue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
+    // 扇の角度を均等配置し、割り当てをランダム化（隙間を残す）
+    const angles = queue.map((_, i) =>
+      queue.length === 1
+        ? 0
+        : -NOVA_CONFIG.fragmentLaunchFanHalfAngle +
+          NOVA_CONFIG.fragmentLaunchFanHalfAngle * 2 *
+          i / (queue.length - 1)
+    );
+    for (let i = angles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [angles[i], angles[j]] = [angles[j], angles[i]];
+    }
+    queue.forEach((fragment, i) => {
+      fragment.launchAngle = angles[i] * Math.PI / 180;
+    });
+    novaFragmentAttack = {
+      phase: 'launching',
+      queue,
+      timer: 0
+    };
+  }
+
+  // 破片の再出現（左右両端から集合し直す）
+  function respawnFragments() {
+    for (const fragment of novaFragments) {
+      const fromLeft = Math.random() < 0.5;
+      fragment.state = 'gather';
+      fragment.gatherFromX = fromLeft ? -30 : W + 30;
+      fragment.gatherFromY = boss.y + randomRange(-90, 90);
+      fragment.gatherDelay = Math.random() *
+        NOVA_CONFIG.fragmentGatherDelayMax;
+      fragment.gatherDuration = randomRange(
+        NOVA_CONFIG.fragmentGatherTimeMin,
+        NOVA_CONFIG.fragmentGatherTimeMax
+      );
+      fragment.gatherTimer = 0;
+      fragment.x = fragment.gatherFromX;
+      fragment.y = fragment.gatherFromY;
+    }
+  }
+
+  // 破片射出攻撃の更新
+  function updateFragmentAttack(dt) {
+    const attack = novaFragmentAttack;
+    if (!attack) return;
+
+    if (attack.phase === 'launching') {
+      attack.timer -= dt;
+      if (attack.timer <= 0 && attack.queue.length > 0) {
+        const fragment = attack.queue.shift();
+        const speed = randomRange(
+          NOVA_CONFIG.fragmentLaunchSpeedMin,
+          NOVA_CONFIG.fragmentLaunchSpeedMax
+        );
+        fragment.state = 'launched';
+        fragment.vx = Math.sin(fragment.launchAngle) * speed;
+        fragment.vy = Math.cos(fragment.launchAngle) * speed;
+        attack.timer = randomRange(
+          NOVA_CONFIG.fragmentLaunchGapMin,
+          NOVA_CONFIG.fragmentLaunchGapMax
+        );
+      }
+      if (
+        attack.queue.length === 0 &&
+        novaFragments.every(f => f.state === 'gone')
+      ) {
+        attack.phase = 'waiting';
+        attack.timer = NOVA_CONFIG.fragmentRespawnWaitTime;
+      }
+    } else if (attack.phase === 'waiting') {
+      attack.timer -= dt;
+      if (attack.timer <= 0) {
+        respawnFragments();
+        attack.phase = 'regather';
+      }
+    } else if (attack.phase === 'regather') {
+      if (novaFragments.every(f => f.state === 'orbit')) {
+        novaFragmentAttack = null;
+        novaFragmentLaunchTimer =
+          difficulty().fragmentLaunchInterval;
+      }
+    }
+  }
+
+  // フェーズ2戦闘の更新
   function updatePhase2Battle(dt) {
     novaPhaseTimer += dt;
+    if (novaFragmentAttack) {
+      updateFragmentAttack(dt);
+    } else {
+      novaFragmentLaunchTimer -= dt;
+      if (novaFragmentLaunchTimer <= 0) {
+        startFragmentLaunch();
+      }
+    }
     updateFragments(dt);
   }
 
@@ -597,6 +715,8 @@ planet.vy = Math.sin(angle) * launchSpeed;
       // 大きい破片だけが弾を遮る（破壊不可）
       for (const fragment of novaFragments) {
         if (fragment.tier < NOVA_CONFIG.fragmentDefenseTier) continue;
+        if (fragment.state === 'launched' ||
+            fragment.state === 'gone') continue;
         if (
           hit(bullet.x, bullet.y, 5, fragment.x, fragment.y, fragment.r)
         ) {
@@ -633,6 +753,7 @@ planet.vy = Math.sin(angle) * launchSpeed;
     if (novaPhase === 2) {
       // 破片との接触（集合中は移行状態のため判定なし）
       for (const fragment of novaFragments) {
+        if (fragment.state === 'gone') continue;
         if (
           hit(
             fragment.x, fragment.y, fragment.r,

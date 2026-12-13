@@ -52,7 +52,15 @@ const NOVA_CONFIG = {
   fragmentWobbleAmp: 4,        // 軌道の揺らぎ（px）
   fragmentGatherTimeMin: 2.5,  // 集合にかける時間（秒）
   fragmentGatherTimeMax: 4,
-  fragmentGatherDelayMax: 0.8  // 集合開始の遅延（秒）
+  fragmentGatherDelayMax: 0.8, // 集合開始の遅延（秒）
+
+  // フェーズ2 破片射出（仮値、テストプレイで調整）
+  fragmentLaunchFanHalfAngle: 65, // 扇の半角（度、真下基準）
+  fragmentLaunchGapMin: 0.08,  // 射出間隔の最小（秒）
+  fragmentLaunchGapMax: 0.2,   // 射出間隔の最大（秒）
+  fragmentLaunchSpeedMin: 300, // 射出速度（px/秒）
+  fragmentLaunchSpeedMax: 420,
+  fragmentRespawnWaitTime: 1.5 // 全射出後の待機時間（秒）
 };
 
 // =========================
@@ -80,3 +88,5 @@ let novaPhaseTimer = 0;
 let novaWhiteoutAlpha = 0;     // 移行時の白い光の強さ（0〜1）
 let novaCoreScale = 0;         // コアの大きさの割合（形成中 0〜1）
 let novaFragments = [];
+let novaFragmentLaunchTimer = 0;
+let novaFragmentAttack = null; // 破片射出攻撃の状態
