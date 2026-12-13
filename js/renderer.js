@@ -445,6 +445,7 @@ function drawNovaPhase2() {
 
   // 破片（奥側）
   for (const fragment of novaFragments) {
+    if (fragment.state === 'gone') continue;
     if (fragment.y < boss.y) drawNovaFragment(fragment);
   }
 
@@ -458,6 +459,7 @@ function drawNovaPhase2() {
 
   // 破片（手前側）
   for (const fragment of novaFragments) {
+    if (fragment.state === 'gone') continue;
     if (fragment.y >= boss.y) drawNovaFragment(fragment);
   }
 
