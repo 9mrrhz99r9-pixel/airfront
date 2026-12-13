@@ -33,7 +33,7 @@ window.createRenderer = function (getState) {
     novaPlanets, novaPillars,
     novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
     novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
-    novaFragments,
+    novaFragments, novaPulseRays, novaCoreGlowLevel,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -69,7 +69,7 @@ window.createRenderer = function (getState) {
       novaPlanets, novaPillars,
       novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
       novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
-      novaFragments,
+      novaFragments, novaPulseRays, novaCoreGlowLevel,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -426,14 +426,16 @@ function drawNovaFragment(fragment) {
 function drawNovaPhase2() {
   // コアの発光（強度は一定）
   const coreRadius = W * NOVA_CONFIG.coreSizeRatio / 2 * novaCoreScale;
-  const glowRadius = coreRadius * 2.6;
+  const glowRadius = coreRadius * (2.6 + novaCoreGlowLevel * 1.8);
   const gradient = ctx.createRadialGradient(
     boss.x, boss.y, coreRadius * 0.2,
     boss.x, boss.y, glowRadius
   );
   gradient.addColorStop(0, 'rgba(240, 252, 255, 1)');
-  gradient.addColorStop(0.35, 'rgba(170, 230, 255, 0.75)');
-  gradient.addColorStop(0.7, 'rgba(90, 180, 255, 0.28)');
+  gradient.addColorStop(0.35,
+    `rgba(170, 230, 255, ${0.75 + novaCoreGlowLevel * 0.25})`);
+  gradient.addColorStop(0.7,
+    `rgba(90, 180, 255, ${0.28 + novaCoreGlowLevel * 0.4})`);
   gradient.addColorStop(1, 'rgba(60, 140, 255, 0)');
 
   ctx.save();
@@ -461,6 +463,32 @@ function drawNovaPhase2() {
   for (const fragment of novaFragments) {
     if (fragment.state === 'gone') continue;
     if (fragment.y >= boss.y) drawNovaFragment(fragment);
+  }
+
+  // マグネティック・パルスの光線
+  for (const ray of novaPulseRays) {
+    const tailX = ray.x -
+      ray.directionX * NOVA_CONFIG.pulseRayLength;
+    const tailY = ray.y -
+      ray.directionY * NOVA_CONFIG.pulseRayLength;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(90, 190, 255, 0.75)';
+    ctx.lineWidth = NOVA_CONFIG.pulseRayOuterWidth;
+    ctx.shadowColor = '#55baff';
+    ctx.shadowBlur = 25;
+    ctx.beginPath();
+    ctx.moveTo(tailX, tailY);
+    ctx.lineTo(ray.x, ray.y);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = NOVA_CONFIG.pulseRayInnerWidth;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(tailX, tailY);
+    ctx.lineTo(ray.x, ray.y);
+    ctx.stroke();
+    ctx.restore();
   }
 
   // 移行時の白い光
