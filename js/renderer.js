@@ -1479,9 +1479,9 @@ if (hpRatio <= 0.25) {
       ctx.save();
       ctx.lineCap = 'round';
 
-      ctx.strokeStyle = '#ff3344';
+      ctx.strokeStyle = 'rgba(255, 51, 68, 0.5)';
       ctx.lineWidth = 60;
-      ctx.shadowColor = '#ff2020';
+      ctx.shadowColor = 'rgba(255, 32, 32, 0.5)';
       ctx.shadowBlur = 25;
       ctx.beginPath();
       ctx.moveTo(cannonX, cannonY);
