@@ -435,6 +435,7 @@ planet.vy = Math.sin(angle) * launchSpeed;
           rotation: Math.random() * Math.PI * 2,
           vertices,
           lightness: randomRange(9, 17),
+          imageIndex: Math.floor(Math.random() * 5),
           state: 'gather',
           gatherFromX: fromLeft ? -30 : W + 30,
           gatherFromY: boss.y + randomRange(-90, 90),

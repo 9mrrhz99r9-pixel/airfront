@@ -580,7 +580,7 @@ const renderer = window.createRenderer(() => ({
   photonFlashTimer, photonHitTimer,
   photonParticles, photonPillars,
   photonBullets, photonOrbs,
-  novaImage, novaPlanetImages,
+  novaImage, novaPlanetImages, novaFragmentImages,
   novaPlanets, novaPillars,
   novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
   novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
