@@ -122,7 +122,7 @@ window.createNovaSystem = function () {
     novaPulse = null;
     novaPulseWaitTimer = 0;
     novaPulseLotteryTimer = 0;
-    novaPulseRays = [];
+    novaPulseBeam = null;
     novaFragmentSpeedMultiplier = 1;
     novaCoreGlowLevel = 0;
   }
@@ -705,43 +705,23 @@ planet.vy = Math.sin(angle) * launchSpeed;
 
   // マグネティック・パルスの開始
   function startPulse() {
-    const dx = player.x - boss.x;
-    const dy = player.y - boss.y;
-    const distance = Math.hypot(dx, dy) || 1;
     novaPulse = {
       phase: 'charge',
-      timer: NOVA_CONFIG.pulseChargeTime,
-      shotsFired: 0,
-      directionX: dx / distance,
-      directionY: dy / distance
+      stage: 1,
+      timer: NOVA_CONFIG.pulseStageChargeTime,
+      angle: Math.atan2(player.y - boss.y, player.x - boss.x)
     };
   }
 
-  // 光線の発射（チャージ開始時点の方向で固定）
-  function firePulseRay() {
-    novaPulseRays.push({
-      x: boss.x,
-      y: boss.y,
-      directionX: novaPulse.directionX,
-      directionY: novaPulse.directionY
-    });
-    novaPulse.shotsFired++;
-  }
-
-  // 光線の移動
-  function updatePulseRays(dt) {
-    for (const ray of novaPulseRays) {
-      ray.x += ray.directionX * NOVA_CONFIG.pulseRaySpeed * dt;
-      ray.y += ray.directionY * NOVA_CONFIG.pulseRaySpeed * dt;
-    }
-    novaPulseRays = novaPulseRays.filter(ray => {
-      const tailX = ray.x -
-        ray.directionX * NOVA_CONFIG.pulseRayLength;
-      const tailY = ray.y -
-        ray.directionY * NOVA_CONFIG.pulseRayLength;
-      return tailX > -80 && tailX < W + 80 &&
-        tailY > -80 && tailY < H + 80;
-    });
+  // 次段階のチャージ開始（その時点のプレイヤー位置を狙う）
+  function startPulseStage() {
+    novaPulse.phase = 'charge';
+    novaPulse.timer = NOVA_CONFIG.pulseStageChargeTime;
+    novaPulse.angle = Math.atan2(
+      player.y - boss.y,
+      player.x - boss.x
+    );
+    novaPulseBeam = null;
   }
 
   // マグネティック・パルスの更新
@@ -751,27 +731,63 @@ planet.vy = Math.sin(angle) * launchSpeed;
 
     if (pulse.phase === 'charge') {
       const progress = Math.max(0, Math.min(1,
-        1 - pulse.timer / NOVA_CONFIG.pulseChargeTime
+        1 - pulse.timer / NOVA_CONFIG.pulseStageChargeTime
       ));
-      novaFragmentSpeedMultiplier = 1 +
-        (NOVA_CONFIG.pulseMaxSpeedMultiplier - 1) * progress;
-      novaCoreGlowLevel = progress;
+      novaFragmentSpeedMultiplier = pulse.stage + progress;
+      novaCoreGlowLevel =
+        (pulse.stage - 1 + progress) / NOVA_CONFIG.pulseShotCount;
       if (pulse.timer <= 0) {
-        novaFragmentSpeedMultiplier =
-          NOVA_CONFIG.pulseMaxSpeedMultiplier;
-        novaCoreGlowLevel = 1;
-        firePulseRay();
-        pulse.phase = 'firing';
-        pulse.timer = NOVA_CONFIG.pulseShotInterval;
+        novaFragmentSpeedMultiplier = pulse.stage + 1;
+        novaCoreGlowLevel = pulse.stage / NOVA_CONFIG.pulseShotCount;
+        novaPulseBeam = {
+          angle: pulse.angle,
+          lengthRatio: 0
+        };
+        pulse.phase = 'extend';
+        pulse.timer = NOVA_CONFIG.pulseBeamExtendTime;
       }
-    } else if (pulse.phase === 'firing') {
+    } else if (pulse.phase === 'extend') {
+      novaPulseBeam.lengthRatio = Math.max(0, Math.min(1,
+        1 - pulse.timer / NOVA_CONFIG.pulseBeamExtendTime
+      ));
       if (pulse.timer <= 0) {
-        firePulseRay();
-        if (pulse.shotsFired >= NOVA_CONFIG.pulseShotCount) {
+        novaPulseBeam.lengthRatio = 1;
+        // 現在のプレイヤー方向へ一定角度までずらす
+        const targetAngle = Math.atan2(
+          player.y - boss.y,
+          player.x - boss.x
+        );
+        let delta = targetAngle - novaPulseBeam.angle;
+        while (delta > Math.PI) delta -= Math.PI * 2;
+        while (delta < -Math.PI) delta += Math.PI * 2;
+        const maxShift = NOVA_CONFIG.pulseBeamShiftMaxAngle *
+          Math.PI / 180;
+        pulse.shiftFromAngle = novaPulseBeam.angle;
+        pulse.shiftToAngle = novaPulseBeam.angle +
+          Math.max(-maxShift, Math.min(maxShift, delta));
+        pulse.phase = 'shift';
+        pulse.timer = NOVA_CONFIG.pulseBeamShiftTime;
+      }
+    } else if (pulse.phase === 'shift') {
+      const progress = Math.max(0, Math.min(1,
+        1 - pulse.timer / NOVA_CONFIG.pulseBeamShiftTime
+      ));
+      novaPulseBeam.angle = pulse.shiftFromAngle +
+        (pulse.shiftToAngle - pulse.shiftFromAngle) * progress;
+      if (pulse.timer <= 0) {
+        novaPulseBeam.angle = pulse.shiftToAngle;
+        pulse.phase = 'hold';
+        pulse.timer = NOVA_CONFIG.pulseBeamHoldTime;
+      }
+    } else if (pulse.phase === 'hold') {
+      if (pulse.timer <= 0) {
+        novaPulseBeam = null;
+        if (pulse.stage >= NOVA_CONFIG.pulseShotCount) {
           pulse.phase = 'decel';
           pulse.timer = NOVA_CONFIG.pulseDecelTime;
         } else {
-          pulse.timer = NOVA_CONFIG.pulseShotInterval;
+          pulse.stage++;
+          startPulseStage();
         }
       }
     } else if (pulse.phase === 'decel') {
@@ -784,6 +800,7 @@ planet.vy = Math.sin(angle) * launchSpeed;
       novaCoreGlowLevel = 1 - progress;
       if (pulse.timer <= 0) {
         novaPulse = null;
+        novaPulseBeam = null;
         novaFragmentSpeedMultiplier = 1;
         novaCoreGlowLevel = 0;
         novaPulseWaitTimer = difficulty().pulseWaitTime;
@@ -826,7 +843,6 @@ planet.vy = Math.sin(angle) * launchSpeed;
       updateEnergyTimer(dt);
       updatePulseLottery(dt);
     }
-    updatePulseRays(dt);
     updateFragments(dt);
   }
 
@@ -928,20 +944,20 @@ planet.vy = Math.sin(angle) * launchSpeed;
     }
 
     if (novaPhase === 2) {
-      // 光線との接触（DREADNOUGHT主砲と同じ判定基準）
-      for (const ray of novaPulseRays) {
-        const tailX = ray.x -
-          ray.directionX * NOVA_CONFIG.pulseRayLength;
-        const tailY = ray.y -
-          ray.directionY * NOVA_CONFIG.pulseRayLength;
-        const px = player.x - tailX;
-        const py = player.y - tailY;
+      // ビームとの接触（DREADNOUGHT主砲と同じ判定基準）
+      if (novaPulseBeam) {
+        const beamLength = Math.hypot(W, H) * 1.5 *
+          novaPulseBeam.lengthRatio;
+        const dirX = Math.cos(novaPulseBeam.angle);
+        const dirY = Math.sin(novaPulseBeam.angle);
+        const px = player.x - boss.x;
+        const py = player.y - boss.y;
         const projection = Math.max(0, Math.min(
-          NOVA_CONFIG.pulseRayLength,
-          px * ray.directionX + py * ray.directionY
+          beamLength,
+          px * dirX + py * dirY
         ));
-        const closestX = tailX + ray.directionX * projection;
-        const closestY = tailY + ray.directionY * projection;
+        const closestX = boss.x + dirX * projection;
+        const closestY = boss.y + dirY * projection;
         if (
           Math.hypot(player.x - closestX, player.y - closestY) <
           (shieldHp > 0 ? 34 : 27)

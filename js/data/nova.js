@@ -73,15 +73,16 @@ const NOVA_CONFIG = {
 
   // フェーズ2 マグネティック・パルス
   pulseLotteryInterval: 1,     // 抽選間隔（秒）
-  pulseChargeTime: 3,          // チャージ時間（秒）
+  pulseStageChargeTime: 1,     // 1段階のチャージ時間（秒）
   pulseMaxSpeedMultiplier: 4,  // 破片回転速度の最大倍率
-  pulseShotCount: 3,           // 光線の照射回数
-  pulseShotInterval: 1,        // 照射間隔（秒）
+  pulseShotCount: 3,           // 照射回数（段階数）
+  pulseBeamExtendTime: 0.15,   // ビームが伸びきる時間（秒、仮値）
+  pulseBeamShiftTime: 0.5,     // ビームをずらす時間（秒、仮値）
+  pulseBeamShiftMaxAngle: 10,  // ずらし量の上限（度、仮値）
+  pulseBeamHoldTime: 0.3,      // ずらした後の保持時間（秒、仮値）
   pulseDecelTime: 3,           // 減速時間（秒）
-  pulseRaySpeed: 900,          // 光線の移動速度（px/秒、仮値）
-  pulseRayLength: 180,         // 光線の長さ（px、仮値）
-  pulseRayOuterWidth: 60,      // 光線外側の太さ（px）
-  pulseRayInnerWidth: 16       // 光線内側の太さ（px）
+  pulseRayOuterWidth: 60,      // ビーム外側の太さ（px）
+  pulseRayInnerWidth: 16       // ビーム内側の太さ（px）
 };
 
 // =========================
@@ -116,6 +117,6 @@ let novaEnergyDeferred = false; // 破片射出中に延期されたエネルギ
 let novaPulse = null;          // マグネティック・パルスの状態
 let novaPulseWaitTimer = 0;    // 抽選開始までの待機
 let novaPulseLotteryTimer = 0; // 次回抽選までの時間
-let novaPulseRays = [];        // 飛行中の光線
+let novaPulseBeam = null;      // 照射中の持続ビーム
 let novaFragmentSpeedMultiplier = 1; // 破片回転速度の倍率
 let novaCoreGlowLevel = 0;     // コア発光の強さ（0〜1）
