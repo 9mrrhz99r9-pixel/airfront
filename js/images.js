@@ -71,9 +71,3 @@ const novaPlanetImages = ['a', 'b', 'c', 'd', 'e'].map(suffix => {
   return image;
 });
 
-// NOVA 岩石画像（a〜f。未追加のものはcanvas描画で代替する）
-const novaRockImages = ['a', 'b', 'c', 'd', 'e', 'f'].map(suffix => {
-  const image = new Image();
-  image.src = `assets/boss/nova_rock_${suffix}.PNG`;
-  return image;
-});

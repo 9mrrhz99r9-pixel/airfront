@@ -145,7 +145,7 @@ window.createCombatSystem = function (getState, setState) {
       continue;
     }
 
-    // NOVA移行中・待機中は無敵（弾は消える）
+    // NOVA移行中は無敵（弾は消える）
     if (boss.id === 'nova' && novaSystem.isInvincible()) {
       b.dead = true;
       continue;
@@ -273,8 +273,7 @@ if (gameMode === 'boss' && boss && boss.id === 'photon') {
 let novaExplosionHit = false;
 
 if (gameMode === 'boss' && boss && boss.id === 'nova') {
-  novaExplosionHit = novaSystem.consumeExplosionHit() ||
-    novaSystem.consumeBeamHit();
+  novaExplosionHit = novaSystem.consumeExplosionHit();
 }
 
 // 被弾判定

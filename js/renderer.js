@@ -29,11 +29,11 @@ window.createRenderer = function (getState) {
     photonFlashTimer, photonHitTimer,
     photonParticles, photonPillars,
     photonBullets, photonOrbs,
-    novaImage, novaPlanetImages, novaRockImages,
+    novaImage, novaPlanetImages,
     novaPlanets, novaPillars,
     novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
     novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
-    novaRocks, novaBeam,
+    novaFragments,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -65,11 +65,11 @@ window.createRenderer = function (getState) {
       photonFlashTimer, photonHitTimer,
       photonParticles, photonPillars,
       photonBullets, photonOrbs,
-      novaImage, novaPlanetImages, novaRockImages,
+      novaImage, novaPlanetImages,
       novaPlanets, novaPillars,
       novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
       novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
-      novaRocks, novaBeam,
+      novaFragments,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -401,61 +401,30 @@ function drawNova() {
 }
 
 
-// NOVA 岩石の描画（アセットがあれば画像、なければcanvas多角形）
-function drawNovaRock(rock) {
-  const image = novaRockImages[rock.imageIndex];
-  const size = rock.r * 2;
-  const drawAngle = (rock.angle || 0) - Math.PI / 2;
-
+// NOVA 破片の描画（canvas多角形、向きは固定）
+function drawNovaFragment(fragment) {
   ctx.save();
-  ctx.translate(rock.x, rock.y);
-  ctx.rotate(drawAngle);
-
-  if (image && image.complete && image.naturalWidth > 0) {
-    ctx.drawImage(image, -rock.r, -rock.r, size, size);
-  } else {
-    // 暗い赤黒色の多角形（個体差あり）
-    ctx.beginPath();
-    rock.vertices.forEach((vertex, i) => {
-      const x = Math.cos(vertex.angle) * rock.r * vertex.radiusRatio;
-      const y = Math.sin(vertex.angle) * rock.r * vertex.radiusRatio;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.closePath();
-    ctx.fillStyle = `hsl(8, 42%, ${rock.lightness}%)`;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // 亀裂（発光線・マグマ模様はなし）
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
-    ctx.lineWidth = 1.5;
-    for (const crack of rock.cracks) {
-      ctx.beginPath();
-      ctx.moveTo(
-        Math.cos(crack.startAngle) * rock.r * 0.15,
-        Math.sin(crack.startAngle) * rock.r * 0.15
-      );
-      ctx.lineTo(
-        Math.cos(crack.midAngle) * rock.r * crack.lengthRatio * 0.6,
-        Math.sin(crack.midAngle) * rock.r * crack.lengthRatio * 0.6
-      );
-      ctx.lineTo(
-        Math.cos(crack.endAngle) * rock.r * crack.lengthRatio,
-        Math.sin(crack.endAngle) * rock.r * crack.lengthRatio
-      );
-      ctx.stroke();
-    }
-  }
-
+  ctx.translate(fragment.x, fragment.y);
+  ctx.rotate(fragment.rotation);
+  ctx.beginPath();
+  fragment.vertices.forEach((vertex, i) => {
+    const x = Math.cos(vertex.angle) * fragment.r * vertex.radiusRatio;
+    const y = Math.sin(vertex.angle) * fragment.r * vertex.radiusRatio;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = `hsl(8, 42%, ${fragment.lightness}%)`;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
   ctx.restore();
 }
 
-// NOVA フェーズ2の描画（青白いコア＋岩石）
+// NOVA フェーズ2の描画（青白いコア＋破片リング）
 function drawNovaPhase2() {
-  // コアの発光（強度は一定、脈動なし）
+  // コアの発光（強度は一定）
   const coreRadius = W * NOVA_CONFIG.coreSizeRatio / 2 * novaCoreScale;
   const glowRadius = coreRadius * 2.6;
   const gradient = ctx.createRadialGradient(
@@ -474,9 +443,9 @@ function drawNovaPhase2() {
   ctx.fill();
   ctx.restore();
 
-  // 岩石（奥側）
-  for (const rock of novaRocks) {
-    if (rock.y < boss.y) drawNovaRock(rock);
+  // 破片（奥側）
+  for (const fragment of novaFragments) {
+    if (fragment.y < boss.y) drawNovaFragment(fragment);
   }
 
   // コア本体（青白い光の玉）
@@ -487,44 +456,9 @@ function drawNovaPhase2() {
   ctx.fill();
   ctx.restore();
 
-  // 岩石（手前側）
-  for (const rock of novaRocks) {
-    if (rock.y >= boss.y) drawNovaRock(rock);
-  }
-
-  // コアビーム
-  if (novaBeam) {
-    const dx = novaBeam.targetX - boss.x;
-    const dy = novaBeam.targetY - boss.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const endX = boss.x + dx / length * Math.max(W, H) * 1.5;
-    const endY = boss.y + dy / length * Math.max(W, H) * 1.5;
-
-    ctx.save();
-    if (novaBeam.phase === 'charge') {
-      // 照準線（薄い予告線）
-      ctx.strokeStyle = 'rgba(170, 230, 255, 0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(boss.x, boss.y);
-      ctx.lineTo(endX, endY);
-      ctx.stroke();
-    } else {
-      // ビーム本体（細い青白色）
-      ctx.strokeStyle = 'rgba(120, 200, 255, 0.55)';
-      ctx.lineWidth = 16;
-      ctx.beginPath();
-      ctx.moveTo(boss.x, boss.y);
-      ctx.lineTo(endX, endY);
-      ctx.stroke();
-      ctx.strokeStyle = '#f0fbff';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(boss.x, boss.y);
-      ctx.lineTo(endX, endY);
-      ctx.stroke();
-    }
-    ctx.restore();
+  // 破片（手前側）
+  for (const fragment of novaFragments) {
+    if (fragment.y >= boss.y) drawNovaFragment(fragment);
   }
 
   // 移行時の白い光
