@@ -519,3 +519,50 @@ body {
 #gameOverScreen button {
   width: min(320px, 85vw);
 }
+
+/* =========================
+   設定画面
+========================= */
+#settingsScreen {
+  justify-content: flex-start;
+  padding-top: 48px;
+}
+#settingsList {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: min(340px, 88vw);
+  margin-top: 6vh;
+}
+.settingsRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.settingsRow label {
+  flex: 0 0 84px;
+  text-align: left;
+  font-weight: 700;
+}
+.settingsRow input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.settingsRow span {
+  flex: 0 0 52px;
+  text-align: right;
+}
+#effectsToggleButton {
+  flex: 1;
+}
+#settingsNote {
+  color: #9fd8f5;
+  font-size: 13px;
+}
+#settingsResetButton, #settingsBackButton {
+  width: min(340px, 88vw);
+}
+#settingsBackButton {
+  margin-top: auto;
+}

@@ -118,6 +118,31 @@
   </div>
 </div>
 
+<div id="settingsScreen" class="screen hidden">
+  <h1>SETTINGS</h1>
+
+  <div id="settingsList">
+    <div class="settingsRow">
+      <label for="seVolumeInput">SE音量</label>
+      <input id="seVolumeInput" type="range" min="0" max="100" step="1">
+      <span id="seVolumeValue">100%</span>
+    </div>
+    <div class="settingsRow">
+      <label for="sensitivityInput">操作感度</label>
+      <input id="sensitivityInput" type="range" min="50" max="200" step="10">
+      <span id="sensitivityValue">100%</span>
+    </div>
+    <div class="settingsRow">
+      <label>エフェクト</label>
+      <button id="effectsToggleButton" type="button">ON</button>
+    </div>
+  </div>
+
+  <p id="settingsNote">設定は自動保存されます。ゲームへの反映は今後の工程です。</p>
+  <button id="settingsResetButton">初期設定に戻す</button>
+  <button id="settingsBackButton">BACK</button>
+</div>
+
 <div id="gameOverScreen" class="screen hidden">
   <h1 id="resultTitle">GAME OVER</h1>
   <div id="result"></div>
@@ -154,6 +179,7 @@
 <script src="./js/player-system.js"></script>
 <script src="./js/combat-system.js"></script>
 <script src="./js/ui/screens.js"></script>
+<script src="./js/ui/settings.js"></script>
 <script src="./js/game.js"></script>
 </body>
 </html>
