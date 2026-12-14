@@ -708,7 +708,6 @@ body {
 .screen {
   background-color: #07111f;
   background-image:
-    linear-gradient(rgba(3, 10, 20, 0.55), rgba(3, 10, 20, 0.55)),
     url('../assets/ui/bg_common.PNG');
   background-size: cover;
   background-position: center;
@@ -716,7 +715,6 @@ body {
 }
 #titleScreen {
   background-image:
-    linear-gradient(rgba(3, 10, 20, 0.35), rgba(3, 10, 20, 0.35)),
     url('../assets/ui/bg_title.PNG');
 }
 #gameOverScreen {
@@ -725,6 +723,5 @@ body {
 }
 #loginScreen {
   background-image:
-    linear-gradient(rgba(3, 10, 20, 0.35), rgba(3, 10, 20, 0.35)),
     url('../assets/ui/bg_title.PNG');
 }
