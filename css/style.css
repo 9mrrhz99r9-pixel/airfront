@@ -668,3 +668,34 @@ body {
 #rankingBackButton, #rankingRefreshButton {
   width: 100%;
 }
+
+/* スキン一覧：4列・小型ボタン・縦スクロールのみ */
+#skinListArea {
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+#skinList {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+}
+#skinList button {
+  min-width: 0;
+  padding: 8px 2px;
+  font-size: 11px;
+  overflow: hidden;
+}
+#skinList button img,
+#skinList button canvas {
+  width: 52px !important;
+  height: 52px !important;
+  max-width: 100%;
+  object-fit: contain;
+}
+#skinList button div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
