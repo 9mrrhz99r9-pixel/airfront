@@ -90,6 +90,9 @@ function renderSkinList() {
   const equipButton =
     document.getElementById('skinEquipButton');
 
+    // プレビュー中の機体
+  const skin = PLAYER_SKINS[previewSkinId];
+
   // 装備状態と装備ボタンの表示
   if (!skin.unlocked) {
     previewStatus.textContent = '未入手';
@@ -106,7 +109,7 @@ function renderSkinList() {
   }
 
   // プレビュー中の機体を上部に表示
-const skin = PLAYER_SKINS[previewSkinId];
+  previewImage.innerHTML = '';
 
 previewImage.innerHTML = '';
 
