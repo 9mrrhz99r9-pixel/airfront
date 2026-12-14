@@ -95,13 +95,15 @@
 </div>
 
 <div id="skinScreen" class="screen hidden">
-  <h1>機体選択</h1>
+  <h1>SKIN SELECT</h1>
 
-  <!-- 上半分：選択中の機体 -->
+  <!-- 上半分：プレビュー中の機体 -->
   <div id="skinPreview">
     <div id="skinPreviewImage"></div>
-    <h2 id="skinPreviewName">標準迎撃機</h2>
+    <h2 id="skinPreviewName">VANGUARD</h2>
+    <p id="skinPreviewStatus"></p>
     <p id="skinPreviewHint"></p>
+    <button id="skinEquipButton" type="button">EQUIP</button>
   </div>
 
   <!-- 下半分：機体一覧 -->
@@ -109,8 +111,10 @@
     <div id="skinList"></div>
   </div>
 
-    <button id="attachmentSelectButton">ATTACHMENTS</button>
-  <button id="skinBackButton">戻る</button>
+  <div id="skinFooter">
+    <button id="attachmentSelectButton">ATTACHMENT</button>
+    <button id="skinBackButton">BACK</button>
+  </div>
 </div>
 
 <div id="gameOverScreen" class="screen hidden">

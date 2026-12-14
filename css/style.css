@@ -455,3 +455,41 @@ body {
 #bossSelectFooter button {
   flex: 1;
 }
+
+/* =========================
+   スキン選択画面（新配置）
+========================= */
+#skinScreen {
+  padding: 24px 16px;
+  gap: 10px;
+}
+#skinPreview {
+  height: auto;
+  flex: 0 0 42%;
+}
+#skinPreviewStatus {
+  margin: 0;
+  color: #9fd8f5;
+  font-size: 14px;
+}
+#skinEquipButton {
+  min-width: 160px;
+}
+#skinEquipButton:disabled {
+  opacity: 0.5;
+}
+#skinListArea {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  touch-action: pan-y;
+}
+#skinFooter {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+#skinFooter button {
+  flex: 1;
+}
