@@ -509,3 +509,13 @@ body {
 #attachmentBackButton {
   width: min(340px, 88vw);
 }
+
+.attachment-drop-image {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#gameOverScreen button {
+  width: min(320px, 85vw);
+}

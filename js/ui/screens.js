@@ -119,6 +119,10 @@ if (
   }
   const bossRecordId = bossRecordIdFor(boss.id);
 const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty}`;
+  const previousBest = loadBossRecords(recordKey)
+    .sort((a, b) => a - b)[0];
+  const isNewRecord =
+    previousBest === undefined || elapsed < previousBest;
   const topRecords = saveBossRecords(recordKey, elapsed);
 
     // 獲得アタッチメントの表示情報
@@ -137,6 +141,8 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
       dropHtml = `
         <div class="attachment-drop-result">
           <strong>獲得アタッチメント</strong>
+          <img src="${attachment.image}" alt="${attachment.name}"
+            class="attachment-drop-image">
           <div>${attachment.name}</div>
           <div style="color: ${rarity.color}">
             ${rarity.name}
@@ -149,7 +155,7 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
   resultEl.innerHTML = `
     <strong>${boss.name} CLEAR!</strong><br>
     難易度：${selectedBossDifficulty}<br>
-    討伐タイム：${formatBossTime(elapsed)}<br>
+    討伐タイム：${formatBossTime(elapsed)}${isNewRecord ? ' <strong>NEW RECORD!</strong>' : ''}<br>
     最速討伐タイム：${formatBossTime(topRecords[0])}
     ${dropHtml}
   `;
@@ -169,7 +175,7 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
     saveBestScore(score);
 }
 
-  resultEl.innerHTML = `今回のスコア：<strong>${score}</strong><br>自己ベスト：<strong>${bestScore}</strong>${isNewBest ? '<br>NEW RECORD!' : ''}`;
+  resultEl.innerHTML = `スコア：<strong>${score}</strong><br>経過時間：${formatBossTime(elapsed)}<br>自己ベスト：<strong>${bestScore}</strong>${isNewBest ? '<br><strong>NEW RECORD!</strong>' : ''}`;
 }
   setState({ bestScore });
   resultModeButton.classList.toggle('hidden', gameMode === 'boss');
