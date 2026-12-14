@@ -799,20 +799,12 @@ screensSystem.setupScreenListeners();
 // 未実装画面への入口（実装時に遷移へ差し替え）
 const titleNotice = document.getElementById('titleNotice');
 const modeNotice = document.getElementById('modeNotice');
-document.getElementById('accountButton')
-  .addEventListener('click', () => {
-    titleNotice.textContent = 'ACCOUNT画面は準備中です';
-  });
 document.getElementById('settingsButton')
   .addEventListener('click', () => {
     titleNotice.textContent = '';
     titleScreen.classList.add('hidden');
     document.getElementById('settingsScreen')
       .classList.remove('hidden');
-  });
-document.getElementById('rankingButton')
-  .addEventListener('click', () => {
-    modeNotice.textContent = 'RANKING画面は準備中です';
   });
 
 // 機体選択画面

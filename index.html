@@ -9,7 +9,97 @@
 <body>
 <canvas id="game"></canvas>
 
-<div id="titleScreen" class="screen">
+<div id="accountSelectScreen" class="screen">
+  <h1>SKY DEFENDER</h1>
+  <div id="accountSelectMenu">
+    <button id="loginOpenButton">ログイン</button>
+    <button id="registerOpenButton">新規登録</button>
+    <button id="guestStartButton">ゲストとして開始</button>
+  </div>
+</div>
+
+<div id="loginScreen" class="screen hidden">
+  <h1>ログイン</h1>
+  <div class="accountForm">
+    <label>メールアドレス
+      <input id="loginEmailInput" type="email" autocomplete="email">
+    </label>
+    <label>パスワード
+      <input id="loginPasswordInput" type="password" autocomplete="current-password">
+    </label>
+    <button id="loginSubmitButton">ログイン</button>
+    <button id="passwordResetButton">パスワード再設定</button>
+    <p class="accountNotice" id="loginNotice"></p>
+    <button id="loginBackButton">BACK</button>
+  </div>
+</div>
+
+<div id="registerScreen" class="screen hidden">
+  <h1>新規登録</h1>
+  <div class="accountForm">
+    <label>ユーザー名
+      <input id="registerNameInput" type="text" autocomplete="username">
+    </label>
+    <label>メールアドレス
+      <input id="registerEmailInput" type="email" autocomplete="email">
+    </label>
+    <label>パスワード
+      <input id="registerPasswordInput" type="password" autocomplete="new-password">
+    </label>
+    <label>パスワード確認
+      <input id="registerPasswordConfirmInput" type="password" autocomplete="new-password">
+    </label>
+    <button id="registerSubmitButton">登録</button>
+    <p class="accountNotice" id="registerNotice"></p>
+    <button id="registerBackButton">BACK</button>
+  </div>
+</div>
+
+<div id="accountScreen" class="screen hidden">
+  <h1>ACCOUNT</h1>
+  <div id="accountInfo">
+    <p>ユーザー名：<span id="accountNameText">GUEST</span></p>
+    <p>アカウント種別：<span id="accountTypeText">ゲスト</span></p>
+    <p id="accountEmailRow" class="hidden">メールアドレス：<span id="accountEmailText"></span></p>
+  </div>
+  <div class="accountForm">
+    <label>名前変更
+      <input id="accountRenameInput" type="text">
+    </label>
+    <button id="accountRenameButton">名前を変更</button>
+    <button id="accountMigrateButton">正式アカウントへの移行</button>
+    <button id="accountEmailChangeButton" class="hidden">メール変更</button>
+    <button id="accountPasswordChangeButton" class="hidden">パスワード変更</button>
+    <button id="accountLogoutButton" class="hidden">ログアウト</button>
+    <button id="accountDeleteButton" class="hidden">アカウント削除</button>
+    <p class="accountNotice" id="accountNotice"></p>
+    <button id="accountBackButton">BACK</button>
+  </div>
+</div>
+
+<div id="rankingScreen" class="screen hidden">
+  <h1>RANKING</h1>
+  <div id="rankingModeToggle">
+    <button id="rankingScoreButton" class="selected">SCORE ATTACK</button>
+    <button id="rankingBossButton">BOSS BATTLE</button>
+  </div>
+  <div id="rankingBossControls" class="hidden">
+    <div id="rankingBossList"></div>
+    <div id="rankingDifficultyControl">
+      <button id="rankingDifficultyLeft" type="button">◀</button>
+      <span id="rankingDifficultyText">EASY</span>
+      <button id="rankingDifficultyRight" type="button">▶</button>
+    </div>
+  </div>
+  <button id="rankingRefreshButton">更新</button>
+  <div id="rankingListArea">
+    <div id="rankingList"></div>
+  </div>
+  <div id="rankingSelfBar"></div>
+  <button id="rankingBackButton">BACK</button>
+</div>
+
+<div id="titleScreen" class="screen hidden">
   <div id="titleUserBar">
     <span id="titleUserName">GUEST</span>
     <span id="titleConnection">OFFLINE</span>
@@ -180,6 +270,8 @@
 <script src="./js/combat-system.js"></script>
 <script src="./js/ui/screens.js"></script>
 <script src="./js/ui/settings.js"></script>
+<script src="./js/ui/account.js"></script>
+<script src="./js/ui/ranking.js"></script>
 <script src="./js/game.js"></script>
 </body>
 </html>
