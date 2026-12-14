@@ -805,7 +805,10 @@ document.getElementById('accountButton')
   });
 document.getElementById('settingsButton')
   .addEventListener('click', () => {
-    titleNotice.textContent = 'SETTINGS画面は準備中です';
+    titleNotice.textContent = '';
+    titleScreen.classList.add('hidden');
+    document.getElementById('settingsScreen')
+      .classList.remove('hidden');
   });
 document.getElementById('rankingButton')
   .addEventListener('click', () => {
