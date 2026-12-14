@@ -168,6 +168,7 @@ function rollBossAttachmentDrop(difficulty, dropIds) {
 // =========================
 const attachmentList = document.getElementById('attachmentList');
 const attachmentInfoName = document.getElementById('attachmentInfoName');
+const attachmentInfoImage = document.getElementById('attachmentInfoImage');
 const attachmentInfoRarity = document.getElementById('attachmentInfoRarity');
 const attachmentInfoEffect = document.getElementById('attachmentInfoEffect');
 const attachmentInfoCount = document.getElementById('attachmentInfoCount');
@@ -301,6 +302,8 @@ function showAttachmentInfo(attachment, rarity) {
     rarity.id
   );
 
+  attachmentInfoImage.src = attachment.image;
+  attachmentInfoImage.alt = attachment.name;
   attachmentInfoName.textContent = attachment.name;
   attachmentInfoRarity.textContent = rarity.name;
   attachmentInfoRarity.style.color = rarity.color;
@@ -357,9 +360,9 @@ function showAttachmentInfo(attachment, rarity) {
 function renderAttachmentList() {
   attachmentList.innerHTML = '';
 
-  // レアリティ順 → アタッチメント種類順
-  for (const rarity of ATTACHMENT_RARITIES) {
-    for (const attachment of ATTACHMENT_DATA) {
+  // 種類ごと → レアリティ順（1行=1種類の4レアリティ）
+  for (const attachment of ATTACHMENT_DATA) {
+    for (const rarity of ATTACHMENT_RARITIES) {
       const count = getAttachmentCount(
         attachment.id,
         rarity.id
