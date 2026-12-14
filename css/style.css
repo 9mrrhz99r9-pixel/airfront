@@ -723,3 +723,8 @@ body {
   background-image: none;
   background-color: rgba(3, 10, 20, 0.92);
 }
+#loginScreen {
+  background-image:
+    linear-gradient(rgba(3, 10, 20, 0.35), rgba(3, 10, 20, 0.35)),
+    url('../assets/ui/bg_title.PNG');
+}
