@@ -501,6 +501,26 @@ function drawNovaPhase2() {
       novaPulseBeam.lengthRatio;
     const endX = boss.x + Math.cos(novaPulseBeam.angle) * beamLength;
     const endY = boss.y + Math.sin(novaPulseBeam.angle) * beamLength;
+    if (
+      novaPulseBeamImage.complete &&
+      novaPulseBeamImage.naturalWidth > 0
+    ) {
+      // 横向きビーム画像を回転＋引き伸ばして描画
+      // 画像内の光帯は高さの約25%なので余白分を補正する
+      const beamHeight =
+        NOVA_CONFIG.pulseRayOuterWidth / 0.254;
+      ctx.save();
+      ctx.translate(boss.x, boss.y);
+      ctx.rotate(novaPulseBeam.angle);
+      ctx.drawImage(
+        novaPulseBeamImage,
+        0,
+        -beamHeight / 2,
+        beamLength,
+        beamHeight
+      );
+      ctx.restore();
+    } else {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(90, 190, 255, 0.75)';
@@ -519,6 +539,7 @@ function drawNovaPhase2() {
     ctx.lineTo(endX, endY);
     ctx.stroke();
     ctx.restore();
+    }
   }
 
   // 移行時の白い光
