@@ -699,3 +699,27 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* =========================
+   背景画像
+   共通背景: 戦闘・リザルト以外の全画面
+   タイトル背景: タイトル画面のみ
+========================= */
+.screen {
+  background-color: #07111f;
+  background-image:
+    linear-gradient(rgba(3, 10, 20, 0.55), rgba(3, 10, 20, 0.55)),
+    url('../assets/ui/bg_common.PNG');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#titleScreen {
+  background-image:
+    linear-gradient(rgba(3, 10, 20, 0.35), rgba(3, 10, 20, 0.35)),
+    url('../assets/ui/bg_title.PNG');
+}
+#gameOverScreen {
+  background-image: none;
+  background-color: rgba(3, 10, 20, 0.92);
+}
