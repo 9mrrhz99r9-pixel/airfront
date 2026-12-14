@@ -10,16 +10,32 @@
 <canvas id="game"></canvas>
 
 <div id="titleScreen" class="screen">
+  <div id="titleUserBar">
+    <span id="titleUserName">GUEST</span>
+    <span id="titleConnection">OFFLINE</span>
+  </div>
   <h1>SKY DEFENDER</h1>
-  <button id="startButton">START</button>
+  <div id="titleMenu">
+    <button id="startButton">GAME START</button>
+    <button id="accountButton">ACCOUNT</button>
+    <button id="settingsButton">SETTINGS</button>
+  </div>
+  <p id="titleNotice"></p>
+  <p id="titleVersion">Ver. 0.1</p>
 </div>
 
 <div id="modeScreen" class="screen hidden">
   <h1>MODE SELECT</h1>
 
-  <button id="skinButton">SKIN SELECT</button>
-  <button id="bossButton">BOSS BATTLE</button>
-  <button id="scoreButton">SCORE ATTACK</button>
+  <div id="modeMenu">
+    <button id="scoreButton" class="modeMainButton">SCORE ATTACK</button>
+    <button id="bossButton" class="modeMainButton">BOSS BATTLE</button>
+    <div id="modeSubMenu">
+      <button id="skinButton">SKIN</button>
+      <button id="rankingButton">RANKING</button>
+    </div>
+  </div>
+  <p id="modeNotice"></p>
   <button id="modeBackButton">BACK</button>
 </div>
 
