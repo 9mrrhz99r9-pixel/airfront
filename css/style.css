@@ -493,3 +493,19 @@ body {
 #skinFooter button {
   flex: 1;
 }
+
+/* =========================
+   アタッチメント画面（調整）
+========================= */
+#attachmentInfoImage {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#attachmentListArea {
+  touch-action: pan-y;
+}
+#attachmentBackButton {
+  width: min(340px, 88vw);
+}
