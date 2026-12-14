@@ -85,6 +85,25 @@ function renderSkinList() {
   const previewImage = document.getElementById('skinPreviewImage');
   const previewName = document.getElementById('skinPreviewName');
   const previewHint = document.getElementById('skinPreviewHint');
+  const previewStatus =
+    document.getElementById('skinPreviewStatus');
+  const equipButton =
+    document.getElementById('skinEquipButton');
+
+  // 装備状態と装備ボタンの表示
+  if (!skin.unlocked) {
+    previewStatus.textContent = '未入手';
+    equipButton.disabled = true;
+    equipButton.textContent = 'EQUIP';
+  } else if (previewSkinId === selectedSkin) {
+    previewStatus.textContent = '装備中';
+    equipButton.disabled = true;
+    equipButton.textContent = 'EQUIPPED';
+  } else {
+    previewStatus.textContent = '未装備';
+    equipButton.disabled = false;
+    equipButton.textContent = 'EQUIP';
+  }
 
   // プレビュー中の機体を上部に表示
 const skin = PLAYER_SKINS[previewSkinId];
@@ -199,21 +218,26 @@ const status = document.createElement('div');
 if (!skin.unlocked) {
   status.textContent = '未入手';
 } else {
-  status.textContent = id === selectedSkin ? '使用中' : '選択する';
+  status.textContent = id === selectedSkin ? '装備中' : '';
 }
 
 button.append(visual, name, status);
 
     button.addEventListener('click', () => {
+  // 一覧タップはプレビューのみ。装備はEQUIPボタンで行う
   previewSkinId = id;
-
-  if (skin.unlocked) {
-    changePlayerSkin(id);
-  }
-
   renderSkinList();
 });
 
     skinList.appendChild(button);
   }
 }
+
+// 装備ボタン：プレビュー中の機体を装備する
+document.getElementById('skinEquipButton')
+  .addEventListener('click', () => {
+    const skin = PLAYER_SKINS[previewSkinId];
+    if (!skin || !skin.unlocked) return;
+    changePlayerSkin(previewSkinId);
+    renderSkinList();
+  });
