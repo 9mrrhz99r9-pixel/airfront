@@ -196,7 +196,11 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
       gameOverScreen,
       bossList,
       bossInfoName,
-      bossInfoText
+      bossInfoText,
+      bossInfoImage,
+      bossDifficultyLeft,
+      bossDifficultyRight,
+      bossDifficultyText
     } = getState();
 
     // START → モード選択画面
@@ -212,41 +216,80 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
       startGame();
     });
 
+    // ボス画像（表示用。戦闘用画像とは別にパスだけ参照）
+    const BOSS_INFO_IMAGES = {
+      taint: './assets/boss/boss1.PNG',
+      dreadnought: './assets/boss/boss2.PNG',
+      bastion: './assets/boss/boss3.PNG',
+      photon: './assets/boss/photon_single.PNG',
+      prism: './assets/boss/prism.PNG',
+      nova: './assets/boss/nova.PNG'
+    };
+
+    // 選択中ボスの情報を上部・説明パネルへ反映
+    function showBossInfo(boss, difficulty) {
+      bossInfoName.textContent = boss.name;
+      bossInfoText.textContent = boss.description;
+      bossInfoImage.src = BOSS_INFO_IMAGES[boss.id] || '';
+      bossInfoImage.alt = boss.name;
+      bossDifficultyText.textContent = difficulty;
+      bossStartButton.disabled = false;
+      renderBossRecords(difficulty);
+    }
+
     // ボス選択画面を開く（選択状態を保持）
     function openBossSelect() {
       renderBossList({
         bossList,
-        bossInfoName,
-        bossInfoText,
-        bossStartButton,
         bossData: BOSS_DATA,
         getSelectedBoss: () => getState().selectedBoss,
-        getSelectedBossDifficulty: () =>
-          getState().selectedBossDifficulty,
-        setSelectedBoss: boss => {
-          setState({ selectedBoss: boss });
-        },
-        setSelectedBossDifficulty: difficulty => {
-          setState({ selectedBossDifficulty: difficulty });
-        },
-        renderBossRecords
+        onSelectBoss: boss => {
+          const difficulty = boss.difficulties[0];
+          setState({
+            selectedBoss: boss,
+            selectedBossDifficulty: difficulty
+          });
+          showBossInfo(boss, difficulty);
+        }
       });
       bossSelectScreen.classList.remove('hidden');
 
       const { selectedBoss, selectedBossDifficulty } = getState();
       if (selectedBoss) {
-        bossInfoName.textContent = selectedBoss.name;
-        bossInfoText.textContent = selectedBoss.description;
-        bossStartButton.disabled = false;
-        renderBossRecords(
+        showBossInfo(
+          selectedBoss,
           selectedBossDifficulty || selectedBoss.difficulties[0]
         );
       } else {
         bossInfoName.textContent = '未選択';
         bossInfoText.textContent = 'ボスを選択してください。';
+        bossInfoImage.removeAttribute('src');
+        bossInfoImage.alt = '';
+        bossDifficultyText.textContent = '未選択';
         bossStartButton.disabled = true;
       }
     }
+
+    // 難易度切替（左右矢印）
+    function changeBossDifficulty(delta) {
+      const { selectedBoss, selectedBossDifficulty } = getState();
+      if (!selectedBoss) return;
+      const difficulties = selectedBoss.difficulties;
+      const index = difficulties.indexOf(selectedBossDifficulty);
+      const next = difficulties[
+        ((index < 0 ? 0 : index) + delta + difficulties.length) %
+          difficulties.length
+      ];
+      setState({ selectedBossDifficulty: next });
+      bossDifficultyText.textContent = next;
+      renderBossRecords(next);
+    }
+    bossDifficultyLeft.addEventListener('click', () => {
+      changeBossDifficulty(-1);
+    });
+    bossDifficultyRight.addEventListener('click', () => {
+      changeBossDifficulty(1);
+    });
 
     // BOSS BATTLE選択
     bossButton.addEventListener('click', () => {

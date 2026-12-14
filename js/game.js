@@ -18,6 +18,13 @@ const bossInfoText = document.getElementById('bossInfoText');
 const bossRecordList = document.getElementById('bossRecordList');
 const bossList = document.getElementById('bossList');
 const bossBackButton = document.getElementById('bossBackButton');
+const bossInfoImage = document.getElementById('bossInfoImage');
+const bossDifficultyLeft =
+  document.getElementById('bossDifficultyLeft');
+const bossDifficultyRight =
+  document.getElementById('bossDifficultyRight');
+const bossDifficultyText =
+  document.getElementById('bossDifficultyText');
 const bossStartButton = document.getElementById('bossStartButton');
 const scoreButton = document.getElementById('scoreButton');
 const skinScreen = document.getElementById('skinScreen');
@@ -654,6 +661,10 @@ const screensSystem = window.createScreensSystem(
     bossList,
     bossInfoName,
     bossInfoText,
+    bossInfoImage,
+    bossDifficultyLeft,
+    bossDifficultyRight,
+    bossDifficultyText,
     state,
     gameMode,
     score,
