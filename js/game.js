@@ -30,6 +30,9 @@ const resultEl = document.getElementById('result');
 const startButton = document.getElementById('startButton');
 const retryButton = document.getElementById('retryButton');
 const titleButton = document.getElementById('titleButton');
+const modeBackButton = document.getElementById('modeBackButton');
+const resultModeButton = document.getElementById('resultModeButton');
+const resultBossButton = document.getElementById('resultBossButton');
 
 // ボスデータ
 let selectedBoss = null;
@@ -645,6 +648,9 @@ const screensSystem = window.createScreensSystem(
     bossBackButton,
     retryButton,
     titleButton,
+    modeBackButton,
+    resultModeButton,
+    resultBossButton,
     bossList,
     bossInfoName,
     bossInfoText,
@@ -788,7 +794,7 @@ skinButton.addEventListener('click', () => {
 
 skinBackButton.addEventListener('click', () => {
   skinScreen.classList.add('hidden');
-  titleScreen.classList.remove('hidden');
+  modeScreen.classList.remove('hidden');
 });
 
 

@@ -3,6 +3,16 @@
 // 画面遷移・リザルト表示・ボス記録表示
 window.createScreensSystem = function (getState, setState) {
 
+  // ボスID → 記録キー用ID（既存キーは変更しない）
+  function bossRecordIdFor(bossId) {
+    return bossId === 'nova' ? 'boss6' :
+      bossId === 'prism' ? 'boss5' :
+      bossId === 'photon' ? 'boss4' :
+      bossId === 'bastion' ? 'boss3' :
+      bossId === 'dreadnought' ? 'boss2' :
+      'boss1';
+  }
+
   // ゲーム開始（タイトル／リトライ／各モードから）
   function startGame() {
     const {
@@ -29,12 +39,7 @@ window.createScreensSystem = function (getState, setState) {
       bossRecordList
     } = getState();
 
-  const bossRecordId =
-  selectedBoss.id === 'prism' ? 'boss5' :
-  selectedBoss.id === 'photon' ? 'boss4' :
-  selectedBoss.id === 'bastion' ? 'boss3' :
-  selectedBoss.id === 'dreadnought' ? 'boss2' :
-  'boss1';
+  const bossRecordId = bossRecordIdFor(selectedBoss.id);
   const recordKey = `sky_defender_${bossRecordId}_records_${difficulty}`;
   const records = loadBossRecords(recordKey);
 
@@ -70,7 +75,9 @@ window.createScreensSystem = function (getState, setState) {
       resultTitle,
       resultEl,
       gameOverScreen,
-      saveBestScore
+      saveBestScore,
+      resultModeButton,
+      resultBossButton
     } = getState();
 
   if (state !== 'playing') return;
@@ -110,12 +117,7 @@ if (
       1
     );
   }
-  const bossRecordId =
-  boss.id === 'prism' ? 'boss5' :
-  boss.id === 'photon' ? 'boss4' :
-  boss.id === 'bastion' ? 'boss3' :
-  boss.id === 'dreadnought' ? 'boss2' :
-  'boss1';
+  const bossRecordId = bossRecordIdFor(boss.id);
 const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty}`;
   const topRecords = saveBossRecords(recordKey, elapsed);
 
@@ -151,6 +153,13 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
     最速討伐タイム：${formatBossTime(topRecords[0])}
     ${dropHtml}
   `;
+} else if (gameMode === 'boss') {
+  // ボス敗北時
+  resultEl.innerHTML = `
+    <strong>${boss.name}</strong><br>
+    難易度：${selectedBossDifficulty}<br>
+    生存時間：${formatBossTime(elapsed)}
+  `;
 } else {
   const isNewBest = score > bestScore;
 
@@ -163,6 +172,8 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
   resultEl.innerHTML = `今回のスコア：<strong>${score}</strong><br>自己ベスト：<strong>${bestScore}</strong>${isNewBest ? '<br>NEW RECORD!' : ''}`;
 }
   setState({ bestScore });
+  resultModeButton.classList.toggle('hidden', gameMode === 'boss');
+  resultBossButton.classList.toggle('hidden', gameMode !== 'boss');
   gameOverScreen.classList.remove('hidden');
   }
 
@@ -176,6 +187,9 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
       bossBackButton,
       retryButton,
       titleButton,
+      modeBackButton,
+      resultModeButton,
+      resultBossButton,
       titleScreen,
       modeScreen,
       bossSelectScreen,
@@ -198,8 +212,8 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
       startGame();
     });
 
-    // BOSS BATTLE選択
-    bossButton.addEventListener('click', () => {
+    // ボス選択画面を開く（選択状態を保持）
+    function openBossSelect() {
       renderBossList({
         bossList,
         bossInfoName,
@@ -207,6 +221,8 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
         bossStartButton,
         bossData: BOSS_DATA,
         getSelectedBoss: () => getState().selectedBoss,
+        getSelectedBossDifficulty: () =>
+          getState().selectedBossDifficulty,
         setSelectedBoss: boss => {
           setState({ selectedBoss: boss });
         },
@@ -215,11 +231,27 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
         },
         renderBossRecords
       });
-      modeScreen.classList.add('hidden');
       bossSelectScreen.classList.remove('hidden');
-      bossInfoName.textContent = '未選択';
-      bossInfoText.textContent = 'ボスを選択してください。';
-      bossStartButton.disabled = true;
+
+      const { selectedBoss, selectedBossDifficulty } = getState();
+      if (selectedBoss) {
+        bossInfoName.textContent = selectedBoss.name;
+        bossInfoText.textContent = selectedBoss.description;
+        bossStartButton.disabled = false;
+        renderBossRecords(
+          selectedBossDifficulty || selectedBoss.difficulties[0]
+        );
+      } else {
+        bossInfoName.textContent = '未選択';
+        bossInfoText.textContent = 'ボスを選択してください。';
+        bossStartButton.disabled = true;
+      }
+    }
+
+    // BOSS BATTLE選択
+    bossButton.addEventListener('click', () => {
+      modeScreen.classList.add('hidden');
+      openBossSelect();
     });
 
     // BATTLE START
@@ -243,6 +275,26 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
       setState({ state: 'title' });
       gameOverScreen.classList.add('hidden');
       titleScreen.classList.remove('hidden');
+    });
+
+    // モード選択からタイトルへ戻る
+    modeBackButton.addEventListener('click', () => {
+      modeScreen.classList.add('hidden');
+      titleScreen.classList.remove('hidden');
+    });
+
+    // リザルトからモード選択へ戻る
+    resultModeButton.addEventListener('click', () => {
+      setState({ state: 'title' });
+      gameOverScreen.classList.add('hidden');
+      modeScreen.classList.remove('hidden');
+    });
+
+    // リザルトからボス選択へ戻る
+    resultBossButton.addEventListener('click', () => {
+      setState({ state: 'title' });
+      gameOverScreen.classList.add('hidden');
+      openBossSelect();
     });
   }
 

@@ -10,6 +10,7 @@ function renderBossList(options) {
     bossStartButton,
     bossData,
     getSelectedBoss,
+    getSelectedBossDifficulty,
     setSelectedBoss,
     setSelectedBossDifficulty,
     renderBossRecords
@@ -38,6 +39,18 @@ function renderBossList(options) {
     rightButton.textContent = '▶';
 
     let difficultyIndex = 0;
+
+    // 選択中のボスは難易度と選択表示を復元する
+    if (getSelectedBoss() === boss) {
+      const currentDifficulty =
+        getSelectedBossDifficulty &&
+        getSelectedBossDifficulty();
+      const index = boss.difficulties.indexOf(currentDifficulty);
+      if (index >= 0) difficultyIndex = index;
+      difficultyText.textContent =
+        boss.difficulties[difficultyIndex];
+      button.classList.add('selected');
+    }
 
     function updateDifficulty() {
       const difficulty = boss.difficulties[difficultyIndex];
