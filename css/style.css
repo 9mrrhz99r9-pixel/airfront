@@ -725,3 +725,6 @@ body {
   background-image:
     url('../assets/ui/bg_title.PNG');
 }
+#accountSelectScreen, #registerScreen {
+  background-image: url('../assets/ui/bg_title.PNG');
+}
