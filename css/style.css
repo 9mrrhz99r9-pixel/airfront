@@ -566,3 +566,105 @@ body {
 #settingsBackButton {
   margin-top: auto;
 }
+
+/* =========================
+   アカウント・ランキング画面
+========================= */
+#accountSelectMenu, .accountForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(320px, 85vw);
+}
+.accountForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-size: 14px;
+}
+.accountForm input {
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #557080;
+  background: rgba(10, 20, 35, 0.8);
+  color: #fff;
+}
+.accountNotice {
+  min-height: 1.4em;
+  margin: 0;
+  color: #ffd97a;
+  font-size: 14px;
+}
+#accountInfo {
+  text-align: left;
+  width: min(320px, 85vw);
+}
+#rankingScreen {
+  justify-content: flex-start;
+  padding: 24px 16px;
+  gap: 12px;
+}
+#rankingModeToggle {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+#rankingModeToggle button {
+  flex: 1;
+}
+#rankingModeToggle button.selected,
+#rankingBossList button.selected {
+  background: #176b8a;
+  border: 2px solid #70dfff;
+}
+#rankingBossControls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#rankingBossList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#rankingBossList button {
+  flex: 1 1 30%;
+  padding: 10px 4px;
+  font-size: 14px;
+}
+#rankingDifficultyControl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#rankingDifficultyControl button {
+  flex: 0 0 44px;
+  padding: 8px 0;
+}
+#rankingDifficultyText {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+}
+#rankingListArea {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  border: 1px solid #557080;
+  background: rgba(10, 20, 35, 0.8);
+}
+#rankingSelfBar {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #70dfff;
+  background: rgba(10, 30, 50, 0.9);
+  font-weight: 700;
+}
+#rankingBackButton, #rankingRefreshButton {
+  width: 100%;
+}
