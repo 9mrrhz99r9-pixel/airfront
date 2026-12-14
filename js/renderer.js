@@ -1155,9 +1155,24 @@ function draw() {
     if (b.novaEnergy) continue;
     ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
   }
-  // NOVA エネルギー弾（青白い球）
+  // NOVA エネルギー弾（画像。未読み込み時は青白い球）
   for (const b of enemyBullets) {
     if (!b.novaEnergy) continue;
+    if (
+      novaEnergyBulletImage.complete &&
+      novaEnergyBulletImage.naturalWidth > 0
+    ) {
+      // 画像内の余白分を補正して拡大描画する
+      const size = b.r * 6;
+      ctx.drawImage(
+        novaEnergyBulletImage,
+        b.x - size / 2,
+        b.y - size / 2,
+        size,
+        size
+      );
+      continue;
+    }
     ctx.save();
     ctx.fillStyle = 'rgba(120, 200, 255, 0.45)';
     ctx.beginPath();
