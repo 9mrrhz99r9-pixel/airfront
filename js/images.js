@@ -71,6 +71,10 @@ const novaPlanetImages = ['a', 'b', 'c', 'd', 'e'].map(suffix => {
   return image;
 });
 
+// NOVA エネルギー弾画像（読み込めない場合はcanvas描画で代替）
+const novaEnergyBulletImage = new Image();
+novaEnergyBulletImage.src = 'assets/boss/nova_energy_bullet.PNG';
+
 // NOVA 破片画像（a〜e。読み込めないものはcanvas描画で代替）
 const novaFragmentImages = ['a', 'b', 'c', 'd', 'e'].map(suffix => {
   const image = new Image();
