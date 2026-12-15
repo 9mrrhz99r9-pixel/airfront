@@ -887,3 +887,16 @@ button.selected {
   border-image-width: 10px;
   border-image-repeat: stretch;
 }
+/* 矢印ボタンは除外ルールより優先して画像を表示 */
+#bossDifficultyControl #bossDifficultyLeft,
+#rankingDifficultyControl #rankingDifficultyLeft {
+  background-image: url('../assets/ui/arrow_left.PNG');
+  background-color: transparent;
+  border: none;
+}
+#bossDifficultyControl #bossDifficultyRight,
+#rankingDifficultyControl #rankingDifficultyRight {
+  background-image: url('../assets/ui/arrow_right.PNG');
+  background-color: transparent;
+  border: none;
+}
