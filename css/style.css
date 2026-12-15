@@ -910,3 +910,27 @@ button.selected {
   border-image-repeat: stretch;
   width: 100%;
 }
+
+/* アタッチメント レアリティ枠 */
+.attachment-item.rarity-common,
+.attachment-item.rarity-rare,
+.attachment-item.rarity-epic,
+.attachment-item.rarity-legendary {
+  border: 8px solid transparent;
+  border-image-slice: 10% fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+}
+.attachment-item.rarity-common {
+  border-image-source: url('../assets/ui/frame_common.PNG');
+}
+.attachment-item.rarity-rare {
+  border-image-source: url('../assets/ui/frame_rare.PNG');
+}
+.attachment-item.rarity-epic {
+  border-image-source: url('../assets/ui/frame_epic.PNG');
+}
+.attachment-item.rarity-legendary {
+  border-image-source: url('../assets/ui/frame_legendary.PNG');
+}

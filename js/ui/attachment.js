@@ -372,8 +372,9 @@ function renderAttachmentList() {
       button.type = 'button';
       button.className = 'attachment-item';
 
-      // レアリティごとの枠色
+      // レアリティごとの枠（画像＋色フォールバック）
       button.style.borderColor = rarity.color;
+      button.classList.add(`rarity-${rarity.id}`);
 
       // 未所持は暗く表示
       if (count === 0) {
