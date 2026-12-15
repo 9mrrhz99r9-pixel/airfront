@@ -806,3 +806,55 @@ button.selected {
 #accountInfo {
   padding: 2px 6px;
 }
+
+/* =========================
+   ボタンアイコン
+========================= */
+#accountButton, #settingsButton, #rankingButton, #skinButton,
+#rankingRefreshButton,
+#modeBackButton, #bossBackButton, #attachmentBackButton,
+#skinBackButton, #settingsBackButton, #accountBackButton,
+#loginBackButton, #registerBackButton, #rankingBackButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+#accountButton::before, #settingsButton::before,
+#rankingButton::before, #skinButton::before,
+#rankingRefreshButton::before,
+#modeBackButton::before, #bossBackButton::before,
+#attachmentBackButton::before, #skinBackButton::before,
+#settingsBackButton::before, #accountBackButton::before,
+#loginBackButton::before, #registerBackButton::before,
+#rankingBackButton::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#accountButton::before {
+  background-image: url('../assets/ui/icon_account.PNG');
+}
+#settingsButton::before {
+  background-image: url('../assets/ui/icon_settings.PNG');
+}
+#rankingButton::before {
+  background-image: url('../assets/ui/icon_ranking.PNG');
+}
+#skinButton::before {
+  background-image: url('../assets/ui/icon_skin.PNG');
+}
+#rankingRefreshButton::before {
+  background-image: url('../assets/ui/icon_refresh.PNG');
+}
+#modeBackButton::before, #bossBackButton::before,
+#attachmentBackButton::before, #skinBackButton::before,
+#settingsBackButton::before, #accountBackButton::before,
+#loginBackButton::before, #registerBackButton::before,
+#rankingBackButton::before {
+  background-image: url('../assets/ui/icon_back.PNG');
+}
