@@ -900,3 +900,13 @@ button.selected {
   background-color: transparent;
   border: none;
 }
+
+/* スキンプレビュー枠（パネル枠を流用） */
+#skinPreviewImage {
+  border: 18px solid transparent;
+  border-image-source: url('../assets/ui/panel_normal.PNG');
+  border-image-slice: 12% fill;
+  border-image-width: 18px;
+  border-image-repeat: stretch;
+  width: 100%;
+}
