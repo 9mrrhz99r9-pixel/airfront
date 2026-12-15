@@ -155,7 +155,7 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
   resultEl.innerHTML = `
     <strong>${boss.name} CLEAR!</strong><br>
     難易度：${selectedBossDifficulty}<br>
-    討伐タイム：${formatBossTime(elapsed)}${isNewRecord ? ' <strong>NEW RECORD!</strong>' : ''}<br>
+    討伐タイム：${formatBossTime(elapsed)}${isNewRecord ? ' <img src="./assets/ui/new_record.PNG" alt="NEW RECORD" class="newRecordImage">' : ''}<br>
     最速討伐タイム：${formatBossTime(topRecords[0])}
     ${dropHtml}
   `;
@@ -175,7 +175,7 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
     saveBestScore(score);
 }
 
-  resultEl.innerHTML = `スコア：<strong>${score}</strong><br>経過時間：${formatBossTime(elapsed)}<br>自己ベスト：<strong>${bestScore}</strong>${isNewBest ? '<br><strong>NEW RECORD!</strong>' : ''}`;
+  resultEl.innerHTML = `スコア：<strong>${score}</strong><br>経過時間：${formatBossTime(elapsed)}<br>自己ベスト：<strong>${bestScore}</strong>${isNewBest ? '<br><img src="./assets/ui/new_record.PNG" alt="NEW RECORD" class="newRecordImage">' : ''}`;
 }
   setState({ bestScore });
   resultModeButton.classList.toggle('hidden', gameMode === 'boss');

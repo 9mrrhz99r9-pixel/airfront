@@ -934,3 +934,23 @@ button.selected {
 .attachment-item.rarity-legendary {
   border-image-source: url('../assets/ui/frame_legendary.PNG');
 }
+
+/* 入力欄枠・NEW RECORD装飾 */
+.accountForm input {
+  border: 10px solid transparent;
+  border-image-source: url('../assets/ui/input_frame.PNG');
+  border-image-slice: 8% fill;
+  border-image-width: 10px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: none;
+}
+.newRecordImage {
+  width: 220px;
+  max-width: 70vw;
+  aspect-ratio: 941 / 580;
+  object-fit: cover;
+  object-position: center;
+  vertical-align: middle;
+}
