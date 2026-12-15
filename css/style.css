@@ -858,3 +858,32 @@ button.selected {
 #rankingBackButton::before {
   background-image: url('../assets/ui/icon_back.PNG');
 }
+
+/* =========================
+   難易度矢印・選択中枠
+========================= */
+#bossDifficultyLeft, #bossDifficultyRight,
+#rankingDifficultyLeft, #rankingDifficultyRight {
+  color: transparent;
+  background-color: transparent;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: none;
+  min-height: 44px;
+}
+#bossDifficultyLeft, #rankingDifficultyLeft {
+  background-image: url('../assets/ui/arrow_left.PNG');
+}
+#bossDifficultyRight, #rankingDifficultyRight {
+  background-image: url('../assets/ui/arrow_right.PNG');
+}
+#bossList button.selected,
+#rankingModeToggle button.selected,
+#rankingBossList button.selected {
+  border: 10px solid transparent;
+  border-image-source: url('../assets/ui/frame_selected.PNG');
+  border-image-slice: 10% fill;
+  border-image-width: 10px;
+  border-image-repeat: stretch;
+}
