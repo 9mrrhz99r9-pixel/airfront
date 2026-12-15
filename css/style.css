@@ -766,3 +766,16 @@ button.selected {
 .attachment-item {
   background-color: #17202c;
 }
+
+/* タイトルロゴ（画像内の上下余白を切り取る） */
+.titleLogo {
+  width: min(92vw, 520px);
+  margin: 0;
+}
+.titleLogo img {
+  width: 100%;
+  aspect-ratio: 2129 / 360;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
