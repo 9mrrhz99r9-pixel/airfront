@@ -31,17 +31,22 @@ const VOID_CONFIG = {
   // 技発動時の移動制御
   skillWarpWaitTime: 0.6,     // 定位置ワープ後、技発動までの間
 
+  skillEndStopTime: 0.3,      // 技3・4終了後、その場で一瞬停止
+
   // 仮の技発動スケジューラ（攻撃実装時に差し替え）
-  // 技3・技4の移動だけを交互に確認するためのもの
+  // 技1〜4の動作だけを順に確認するためのもの
   provisionalSkillInterval: 12,
   provisionalSkillDuration: 5
 };
 
 // 技ごとの移動方式
-// movement: 'stay' = A.その場で発動 / 'warp' = B.定位置へ専用ワープ / null = 未決定
+// movement: 'normal' = 通常移動・開閉継続 / 'stay' = その場で停止 /
+//           'warp' = 定位置へ専用ワープ
 const VOID_SKILLS = {
-  skill1: { movement: null },
-  skill2: { movement: null },
+  // 技1：時空の裂け目（通常移動・開閉継続、ランダムワープ禁止）
+  skill1: { movement: 'normal', duration: 5 }, // durationは仮値
+  // 技2：黒球ビーム（通常移動・開閉継続、ランダムワープ禁止）
+  skill2: { movement: 'normal', duration: 5 }, // durationは仮値
   // 技3：三方向ビーム照射（画面中央へワープ、照射中5秒停止）
   skill3: {
     movement: 'warp',
