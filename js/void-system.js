@@ -35,7 +35,17 @@ window.createVoidSystem = function () {
       // 技
       skillId: null,
       skillTimer: VOID_CONFIG.provisionalSkillInterval,
-      skillIndex: 0,
+      lastSkillId: null,
+      difficulty: 'NORMAL',
+      player: null,
+      // 攻撃オブジェクト（本体と独立して管理）
+      rifts: [],
+      orb: null,
+      beams: [],
+      holes: [],
+      rocks: [],
+      burstBullets: [],
+      attackTimer: 0,
       hazeLevel: 0,      // 黒いモヤの強さ 0〜1（描画用）
       W,
       H
@@ -176,7 +186,7 @@ window.createVoidSystem = function () {
     state.warpTimer = rand(
       VOID_CONFIG.warpIntervalMin, VOID_CONFIG.warpIntervalMax);
     if (afterSkill) {
-      state.skillTimer = VOID_CONFIG.provisionalSkillInterval;
+      state.skillTimer = difficultyConfig().skillInterval;
     }
   }
 
@@ -197,8 +207,11 @@ window.createVoidSystem = function () {
       // 技1・2：通常移動・目の開閉を継続したまま発動
       state.mode = 'skill';
       state.phase = 'skillActive';
-      state.timer = skill.duration ||
-        VOID_CONFIG.provisionalSkillDuration;
+      state.timer = skillId === 'skill2'
+        ? difficultyConfig().orbBeamShots *
+            VOID_ATTACK_CONFIG.orbBeamInterval + 0.9
+        : skill.duration || VOID_CONFIG.provisionalSkillDuration;
+      beginAttack(skillId, boss);
     } else if (skill.movement === 'warp') {
       // B. 定位置へ専用ワープ
       startWarp(
@@ -213,6 +226,137 @@ window.createVoidSystem = function () {
       state.timer = VOID_CONFIG.skillWarpWaitTime;
     }
     return true;
+  }
+
+  function difficultyConfig() {
+    return VOID_ATTACK_DIFFICULTY[state.difficulty] ||
+      VOID_ATTACK_DIFFICULTY.NORMAL;
+  }
+
+  // 技開始時の攻撃オブジェクト生成
+  function beginAttack(skillId, boss) {
+    const cfg = VOID_ATTACK_CONFIG;
+    const diff = difficultyConfig();
+    if (skillId === 'skill1') {
+      const count = Math.floor(rand(
+        diff.riftCountMin, diff.riftCountMax + 1));
+      for (let i = 0; i < count; i++) {
+        state.rifts.push({
+          x: rand(state.W * 0.12, state.W * 0.88),
+          y: rand(state.H * 0.12, state.H * 0.45),
+          age: 0,
+          strikeTimer: rand(cfg.lightningIntervalMin,
+            cfg.lightningIntervalMax),
+          strikeTime: 0,
+          seed: rand(0, Math.PI * 2)
+        });
+      }
+    } else if (skillId === 'skill2') {
+      state.orb = {
+        x: state.W / 2,
+        y: state.H * cfg.orbYRatio,
+        shotsLeft: diff.orbBeamShots,
+        shotTimer: 0.4,
+        age: 0
+      };
+    } else if (skillId === 'skill4') {
+      state.attackTimer = 0;
+    }
+  }
+
+  // 攻撃オブジェクトの更新（技終了後も残存分は完了させる）
+  function updateAttacks(dt, boss) {
+    const cfg = VOID_ATTACK_CONFIG;
+    const diff = difficultyConfig();
+
+    // 技1 裂け目と黒い雷
+    for (const rift of state.rifts) {
+      rift.age += dt;
+      if (rift.strikeTime > 0) rift.strikeTime -= dt;
+      const active = rift.age > cfg.riftGrowTime &&
+        rift.age < cfg.riftLife - cfg.riftShrinkTime;
+      if (active) {
+        rift.strikeTimer -= dt;
+        if (rift.strikeTimer <= 0) {
+          rift.strikeTime = cfg.lightningTime;
+          rift.strikeTimer = rand(cfg.lightningIntervalMin,
+            cfg.lightningIntervalMax);
+        }
+      }
+    }
+    state.rifts = state.rifts.filter(r => r.age < cfg.riftLife);
+
+    // 技2 黒球ビームと爆散
+    if (state.orb) {
+      const orb = state.orb;
+      orb.age += dt;
+      orb.shotTimer -= dt;
+      if (orb.shotTimer <= 0 && orb.shotsLeft > 0) {
+        orb.shotsLeft--;
+        orb.shotTimer = cfg.orbBeamInterval;
+        // 下半分へランダム方向（真下基準 ±80°）
+        const angle = Math.PI / 2 + rand(-80, 80) * Math.PI / 180;
+        state.beams.push({
+          x: orb.x, y: orb.y, angle,
+          width: cfg.orbBeamWidth, hitDist: cfg.orbBeamHitDist,
+          time: cfg.orbBeamTime, maxTime: cfg.orbBeamTime
+        });
+        if (orb.shotsLeft <= 0) {
+          // 爆散
+          for (let i = 0; i < diff.burstCount; i++) {
+            const a = rand(0, Math.PI * 2);
+            const speed = rand(cfg.burstSpeedMin, cfg.burstSpeedMax);
+            state.burstBullets.push({
+              x: orb.x, y: orb.y,
+              vx: Math.cos(a) * speed,
+              vy: Math.sin(a) * speed,
+              r: cfg.burstBulletRadius
+            });
+          }
+          state.orb = null;
+        }
+      }
+    }
+    for (const beam of state.beams) beam.time -= dt;
+    state.beams = state.beams.filter(b => b.time > 0);
+
+    for (const b of state.burstBullets) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+    }
+    state.burstBullets = state.burstBullets.filter(b =>
+      b.x > -30 && b.x < state.W + 30 &&
+      b.y > -30 && b.y < state.H + 30);
+
+    // 技4 ワープホールと岩（召喚は技発動中のみ）
+    if (state.mode === 'skill' && state.skillId === 'skill4' &&
+        state.phase === 'skillActive') {
+      state.attackTimer -= dt;
+      if (state.attackTimer <= 0) {
+        state.attackTimer = rand(diff.holeIntervalMin,
+          diff.holeIntervalMax);
+        state.holes.push({
+          x: rand(state.W * 0.1, state.W * 0.9),
+          y: rand(state.H * 0.08, state.H * 0.3),
+          timer: cfg.holeWaitTime,
+          seed: rand(0, Math.PI * 2)
+        });
+      }
+    }
+    for (const hole of state.holes) {
+      hole.timer -= dt;
+      if (hole.timer <= 0 && !hole.dropped) {
+        hole.dropped = true;
+        state.rocks.push({
+          x: hole.x, y: hole.y,
+          r: cfg.rockDiameter / 2,
+          seed: rand(0, Math.PI * 2)
+        });
+      }
+    }
+    state.holes = state.holes.filter(h => !h.dropped);
+    for (const rock of state.rocks) rock.y += cfg.rockSpeed * dt;
+    state.rocks = state.rocks.filter(r => r.y - r.r < state.H + 40);
   }
 
   function updateSkill(dt, boss) {
@@ -245,6 +389,7 @@ window.createVoidSystem = function () {
         state.phase = 'skillActive';
         state.timer = skill.duration ||
           VOID_CONFIG.provisionalSkillDuration;
+        beginAttack(state.skillId, boss);
       }
       return;
     }
@@ -280,7 +425,13 @@ window.createVoidSystem = function () {
     const { W, H, boss } = context;
     state.W = W;
     state.H = H;
+    if (context.player) state.player = context.player;
+    if (context.selectedBossDifficulty) {
+      state.difficulty = context.selectedBossDifficulty;
+    }
     if (!boss) return;
+    state.bossPos = { x: boss.x, y: boss.y };
+    updateAttacks(dt, boss);
 
     if (state.mode === 'enter') {
       const targetY = H * (VOID_CONFIG.areaYMinRatio +
@@ -302,10 +453,11 @@ window.createVoidSystem = function () {
       state.warpTimer -= dt;
       state.skillTimer -= dt;
       if (state.skillTimer <= 0) {
-        // 仮スケジューラ：技1〜4の動作を順に確認
-        const ids = ['skill1', 'skill2', 'skill3', 'skill4'];
-        const id = ids[state.skillIndex % ids.length];
-        state.skillIndex++;
+        // 同じ技の連続を避けて均等抽選
+        const ids = ['skill1', 'skill2', 'skill3', 'skill4']
+          .filter(id => id !== state.lastSkillId);
+        const id = ids[Math.floor(Math.random() * ids.length)];
+        state.lastSkillId = id;
         startSkill(id, boss);
       } else if (state.warpTimer <= 0) {
         // 左右反転した対称位置へ
@@ -351,9 +503,84 @@ window.createVoidSystem = function () {
       eyeDirection: state.eyeDirection,
       warpScale: state.warpScale,
       hazeLevel: state.hazeLevel,
-      skillId: state.skillId
+      skillId: state.skillId,
+      rifts: state.rifts,
+      orb: state.orb,
+      beams: state.beams,
+      holes: state.holes,
+      rocks: state.rocks,
+      burstBullets: state.burstBullets,
+      sustainedBeam: (state.mode === 'skill' &&
+        state.skillId === 'skill3' && state.phase === 'skillActive')
+        ? {
+            angle: Math.PI / 2 +
+              VOID_ATTACK_CONFIG.beamAngles[state.eyeDirection] *
+              Math.PI / 180,
+            width: VOID_ATTACK_CONFIG.beamWidth
+          }
+        : null
     };
   }
 
-  return { reset, update, isInvincible, getRenderState, startSkill };
+  // 攻撃との当たり判定（ダメージ1、既存被弾処理へ接続）
+  function checkPlayerCollision(shieldHp) {
+    if (!state || !state.player) return false;
+    const player = state.player;
+    const playerRadius = shieldHp > 0 ? 24 : 17;
+    const cfg = VOID_ATTACK_CONFIG;
+
+    // 黒い雷（縦ライン）
+    for (const rift of state.rifts) {
+      if (rift.strikeTime > 0 && player.y > rift.y &&
+          Math.abs(player.x - rift.x) <=
+            cfg.lightningWidth / 2 + playerRadius) {
+        return true;
+      }
+    }
+    // ビーム（黒球ビーム・三方向ビーム共通の線分判定）
+    const beams = state.beams.map(b => ({
+      x: b.x, y: b.y, angle: b.angle, hitDist: b.hitDist
+    }));
+    if (state.mode === 'skill' && state.skillId === 'skill3' &&
+        state.phase === 'skillActive' && state.bossPos) {
+      beams.push({
+        x: state.bossPos.x, y: state.bossPos.y,
+        angle: Math.PI / 2 +
+          cfg.beamAngles[state.eyeDirection] * Math.PI / 180,
+        hitDist: cfg.beamHitDist
+      });
+    }
+    for (const beam of beams) {
+      const dx = Math.cos(beam.angle);
+      const dy = Math.sin(beam.angle);
+      const px = player.x - beam.x;
+      const py = player.y - beam.y;
+      const along = px * dx + py * dy;
+      if (along < 0) continue;
+      const perp = Math.abs(px * dy - py * dx);
+      if (perp <= beam.hitDist + playerRadius * 0.5) return true;
+    }
+    // 爆散弾
+    for (const b of state.burstBullets) {
+      if (Math.hypot(player.x - b.x, player.y - b.y) <=
+          b.r + playerRadius) {
+        b.x = -9999;
+        return true;
+      }
+    }
+    // 岩
+    for (const rock of state.rocks) {
+      if (Math.hypot(player.x - rock.x, player.y - rock.y) <=
+          rock.r + playerRadius) {
+        rock.y = state.H + 9999;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  return {
+    reset, update, isInvincible, getRenderState, startSkill,
+    checkPlayerCollision
+  };
 };

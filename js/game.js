@@ -363,7 +363,7 @@ enemies = movementResult.enemies;
 });
 
     } else if (boss.id === 'void') {
-      voidSystem.update(dt, { W, H, boss });
+      voidSystem.update(dt, { W, H, boss, player, selectedBossDifficulty });
     } else if (boss.id === 'nova') {
       novaSystem.update(dt, {
   W,

@@ -232,6 +232,7 @@ if (boss.id === 'prism' && prismHitUnit) {
       dreadnoughtSystem,
       shieldSystem,
       novaSystem,
+      voidSystem,
       endGame
     } = getState();
 
@@ -370,6 +371,18 @@ if (
     boss.id === 'bastion'
   ) {
     if (bastionSystem.checkPlayerCollision(shieldHp)) {
+      damaged = true;
+    }
+  }
+
+  // VOIDの攻撃との接触判定
+  if (
+    !damaged &&
+    gameMode === 'boss' &&
+    boss &&
+    boss.id === 'void'
+  ) {
+    if (voidSystem.checkPlayerCollision(shieldHp)) {
       damaged = true;
     }
   }
