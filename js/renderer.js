@@ -626,14 +626,19 @@ function drawVoid() {
     ctx.fill();
   }
 
-  // ワープ時の空間の歪み（渦巻く弧）
-  if (vs.phase === 'vanish' || vs.phase === 'appear') {
-    ctx.strokeStyle = 'rgba(167, 139, 250, 0.8)';
-    ctx.lineWidth = 2;
+  // ワープ時の空間の歪み（消失直前・再出現直前を含む渦巻く弧）
+  if (vs.phase === 'warpStop' || vs.phase === 'vanish' ||
+      vs.phase === 'appear' || vs.phase === 'warpEndStop') {
+    const strong = vs.phase === 'vanish' || vs.phase === 'appear';
+    ctx.strokeStyle = strong
+      ? 'rgba(196, 181, 253, 0.95)'
+      : 'rgba(167, 139, 250, 0.55)';
+    ctx.lineWidth = strong ? 3 : 2;
     for (let i = 0; i < 3; i++) {
       const base = elapsed * 9 + i * (Math.PI * 2 / 3);
       ctx.beginPath();
-      ctx.arc(x, y, r * 1.25, base, base + Math.PI * 0.9);
+      ctx.ellipse(x, y, r * 1.3, r * 0.85, base * 0.3,
+        base, base + Math.PI * 0.9);
       ctx.stroke();
     }
   }

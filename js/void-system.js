@@ -159,13 +159,20 @@ window.createVoidSystem = function () {
     return false;
   }
 
-  function finishToNormal(afterSkill) {
+  function finishToNormal(afterSkill, eyeRestart) {
     state.mode = 'normal';
     state.phase = null;
     state.skillId = null;
     state.eyeDirection = 'down';
-    state.eyeCycleTimer = VOID_CONFIG.eyeTransitionTime;
-    state.eyeOpen = 1;
+    if (eyeRestart === 'cycleStart') {
+      // 開閉サイクルを最初から再開（技3・4終了後）
+      state.eyeCycleTimer = 0;
+      state.eyeOpen = 0;
+    } else if (eyeRestart !== 'keep') {
+      state.eyeCycleTimer = VOID_CONFIG.eyeTransitionTime;
+      state.eyeOpen = 1;
+    }
+    // eyeRestart === 'keep' は開閉サイクルをそのまま継続（技1・2終了後）
     state.warpTimer = rand(
       VOID_CONFIG.warpIntervalMin, VOID_CONFIG.warpIntervalMax);
     if (afterSkill) {
@@ -178,13 +185,21 @@ window.createVoidSystem = function () {
     const skill = VOID_SKILLS[skillId];
     if (!skill || !skill.movement) return false;
     state.skillId = skillId;
-    state.eyeOpen = 1; // 技発動中は開眼維持
+    if (skill.movement !== 'normal') {
+      state.eyeOpen = 1; // 技3・4は発動中開眼維持
+    }
     if (skill.eyeDirections) {
       state.eyeDirection =
         skill.eyeDirections[
           Math.floor(Math.random() * skill.eyeDirections.length)];
     }
-    if (skill.movement === 'warp') {
+    if (skill.movement === 'normal') {
+      // 技1・2：通常移動・目の開閉を継続したまま発動
+      state.mode = 'skill';
+      state.phase = 'skillActive';
+      state.timer = skill.duration ||
+        VOID_CONFIG.provisionalSkillDuration;
+    } else if (skill.movement === 'warp') {
       // B. 定位置へ専用ワープ
       startWarp(
         state.W * skill.targetXRatio,
@@ -202,7 +217,18 @@ window.createVoidSystem = function () {
 
   function updateSkill(dt, boss) {
     const skill = VOID_SKILLS[state.skillId];
-    // 技発動中は開眼を維持
+
+    if (skill.movement === 'normal') {
+      // 技1・2：通常移動と目の開閉を継続。
+      // 通常ランダムワープのタイマーは進めない（割り込み禁止）
+      updateDrift(dt, boss);
+      updateEye(dt);
+      state.timer -= dt;
+      if (state.timer <= 0) finishToNormal(true, 'keep');
+      return;
+    }
+
+    // 技3・4は発動中開眼を維持
     state.eyeOpen = 1;
 
     if (state.phase === 'warpStop' || state.phase === 'vanish' ||
@@ -233,12 +259,19 @@ window.createVoidSystem = function () {
       return;
     }
     if (state.phase === 'skillEnd') {
-      // 黒いモヤを徐々に弱めてから通常状態へ復帰
+      // 黒いモヤを徐々に弱める
       if (state.hazeLevel > 0) {
         state.hazeLevel = Math.max(0, state.hazeLevel - dt * 0.5);
         return;
       }
-      finishToNormal(true);
+      // その場で一瞬停止してから通常移動を再開
+      state.phase = 'skillEndStop';
+      state.timer = VOID_CONFIG.skillEndStopTime;
+      return;
+    }
+    if (state.phase === 'skillEndStop') {
+      state.timer -= dt;
+      if (state.timer <= 0) finishToNormal(true, 'cycleStart');
     }
   }
 
@@ -269,8 +302,8 @@ window.createVoidSystem = function () {
       state.warpTimer -= dt;
       state.skillTimer -= dt;
       if (state.skillTimer <= 0) {
-        // 仮スケジューラ：技3・技4の移動を交互に確認
-        const ids = ['skill3', 'skill4'];
+        // 仮スケジューラ：技1〜4の動作を順に確認
+        const ids = ['skill1', 'skill2', 'skill3', 'skill4'];
         const id = ids[state.skillIndex % ids.length];
         state.skillIndex++;
         startSkill(id, boss);
@@ -291,11 +324,20 @@ window.createVoidSystem = function () {
     }
   }
 
-  // 閉眼中・ワープ消失〜再形成中は無敵
+  // 閉眼中は無敵。ワープ中は当たり判定なし、
+  // 再出現後の停止中も一瞬無敵
   function isInvincible() {
     if (!state) return false;
-    if (state.mode === 'warp' || state.mode === 'skill') {
-      return state.phase === 'vanish' || state.phase === 'appear';
+    if (state.mode === 'warp') return true;
+    if (state.mode === 'skill') {
+      const skill = VOID_SKILLS[state.skillId];
+      if (skill && skill.movement === 'normal') {
+        return state.eyeOpen < 0.5;
+      }
+      return state.phase === 'warpStop' ||
+        state.phase === 'vanish' ||
+        state.phase === 'appear' ||
+        state.phase === 'warpEndStop';
     }
     return state.eyeOpen < 0.5;
   }
