@@ -85,3 +85,7 @@ const novaFragmentImages = ['a', 'b', 'c', 'd', 'e'].map(suffix => {
   image.src = `assets/boss/nova_fragment_${suffix}.PNG`;
   return image;
 });
+
+// VOID 本体画像（未追加の間はcanvas描画で代替）
+const voidImage = new Image();
+voidImage.src = 'assets/boss/void.PNG';

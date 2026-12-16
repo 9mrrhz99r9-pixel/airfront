@@ -34,6 +34,7 @@ window.createRenderer = function (getState) {
     novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
     novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
     novaFragments, novaPulseBeam, novaCoreGlowLevel,
+    voidImage, voidSystem,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -70,6 +71,7 @@ window.createRenderer = function (getState) {
       novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
       novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
       novaFragments, novaPulseBeam, novaCoreGlowLevel,
+      voidImage, voidSystem,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -598,6 +600,107 @@ function drawNovaPillars() {
 }
 
 // PHOTON 結晶核の描画
+
+// VOID描画（黒い球体＋単眼＋黒いモヤ。画像があれば画像優先）
+function drawVoid() {
+  if (!boss || boss.id !== 'void') return;
+  const vs = voidSystem.getRenderState();
+  if (!vs) return;
+  const scale = Math.max(0.001, vs.warpScale);
+  const r = (boss.w / 2) * scale;
+  const x = boss.x;
+  const y = boss.y;
+
+  ctx.save();
+
+  // 黒いモヤ（技4で強まる。通常時も薄く漂う）
+  const haze = 0.25 + vs.hazeLevel * 0.75;
+  for (let i = 0; i < 3; i++) {
+    const hr = r * (1.5 + i * 0.45 + vs.hazeLevel * 0.5);
+    const grad = ctx.createRadialGradient(x, y, r * 0.4, x, y, hr);
+    grad.addColorStop(0, `rgba(10, 4, 24, ${0.55 * haze})`);
+    grad.addColorStop(1, 'rgba(10, 4, 24, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, hr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // ワープ時の空間の歪み（渦巻く弧）
+  if (vs.phase === 'vanish' || vs.phase === 'appear') {
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.8)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      const base = elapsed * 9 + i * (Math.PI * 2 / 3);
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.25, base, base + Math.PI * 0.9);
+      ctx.stroke();
+    }
+  }
+
+  if (voidImage.complete && voidImage.naturalWidth > 0) {
+    ctx.drawImage(voidImage, x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+    return;
+  }
+
+  // 球体
+  const body = ctx.createRadialGradient(
+    x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+  body.addColorStop(0, '#2a2140');
+  body.addColorStop(0.7, '#0b0716');
+  body.addColorStop(1, '#050310');
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(196, 181, 253, 0.9)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 目（開閉・視線方向）
+  const dirOffset = {
+    down: [0, r * 0.18],
+    left: [-r * 0.3, r * 0.05],
+    center: [0, r * 0.05],
+    right: [r * 0.3, r * 0.05]
+  }[vs.eyeDirection] || [0, r * 0.18];
+  const eyeX = x + dirOffset[0];
+  const eyeY = y + dirOffset[1];
+  const eyeW = r * 0.52;
+  const eyeH = r * 0.34 * Math.max(0.03, vs.eyeOpen);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(eyeX, eyeY, eyeW, eyeH, 0, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = '#e9e4ff';
+  ctx.fillRect(eyeX - eyeW, eyeY - r * 0.4, eyeW * 2, r * 0.8);
+  // 虹彩・瞳孔
+  const irisR = r * 0.2;
+  const iris = ctx.createRadialGradient(eyeX, eyeY, 1, eyeX, eyeY, irisR);
+  iris.addColorStop(0, '#c4b5fd');
+  iris.addColorStop(1, '#5b21b6');
+  ctx.fillStyle = iris;
+  ctx.beginPath();
+  ctx.arc(eyeX, eyeY, irisR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#0a0618';
+  ctx.beginPath();
+  ctx.arc(eyeX, eyeY, irisR * 0.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 目の輪郭（閉眼時は線になる）
+  ctx.strokeStyle = 'rgba(221, 214, 254, 0.95)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(eyeX, eyeY, eyeW, eyeH, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 function drawPhoton() {
   if (!boss || boss.id !== 'photon') return;
 
@@ -1262,6 +1365,8 @@ if (boss.id === 'prism') {
 } else if (boss.id === 'nova') {
   drawNova();
   drawNovaPillars();
+} else if (boss.id === 'void') {
+  drawVoid();
 } else {
 
 const currentBossImage =

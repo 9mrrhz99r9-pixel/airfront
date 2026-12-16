@@ -8,6 +8,7 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const photonSystem = window.createPhotonSystem();
 const novaSystem = window.createNovaSystem();
+const voidSystem = window.createVoidSystem();
 
 const titleScreen = document.getElementById('titleScreen');
 const modeScreen = document.getElementById('modeScreen');
@@ -148,7 +149,9 @@ rightThirdTentacleTimer = taintTimerState.rightThirdTentacleTimer;
 
 if (gameMode === 'boss') {
     const difficultyTable =
-    selectedBoss.id === 'nova'
+    selectedBoss.id === 'void'
+      ? VOID_DIFFICULTY
+      : selectedBoss.id === 'nova'
       ? NOVA_DIFFICULTY
       : selectedBoss.id === 'prism'
       ? PRISM_DIFFICULTY
@@ -181,6 +184,11 @@ if (selectedBoss.id === 'prism') {
   prismSystem.reset();
 }
 
+// VOIDの初期化
+if (selectedBoss.id === 'void') {
+  voidSystem.reset({ W, H });
+}
+
 // NOVAの初期化
 if (selectedBoss.id === 'nova') {
   novaSystem.reset({
@@ -202,7 +210,9 @@ boss = {
         ? H * 0.18
         : -80,
 
-     w: selectedBoss.id === 'nova'
+     w: selectedBoss.id === 'void'
+      ? W * VOID_CONFIG.sizeRatio
+      : selectedBoss.id === 'nova'
       ? W * 0.6
       : selectedBoss.id === 'photon'
       ? W * 0.2
@@ -210,7 +220,9 @@ boss = {
         ? Math.min(W * 0.45, H * 0.25)
         : 120,
 
-    h: selectedBoss.id === 'nova'
+    h: selectedBoss.id === 'void'
+      ? W * VOID_CONFIG.sizeRatio
+      : selectedBoss.id === 'nova'
       ? W * 0.6
       : selectedBoss.id === 'photon'
       ? W * 0.2
@@ -350,6 +362,8 @@ enemies = movementResult.enemies;
   selectedBossDifficulty
 });
 
+    } else if (boss.id === 'void') {
+      voidSystem.update(dt, { W, H, boss });
     } else if (boss.id === 'nova') {
       novaSystem.update(dt, {
   W,
@@ -595,6 +609,7 @@ const renderer = window.createRenderer(() => ({
   novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
   novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
   novaFragments, novaPulseBeam, novaCoreGlowLevel,
+  voidImage, voidSystem,
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
   BASTION_ARM_WIDTH_RATIO,
@@ -736,6 +751,7 @@ const combatSystem = window.createCombatSystem(
     novaSystem,
     novaHitTimer,
     novaPhase,
+    voidSystem,
     taintSystem,
     dreadnoughtSystem,
     shieldSystem,
