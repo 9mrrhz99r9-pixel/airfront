@@ -602,10 +602,166 @@ function drawNovaPillars() {
 // PHOTON 結晶核の描画
 
 // VOID描画（黒い球体＋単眼＋黒いモヤ。画像があれば画像優先）
+
+// VOID攻撃描画（裂け目・黒球・ビーム・ホール・岩・爆散弾）
+function drawVoidAttacks(vs) {
+  const cfg = VOID_ATTACK_CONFIG;
+  ctx.save();
+
+  // 技3 三方向ビーム（持続）
+  if (vs.sustainedBeam && boss) {
+    const len = Math.hypot(W, H);
+    const ex = boss.x + Math.cos(vs.sustainedBeam.angle) * len;
+    const ey = boss.y + Math.sin(vs.sustainedBeam.angle) * len;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(76, 29, 149, 0.55)';
+    ctx.lineWidth = vs.sustainedBeam.width;
+    ctx.beginPath(); ctx.moveTo(boss.x, boss.y); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.9)';
+    ctx.lineWidth = vs.sustainedBeam.width * 0.45;
+    ctx.beginPath(); ctx.moveTo(boss.x, boss.y); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = '#ede9fe';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(boss.x, boss.y); ctx.lineTo(ex, ey); ctx.stroke();
+  }
+
+  // 技1 裂け目と黒い雷
+  for (const rift of vs.rifts) {
+    const grow = Math.min(1, rift.age / cfg.riftGrowTime);
+    const shrink = Math.min(1,
+      Math.max(0, (cfg.riftLife - rift.age) / cfg.riftShrinkTime));
+    const scale = Math.min(grow, shrink);
+    const rw = W * cfg.riftWidthRatio * scale;
+    // 黒い雷
+    if (rift.strikeTime > 0) {
+      ctx.strokeStyle = 'rgba(20, 8, 40, 0.95)';
+      ctx.lineWidth = cfg.lightningWidth;
+      ctx.beginPath();
+      let lx = rift.x;
+      ctx.moveTo(lx, rift.y);
+      for (let y = rift.y; y < H; y += 46) {
+        lx = rift.x + Math.sin(y * 0.11 + rift.seed) * 9;
+        ctx.lineTo(lx, Math.min(H, y + 46));
+      }
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(196, 181, 253, 0.95)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    // 裂け目本体
+    ctx.save();
+    ctx.translate(rift.x, rift.y);
+    ctx.rotate(Math.sin(rift.seed) * 0.5);
+    const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, rw / 2);
+    grad.addColorStop(0, '#000000');
+    grad.addColorStop(0.75, 'rgba(30, 10, 60, 0.95)');
+    grad.addColorStop(1, 'rgba(124, 58, 237, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rw / 2, rw * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(196, 181, 253, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rw / 2, rw * 0.16, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 技2 黒球とビーム
+  for (const beam of vs.beams) {
+    const len = Math.hypot(W, H);
+    const alpha = Math.min(1, beam.time / beam.maxTime + 0.3);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(76, 29, 149, ${0.55 * alpha})`;
+    ctx.lineWidth = beam.width;
+    ctx.beginPath();
+    ctx.moveTo(beam.x, beam.y);
+    ctx.lineTo(beam.x + Math.cos(beam.angle) * len,
+      beam.y + Math.sin(beam.angle) * len);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(237, 233, 254, ${alpha})`;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(beam.x, beam.y);
+    ctx.lineTo(beam.x + Math.cos(beam.angle) * len,
+      beam.y + Math.sin(beam.angle) * len);
+    ctx.stroke();
+  }
+  if (vs.orb) {
+    const r = W * cfg.orbSizeRatio / 2;
+    const grad = ctx.createRadialGradient(
+      vs.orb.x - r * 0.3, vs.orb.y - r * 0.3, 1, vs.orb.x, vs.orb.y, r);
+    grad.addColorStop(0, '#3b2a63');
+    grad.addColorStop(1, '#050310');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(vs.orb.x, vs.orb.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(196, 181, 253, 0.95)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  // 爆散弾
+  for (const b of vs.burstBullets) {
+    ctx.fillStyle = '#1e1038';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(221, 214, 254, 0.95)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // 技4 ワープホールと岩
+  for (const hole of vs.holes) {
+    const r = W * cfg.holeSizeRatio / 2;
+    ctx.save();
+    ctx.translate(hole.x, hole.y);
+    ctx.rotate(elapsed * 6 + hole.seed);
+    for (let i = 0; i < 3; i++) {
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.9)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r, r * 0.42, 0,
+        i * Math.PI * 2 / 3, i * Math.PI * 2 / 3 + Math.PI * 0.8);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(5, 3, 16, 0.9)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.8, r * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  for (const rock of vs.rocks) {
+    ctx.save();
+    ctx.translate(rock.x, rock.y);
+    ctx.rotate(rock.seed);
+    ctx.fillStyle = '#241a38';
+    ctx.strokeStyle = 'rgba(221, 214, 254, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * Math.PI * 2;
+      const rr = rock.r * (0.78 + ((i * 37) % 10) / 40);
+      const px = Math.cos(a) * rr;
+      const py = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
 function drawVoid() {
   if (!boss || boss.id !== 'void') return;
   const vs = voidSystem.getRenderState();
   if (!vs) return;
+  drawVoidAttacks(vs);
   const scale = Math.max(0.001, vs.warpScale);
   const r = (boss.w / 2) * scale;
   const x = boss.x;

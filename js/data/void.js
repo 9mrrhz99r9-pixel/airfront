@@ -35,7 +35,7 @@ const VOID_CONFIG = {
 
   // 仮の技発動スケジューラ（攻撃実装時に差し替え）
   // 技1〜4の動作だけを順に確認するためのもの
-  provisionalSkillInterval: 12,
+  provisionalSkillInterval: 11,
   provisionalSkillDuration: 5
 };
 
@@ -44,9 +44,9 @@ const VOID_CONFIG = {
 //           'warp' = 定位置へ専用ワープ
 const VOID_SKILLS = {
   // 技1：時空の裂け目（通常移動・開閉継続、ランダムワープ禁止）
-  skill1: { movement: 'normal', duration: 5 }, // durationは仮値
+  skill1: { movement: 'normal', duration: 8 },
   // 技2：黒球ビーム（通常移動・開閉継続、ランダムワープ禁止）
-  skill2: { movement: 'normal', duration: 5 }, // durationは仮値
+  skill2: { movement: 'normal', duration: 0 }, // 発射数で決まる
   // 技3：三方向ビーム照射（画面中央へワープ、照射中5秒停止）
   skill3: {
     movement: 'warp',
@@ -60,7 +60,71 @@ const VOID_SKILLS = {
     movement: 'warp',
     targetXRatio: 0.5,
     targetYRatio: 0.21,
-    duration: 5, // 仮値（落石の仕様決定時に確定）
+    duration: 10,
     haze: true
+  }
+};
+
+// =========================
+// VOID 攻撃設定（承認済み提案値）
+// =========================
+const VOID_ATTACK_CONFIG = {
+  // 技1 時空の裂け目
+  riftLife: 8,
+  riftGrowTime: 1,
+  riftShrinkTime: 1,
+  riftWidthRatio: 0.22,
+  lightningIntervalMin: 1.2,
+  lightningIntervalMax: 2.5,
+  lightningWidth: 24,
+  lightningTime: 0.15,
+
+  // 技2 黒球ビーム
+  orbSizeRatio: 0.18,
+  orbYRatio: 0.4,
+  orbBeamWidth: 36,
+  orbBeamHitDist: 18,
+  orbBeamTime: 0.25,
+  orbBeamInterval: 0.5,
+  burstSpeedMin: 120,
+  burstSpeedMax: 300,
+  burstBulletRadius: 6,
+
+  // 技3 三方向ビーム照射
+  beamWidth: 60,
+  beamHitDist: 27,
+  beamAngles: { left: -35, center: 0, right: 35 },
+
+  // 技4 虚空の落石
+  rockSpeed: 620,
+  rockDiameter: 28,
+  holeSizeRatio: 0.16,
+  holeWaitTime: 0.7
+};
+
+const VOID_ATTACK_DIFFICULTY = {
+  EASY: {
+    skillInterval: 14,
+    riftCountMin: 1, riftCountMax: 2,
+    orbBeamShots: 3, burstCount: 16,
+    holeIntervalMin: 0.8, holeIntervalMax: 1.4
+  },
+  NORMAL: {
+    skillInterval: 11,
+    riftCountMin: 1, riftCountMax: 3,
+    orbBeamShots: 4, burstCount: 24,
+    holeIntervalMin: 0.5, holeIntervalMax: 1.1
+  },
+  HARD: {
+    skillInterval: 9,
+    riftCountMin: 2, riftCountMax: 4,
+    orbBeamShots: 5, burstCount: 32,
+    holeIntervalMin: 0.45, holeIntervalMax: 0.95
+  },
+  EXPERT: {
+    skillInterval: 7,
+    riftCountMin: 3, riftCountMax: 5,
+    orbBeamShots: 6, burstCount: 40,
+    holeIntervalMin: 0.35, holeIntervalMax: 0.8
   }
 };
