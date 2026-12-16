@@ -28,6 +28,7 @@ window.createCombatSystem = function (getState, setState) {
       novaSystem,
       novaHitTimer,
       novaPhase,
+      voidSystem,
       endGame
     } = getState();
 
@@ -147,6 +148,12 @@ window.createCombatSystem = function (getState, setState) {
 
     // NOVA移行中は無敵（弾は消える）
     if (boss.id === 'nova' && novaSystem.isInvincible()) {
+      b.dead = true;
+      continue;
+    }
+
+    // VOID閉眼中・ワープ中は無敵（弾は消える）
+    if (boss.id === 'void' && voidSystem.isInvincible()) {
       b.dead = true;
       continue;
     }

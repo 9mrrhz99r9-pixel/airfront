@@ -87,6 +87,21 @@ const BOSS_DATA = [
       'HARD',
       'EXPERT'
     ]
+  },
+  {
+    id: 'void',
+    name: 'VOID',
+    description:
+      '空間の裂け目そのものが意思を持ったかのような存在。' +
+      '漆黒の球体に浮かぶ単眼は、開いている間だけ実体を持ち、' +
+      '閉じればあらゆる攻撃を虚空へ受け流す。' +
+      '空間を歪めて瞬時に位置を変える。',
+    difficulties: [
+      'EASY',
+      'NORMAL',
+      'HARD',
+      'EXPERT'
+    ]
   }
 ];
 
@@ -304,4 +319,12 @@ const NOVA_DIFFICULTY = {
     pulseWaitTime: 11,
     pulseChance: 0.25
   }
+};
+
+// VOID 難易度別設定（HPは仮値。難易度別数値は今後調整）
+const VOID_DIFFICULTY = {
+  EASY: { hp: 150 },
+  NORMAL: { hp: 225 },
+  HARD: { hp: 300 },
+  EXPERT: { hp: 525 }
 };

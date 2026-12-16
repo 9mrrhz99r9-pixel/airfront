@@ -10,7 +10,8 @@ const rankingSelfBar =
   document.getElementById('rankingSelfBar');
 
 function rankingBossRecordId(bossId) {
-  return bossId === 'nova' ? 'boss6' :
+  return bossId === 'void' ? 'boss7' :
+    bossId === 'nova' ? 'boss6' :
     bossId === 'prism' ? 'boss5' :
     bossId === 'photon' ? 'boss4' :
     bossId === 'bastion' ? 'boss3' :
