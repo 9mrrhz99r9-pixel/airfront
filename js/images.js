@@ -97,3 +97,15 @@ voidRockImage.src = 'assets/boss/void_rock.PNG';
 // VOID 目画像（未追加の間はcanvas描画で代替。開閉は縦縮小で表現）
 const voidEyeImage = new Image();
 voidEyeImage.src = 'assets/boss/void_eye.PNG';
+
+// VOID 攻撃素材（未追加の間はcanvas描画で代替）
+const voidOrbImage = new Image();
+voidOrbImage.src = 'assets/boss/void_orb.PNG';
+const voidRiftImage = new Image();
+voidRiftImage.src = 'assets/boss/void_rift.PNG';
+const voidHoleImage = new Image();
+voidHoleImage.src = 'assets/boss/void_hole.PNG';
+const voidBeamImage = new Image();
+voidBeamImage.src = 'assets/boss/void_beam.PNG';
+const voidBulletImage = new Image();
+voidBulletImage.src = 'assets/boss/void_bullet.PNG';
