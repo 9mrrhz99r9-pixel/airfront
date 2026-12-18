@@ -34,7 +34,7 @@ window.createRenderer = function (getState) {
     novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
     novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
     novaFragments, novaPulseBeam, novaCoreGlowLevel,
-    voidImage, voidSystem,
+    voidImage, voidRockImage, voidSystem,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -71,7 +71,7 @@ window.createRenderer = function (getState) {
       novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
       novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
       novaFragments, novaPulseBeam, novaCoreGlowLevel,
-      voidImage, voidSystem,
+      voidImage, voidRockImage, voidSystem,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -737,6 +737,13 @@ function drawVoidAttacks(vs) {
     ctx.save();
     ctx.translate(rock.x, rock.y);
     ctx.rotate(rock.seed);
+    if (voidRockImage.complete && voidRockImage.naturalWidth > 0) {
+      // 画像内の岩は幅の約81%なので余白分を補正して拡大描画する
+      const size = rock.r * 2 * 1.23;
+      ctx.drawImage(voidRockImage, -size / 2, -size / 2, size, size);
+      ctx.restore();
+      continue;
+    }
     ctx.fillStyle = '#241a38';
     ctx.strokeStyle = 'rgba(221, 214, 254, 0.9)';
     ctx.lineWidth = 2;
@@ -800,11 +807,9 @@ function drawVoid() {
   }
 
   if (voidImage.complete && voidImage.naturalWidth > 0) {
+    // 本体画像（目なし）の上に、下のCanvasの目を重ねる
     ctx.drawImage(voidImage, x - r, y - r, r * 2, r * 2);
-    ctx.restore();
-    return;
-  }
-
+  } else {
   // 球体
   const body = ctx.createRadialGradient(
     x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
@@ -818,6 +823,7 @@ function drawVoid() {
   ctx.strokeStyle = 'rgba(196, 181, 253, 0.9)';
   ctx.lineWidth = 2;
   ctx.stroke();
+  }
 
   // 目（開閉・視線方向）
   const dirOffset = {
