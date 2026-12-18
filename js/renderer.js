@@ -618,11 +618,11 @@ function drawVoidBeamImage(x, y, angle, width, alpha, progress) {
   ctx.globalAlpha = alpha;
   // 画像内の光帯は高さの約48%なので余白分を補正
   const h = width / 0.478;
-  // 引き伸ばさず、クリップで隠しながらスライド表示する
+  // 画像自体を発射方向へスライドさせ、本体から端が出てくる形にする
   ctx.beginPath();
-  ctx.rect(0, -h / 2, len, h);
+  ctx.rect(0, -h / 2, fullLen, h);
   ctx.clip();
-  ctx.drawImage(voidBeamImage, 0, -h / 2, fullLen, h);
+  ctx.drawImage(voidBeamImage, len - fullLen, -h / 2, fullLen, h);
   ctx.restore();
 }
 
