@@ -889,11 +889,11 @@ function drawVoid() {
 
   // 目（開閉・視線方向）
   const dirOffset = {
-    down: [0, r * 0.18],
-    left: [-r * 0.3, r * 0.05],
-    center: [0, r * 0.05],
-    right: [r * 0.3, r * 0.05]
-  }[vs.eyeDirection] || [0, r * 0.18];
+    down: [0, 0],
+    left: [-r * 0.3, 0],
+    center: [0, 0],
+    right: [r * 0.3, 0]
+  }[vs.eyeDirection] || [0, 0];
   const eyeX = x + dirOffset[0];
   const eyeY = y + dirOffset[1];
   const eyeW = r * 0.38;
