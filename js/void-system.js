@@ -516,7 +516,9 @@ window.createVoidSystem = function () {
             angle: Math.PI / 2 +
               VOID_ATTACK_CONFIG.beamAngles[state.eyeDirection] *
               Math.PI / 180,
-            width: VOID_ATTACK_CONFIG.beamWidth
+            width: VOID_ATTACK_CONFIG.beamWidth,
+            progress: Math.min(1, Math.max(0,
+              1 - state.timer / VOID_SKILLS.skill3.duration))
           }
         : null
     };
@@ -547,7 +549,9 @@ window.createVoidSystem = function () {
         x: state.bossPos.x, y: state.bossPos.y,
         angle: Math.PI / 2 +
           cfg.beamAngles[state.eyeDirection] * Math.PI / 180,
-        hitDist: cfg.beamHitDist
+        hitDist: cfg.beamHitDist,
+        maxAlong: Math.hypot(state.W, state.H) * Math.min(1,
+          Math.max(0, 1 - state.timer / VOID_SKILLS.skill3.duration))
       });
     }
     for (const beam of beams) {
@@ -557,6 +561,7 @@ window.createVoidSystem = function () {
       const py = player.y - beam.y;
       const along = px * dx + py * dy;
       if (along < 0) continue;
+      if (beam.maxAlong !== undefined && along > beam.maxAlong) continue;
       const perp = Math.abs(px * dy - py * dx);
       if (perp <= beam.hitDist + playerRadius * 0.5) return true;
     }
