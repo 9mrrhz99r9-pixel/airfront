@@ -34,7 +34,9 @@ window.createRenderer = function (getState) {
     novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
     novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
     novaFragments, novaPulseBeam, novaCoreGlowLevel,
-    voidImage, voidRockImage, voidEyeImage, voidSystem,
+    voidImage, voidRockImage, voidEyeImage, voidOrbImage,
+  voidRiftImage, voidHoleImage, voidBeamImage, voidBulletImage,
+  voidSystem,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -71,7 +73,9 @@ window.createRenderer = function (getState) {
       novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
       novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
       novaFragments, novaPulseBeam, novaCoreGlowLevel,
-      voidImage, voidRockImage, voidEyeImage, voidSystem,
+      voidImage, voidRockImage, voidEyeImage, voidOrbImage,
+  voidRiftImage, voidHoleImage, voidBeamImage, voidBulletImage,
+  voidSystem,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -604,12 +608,29 @@ function drawNovaPillars() {
 // VOID描画（黒い球体＋単眼＋黒いモヤ。画像があれば画像優先）
 
 // VOID攻撃描画（裂け目・黒球・ビーム・ホール・岩・爆散弾）
+// ビーム画像を角度に合わせて伸ばして描く（左端が発射元）
+function drawVoidBeamImage(x, y, angle, width, alpha) {
+  const len = Math.hypot(W, H);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.globalAlpha = alpha;
+  // 画像内の光帯は高さの約48%なので余白分を補正
+  const h = width / 0.478;
+  ctx.drawImage(voidBeamImage, 0, -h / 2, len, h);
+  ctx.restore();
+}
+
 function drawVoidAttacks(vs) {
   const cfg = VOID_ATTACK_CONFIG;
   ctx.save();
 
   // 技3 三方向ビーム（持続）
-  if (vs.sustainedBeam && boss) {
+  if (vs.sustainedBeam && boss &&
+      voidBeamImage.complete && voidBeamImage.naturalWidth > 0) {
+    drawVoidBeamImage(boss.x, boss.y, vs.sustainedBeam.angle,
+      vs.sustainedBeam.width, 1);
+  } else if (vs.sustainedBeam && boss) {
     const len = Math.hypot(W, H);
     const ex = boss.x + Math.cos(vs.sustainedBeam.angle) * len;
     const ey = boss.y + Math.sin(vs.sustainedBeam.angle) * len;
@@ -649,6 +670,17 @@ function drawVoidAttacks(vs) {
       ctx.stroke();
     }
     // 裂け目本体
+    if (voidRiftImage.complete && voidRiftImage.naturalWidth > 0) {
+      const iw = rw / 0.976;
+      const ih = iw * (voidRiftImage.naturalHeight /
+        voidRiftImage.naturalWidth);
+      ctx.save();
+      ctx.translate(rift.x, rift.y);
+      ctx.rotate(Math.sin(rift.seed) * 0.5);
+      ctx.drawImage(voidRiftImage, -iw / 2, -ih / 2, iw, ih);
+      ctx.restore();
+      continue;
+    }
     ctx.save();
     ctx.translate(rift.x, rift.y);
     ctx.rotate(Math.sin(rift.seed) * 0.5);
@@ -672,6 +704,10 @@ function drawVoidAttacks(vs) {
   for (const beam of vs.beams) {
     const len = Math.hypot(W, H);
     const alpha = Math.min(1, beam.time / beam.maxTime + 0.3);
+    if (voidBeamImage.complete && voidBeamImage.naturalWidth > 0) {
+      drawVoidBeamImage(beam.x, beam.y, beam.angle, beam.width, alpha);
+      continue;
+    }
     ctx.lineCap = 'round';
     ctx.strokeStyle = `rgba(76, 29, 149, ${0.55 * alpha})`;
     ctx.lineWidth = beam.width;
@@ -688,7 +724,12 @@ function drawVoidAttacks(vs) {
       beam.y + Math.sin(beam.angle) * len);
     ctx.stroke();
   }
-  if (vs.orb) {
+  if (vs.orb && voidOrbImage.complete &&
+      voidOrbImage.naturalWidth > 0) {
+    const size = W * cfg.orbSizeRatio / 0.957;
+    ctx.drawImage(voidOrbImage,
+      vs.orb.x - size / 2, vs.orb.y - size / 2, size, size);
+  } else if (vs.orb) {
     const r = W * cfg.orbSizeRatio / 2;
     const grad = ctx.createRadialGradient(
       vs.orb.x - r * 0.3, vs.orb.y - r * 0.3, 1, vs.orb.x, vs.orb.y, r);
@@ -704,6 +745,13 @@ function drawVoidAttacks(vs) {
   }
   // 爆散弾
   for (const b of vs.burstBullets) {
+    if (voidBulletImage.complete && voidBulletImage.naturalWidth > 0) {
+      // 画像内の球は幅の約60%なので余白分を補正
+      const size = b.r * 2 / 0.603;
+      ctx.drawImage(voidBulletImage,
+        b.x - size / 2, b.y - size / 2, size, size);
+      continue;
+    }
     ctx.fillStyle = '#1e1038';
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
@@ -715,6 +763,17 @@ function drawVoidAttacks(vs) {
 
   // 技4 ワープホールと岩
   for (const hole of vs.holes) {
+    if (voidHoleImage.complete && voidHoleImage.naturalWidth > 0) {
+      const iw = W * cfg.holeSizeRatio / 0.963;
+      const ih = iw * (voidHoleImage.naturalHeight /
+        voidHoleImage.naturalWidth);
+      ctx.save();
+      ctx.translate(hole.x, hole.y);
+      ctx.rotate(Math.sin(hole.seed) * 0.3);
+      ctx.drawImage(voidHoleImage, -iw / 2, -ih / 2, iw, ih);
+      ctx.restore();
+      continue;
+    }
     const r = W * cfg.holeSizeRatio / 2;
     ctx.save();
     ctx.translate(hole.x, hole.y);
