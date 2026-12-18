@@ -866,8 +866,11 @@ function drawVoid() {
   }
 
   if (voidImage.complete && voidImage.naturalWidth > 0) {
-    // 本体画像（目なし）の上に、下のCanvasの目を重ねる
-    ctx.drawImage(voidImage, x - r, y - r, r * 2, r * 2);
+    // 本体画像（目なし）の上に目を重ねる。
+    // 球体部分は画像幅の約55%なので拡大して描く
+    const bodySize = r * 2 * 1.6;
+    ctx.drawImage(voidImage,
+      x - bodySize / 2, y - bodySize / 2, bodySize, bodySize);
   } else {
   // 球体
   const body = ctx.createRadialGradient(
@@ -893,7 +896,7 @@ function drawVoid() {
   }[vs.eyeDirection] || [0, r * 0.18];
   const eyeX = x + dirOffset[0];
   const eyeY = y + dirOffset[1];
-  const eyeW = r * 0.52;
+  const eyeW = r * 0.38;
   const eyeH = r * 0.34 * Math.max(0.03, vs.eyeOpen);
 
   if (voidEyeImage.complete && voidEyeImage.naturalWidth > 0) {
