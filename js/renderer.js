@@ -34,7 +34,7 @@ window.createRenderer = function (getState) {
     novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
     novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
     novaFragments, novaPulseBeam, novaCoreGlowLevel,
-    voidImage, voidRockImage, voidSystem,
+    voidImage, voidRockImage, voidEyeImage, voidSystem,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -71,7 +71,7 @@ window.createRenderer = function (getState) {
       novaGlowLevel, novaFlashTimer, novaHitTimer, novaAttack,
       novaPhase, novaPhaseState, novaWhiteoutAlpha, novaCoreScale,
       novaFragments, novaPulseBeam, novaCoreGlowLevel,
-      voidImage, voidRockImage, voidSystem,
+      voidImage, voidRockImage, voidEyeImage, voidSystem,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -836,6 +836,18 @@ function drawVoid() {
   const eyeY = y + dirOffset[1];
   const eyeW = r * 0.52;
   const eyeH = r * 0.34 * Math.max(0.03, vs.eyeOpen);
+
+  if (voidEyeImage.complete && voidEyeImage.naturalWidth > 0) {
+    // 目アセットを縦に潰して開閉を表現
+    const imgW = eyeW * 2;
+    const imgH = eyeW * 2 *
+      (voidEyeImage.naturalHeight / voidEyeImage.naturalWidth) *
+      Math.max(0.03, vs.eyeOpen);
+    ctx.drawImage(voidEyeImage,
+      eyeX - imgW / 2, eyeY - imgH / 2, imgW, imgH);
+    ctx.restore();
+    return;
+  }
 
   ctx.save();
   ctx.beginPath();
