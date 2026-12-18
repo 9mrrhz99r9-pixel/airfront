@@ -86,6 +86,10 @@ const novaFragmentImages = ['a', 'b', 'c', 'd', 'e'].map(suffix => {
   return image;
 });
 
-// VOID 本体画像（未追加の間はcanvas描画で代替）
+// VOID 本体画像（目なし。目の開閉・視線はcanvasで上に重ねる）
 const voidImage = new Image();
 voidImage.src = 'assets/boss/void.PNG';
+
+// VOID 落石（岩）画像（読み込めない場合はcanvas描画で代替）
+const voidRockImage = new Image();
+voidRockImage.src = 'assets/boss/void_rock.PNG';
