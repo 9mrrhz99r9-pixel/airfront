@@ -610,14 +610,19 @@ function drawNovaPillars() {
 // VOID攻撃描画（裂け目・黒球・ビーム・ホール・岩・爆散弾）
 // ビーム画像を角度に合わせて伸ばして描く（左端が発射元）
 function drawVoidBeamImage(x, y, angle, width, alpha, progress) {
-  const len = Math.hypot(W, H) * (progress === undefined ? 1 : progress);
+  const fullLen = Math.hypot(W, H);
+  const len = fullLen * (progress === undefined ? 1 : progress);
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.globalAlpha = alpha;
   // 画像内の光帯は高さの約48%なので余白分を補正
   const h = width / 0.478;
-  ctx.drawImage(voidBeamImage, 0, -h / 2, len, h);
+  // 引き伸ばさず、クリップで隠しながらスライド表示する
+  ctx.beginPath();
+  ctx.rect(0, -h / 2, len, h);
+  ctx.clip();
+  ctx.drawImage(voidBeamImage, 0, -h / 2, fullLen, h);
   ctx.restore();
 }
 
