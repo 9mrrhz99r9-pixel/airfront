@@ -609,8 +609,8 @@ function drawNovaPillars() {
 
 // VOID攻撃描画（裂け目・黒球・ビーム・ホール・岩・爆散弾）
 // ビーム画像を角度に合わせて伸ばして描く（左端が発射元）
-function drawVoidBeamImage(x, y, angle, width, alpha) {
-  const len = Math.hypot(W, H);
+function drawVoidBeamImage(x, y, angle, width, alpha, progress) {
+  const len = Math.hypot(W, H) * (progress === undefined ? 1 : progress);
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
@@ -629,9 +629,9 @@ function drawVoidAttacks(vs) {
   if (vs.sustainedBeam && boss &&
       voidBeamImage.complete && voidBeamImage.naturalWidth > 0) {
     drawVoidBeamImage(boss.x, boss.y, vs.sustainedBeam.angle,
-      vs.sustainedBeam.width, 1);
+      vs.sustainedBeam.width, 1, vs.sustainedBeam.progress);
   } else if (vs.sustainedBeam && boss) {
-    const len = Math.hypot(W, H);
+    const len = Math.hypot(W, H) * vs.sustainedBeam.progress;
     const ex = boss.x + Math.cos(vs.sustainedBeam.angle) * len;
     const ey = boss.y + Math.sin(vs.sustainedBeam.angle) * len;
     ctx.lineCap = 'round';

@@ -52,7 +52,7 @@ const VOID_SKILLS = {
     movement: 'warp',
     targetXRatio: 0.5,
     targetYRatio: 0.21,
-    duration: 5,
+    duration: 0.6, // ビームが伸びきるまでの時間。伸びきったら即終了
     eyeDirections: ['left', 'center', 'right']
   },
   // 技4：虚空の落石（画面中央へワープ、黒いモヤを強める）
@@ -80,7 +80,7 @@ const VOID_ATTACK_CONFIG = {
   lightningTime: 0.15,
 
   // 技2 黒球ビーム
-  orbSizeRatio: 0.18,
+  orbSizeRatio: 0.36,
   orbYRatio: 0.4,
   orbBeamWidth: 36,
   orbBeamHitDist: 18,
@@ -97,8 +97,8 @@ const VOID_ATTACK_CONFIG = {
 
   // 技4 虚空の落石
   rockSpeed: 620,
-  rockDiameter: 28,
-  holeSizeRatio: 0.16,
+  rockDiameter: 84,
+  holeSizeRatio: 0.28,
   holeWaitTime: 0.7
 };
 
