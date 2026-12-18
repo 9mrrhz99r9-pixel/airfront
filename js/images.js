@@ -93,3 +93,7 @@ voidImage.src = 'assets/boss/void.PNG';
 // VOID 落石（岩）画像（読み込めない場合はcanvas描画で代替）
 const voidRockImage = new Image();
 voidRockImage.src = 'assets/boss/void_rock.PNG';
+
+// VOID 目画像（未追加の間はcanvas描画で代替。開閉は縦縮小で表現）
+const voidEyeImage = new Image();
+voidEyeImage.src = 'assets/boss/void_eye.PNG';
