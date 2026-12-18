@@ -5,11 +5,11 @@
 // =========================
 const VOID_CONFIG = {
   // 本体
-  sizeRatio: 0.35,            // 直径（画面幅に対する割合）
+  sizeRatio: 0.5,            // 直径（画面幅に対する割合）
 
   // 通常移動（画面上部の狭い範囲を漂う）
-  areaXMinRatio: 0.18,
-  areaXMaxRatio: 0.82,
+  areaXMinRatio: 0.25,
+  areaXMaxRatio: 0.75,
   areaYMinRatio: 0.13,
   areaYMaxRatio: 0.30,
   driftSpeed: 42,             // px/秒
