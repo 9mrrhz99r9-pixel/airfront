@@ -839,8 +839,9 @@ function drawVoid() {
 
   if (voidEyeImage.complete && voidEyeImage.naturalWidth > 0) {
     // 目アセットを縦に潰して開閉を表現
-    const imgW = eyeW * 2;
-    const imgH = eyeW * 2 *
+    // 画像内の余白（横82%が実寸）を補正
+    const imgW = eyeW * 2 / 0.824;
+    const imgH = imgW *
       (voidEyeImage.naturalHeight / voidEyeImage.naturalWidth) *
       Math.max(0.03, vs.eyeOpen);
     ctx.drawImage(voidEyeImage,
