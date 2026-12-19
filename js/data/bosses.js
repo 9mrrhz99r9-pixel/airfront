@@ -286,38 +286,38 @@ const NOVA_DIFFICULTY = {
   NORMAL: {
     hp: 225,
     planetHp: 40,
-    launchCooldown: 18,
-    explosionInterval: 28,
-    pillarIntervalMin: 4,
-    pillarIntervalMax: 6,
-    fragmentLaunchInterval: 22,
-    energyInterval: 6,
-    pulseWaitTime: 17,
-    pulseChance: 0.15
+    launchCooldown: 14,
+    explosionInterval: 24,
+    pillarIntervalMin: 3,
+    pillarIntervalMax: 4.5,
+    fragmentLaunchInterval: 16,
+    energyInterval: 4.5,
+    pulseWaitTime: 12,
+    pulseChance: 0.2
   },
   HARD: {
     hp: 300,
     planetHp: 60,
-    launchCooldown: 15,
-    explosionInterval: 22,
-    pillarIntervalMin: 3,
-    pillarIntervalMax: 5,
-    fragmentLaunchInterval: 18,
-    energyInterval: 5,
-    pulseWaitTime: 14,
-    pulseChance: 0.2
+    launchCooldown: 10,
+    explosionInterval: 17,
+    pillarIntervalMin: 2,
+    pillarIntervalMax: 3,
+    fragmentLaunchInterval: 11,
+    energyInterval: 3.2,
+    pulseWaitTime: 8,
+    pulseChance: 0.3
   },
   EXPERT: {
     hp: 525,
     planetHp: 80,
-    launchCooldown: 10,
-    explosionInterval: 18,
-    pillarIntervalMin: 2.5,
-    pillarIntervalMax: 4,
-    fragmentLaunchInterval: 15,
-    energyInterval: 4,
-    pulseWaitTime: 11,
-    pulseChance: 0.25
+    launchCooldown: 6,
+    explosionInterval: 12,
+    pillarIntervalMin: 1.2,
+    pillarIntervalMax: 2,
+    fragmentLaunchInterval: 7,
+    energyInterval: 2.2,
+    pulseWaitTime: 5,
+    pulseChance: 0.4
   }
 };
 

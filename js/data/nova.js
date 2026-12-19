@@ -13,8 +13,8 @@ const NOVA_CONFIG = {
   orbitSpeedMin: 0.1225,
   orbitSpeedMax: 0.315,
   launchStopTime: 0.5,         // 射出前の停止時間（秒）
-  launchSpeedMin: 520,         // px/秒
-  launchSpeedMax: 840,
+  launchSpeedMin: 600,         // px/秒
+  launchSpeedMax: 950,
   respawnTime: 5,              // 破壊から復活までの時間（秒）
   enterDuration: 1.5,          // 復活時の軌道合流時間（秒）
 
@@ -25,11 +25,11 @@ const NOVA_CONFIG = {
   safeZoneWidthRatio: 1.5,
 
   // エネルギー柱
-  pillarCountMin: 2,
-  pillarCountMax: 5,
+  pillarCountMin: 3,
+  pillarCountMax: 6,
   pillarWarningTime: 1,        // 予告線の表示時間（秒）
   pillarActiveTime: 0.3,       // 柱の持続時間（秒）
-  pillarWidthRatio: 0.1,       // 柱の幅（画面幅に対する割合）
+  pillarWidthRatio: 0.12,       // 柱の幅（画面幅に対する割合）
   pillarMinSpacingRatio: 0.14, // 線同士の最低中心間隔（画面幅に対する割合）
 
   // 攻撃管理
@@ -56,18 +56,18 @@ const NOVA_CONFIG = {
 
   // フェーズ2 破片射出（仮値、テストプレイで調整）
   fragmentLaunchFanHalfAngle: 65, // 扇の半角（度、真下基準）
-  fragmentLaunchGapMin: 0.08,  // 射出間隔の最小（秒）
-  fragmentLaunchGapMax: 0.2,   // 射出間隔の最大（秒）
-  fragmentLaunchSpeedMin: 300, // 射出速度（px/秒）
-  fragmentLaunchSpeedMax: 420,
+  fragmentLaunchGapMin: 0.05,  // 射出間隔の最小（秒）
+  fragmentLaunchGapMax: 0.12,   // 射出間隔の最大（秒）
+  fragmentLaunchSpeedMin: 380, // 射出速度（px/秒）
+  fragmentLaunchSpeedMax: 520,
   fragmentRespawnWaitTime: 1.5, // 全射出後の待機時間（秒）
 
   // フェーズ2 エネルギー弾（仮値、テストプレイで調整）
-  energyBulletCountMin: 6,
-  energyBulletCountMax: 8,
-  energyFanHalfAngle: 25,      // 扇の半角（度）
+  energyBulletCountMin: 8,
+  energyBulletCountMax: 10,
+  energyFanHalfAngle: 35,      // 扇の半角（度）
   energyCenterAngleRange: 30,  // 中心方向のランダム範囲（度、真下基準）
-  energyBulletSpeed: 240,      // 弾速（px/秒）
+  energyBulletSpeed: 300,      // 弾速（px/秒）
   energyBulletRadius: 6,
   energyDeferTime: 1.5,        // 破片射出終了から延期実行までの時間（秒）
 
@@ -78,7 +78,7 @@ const NOVA_CONFIG = {
   pulseShotCount: 3,           // 照射回数（段階数）
   pulseBeamExtendTime: 0.15,   // ビームが伸びきる時間（秒、仮値）
   pulseBeamShiftTime: 0.5,     // ビームをずらす時間（秒、仮値）
-  pulseBeamShiftMaxAngle: 10,  // ずらし量の上限（度、仮値）
+  pulseBeamShiftMaxAngle: 14,  // ずらし量の上限（度、仮値）
   pulseBeamHoldTime: 0.3,      // ずらした後の保持時間（秒、仮値）
   pulseDecelTime: 3,           // 減速時間（秒）
   pulseRayOuterWidth: 60,      // ビーム外側の太さ（px）
