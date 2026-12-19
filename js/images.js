@@ -109,3 +109,8 @@ const voidBeamImage = new Image();
 voidBeamImage.src = 'assets/boss/void_beam.PNG';
 const voidBulletImage = new Image();
 voidBulletImage.src = 'assets/boss/void_bullet.PNG';
+const voidLightningImages = ['a', 'b'].map((suffix) => {
+  const img = new Image();
+  img.src = `assets/boss/void_lightning_${suffix}.PNG`;
+  return img;
+});
