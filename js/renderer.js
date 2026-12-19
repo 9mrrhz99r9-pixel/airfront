@@ -36,6 +36,7 @@ window.createRenderer = function (getState) {
     novaFragments, novaPulseBeam, novaCoreGlowLevel,
     voidImage, voidRockImage, voidEyeImage, voidOrbImage,
   voidRiftImage, voidHoleImage, voidBeamImage, voidBulletImage,
+  voidLightningImages,
   voidSystem,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
@@ -75,6 +76,7 @@ window.createRenderer = function (getState) {
       novaFragments, novaPulseBeam, novaCoreGlowLevel,
       voidImage, voidRockImage, voidEyeImage, voidOrbImage,
   voidRiftImage, voidHoleImage, voidBeamImage, voidBulletImage,
+  voidLightningImages,
   voidSystem,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
@@ -659,7 +661,16 @@ function drawVoidAttacks(vs) {
     const scale = Math.min(grow, shrink);
     const rw = W * cfg.riftWidthRatio * scale;
     // 黒い雷
-    if (rift.strikeTime > 0) {
+    const lightningImg = voidLightningImages[rift.strikePattern || 0];
+    if (rift.strikeTime > 0 && lightningImg &&
+        lightningImg.complete && lightningImg.naturalWidth > 0) {
+      // 画像内の雷の幅割合（a:約28% / b:約37%）を補正し、
+      // 雷本体が約90px幅になるよう描く
+      const contentRatio = rift.strikePattern === 1 ? 0.374 : 0.277;
+      const drawW = 90 / contentRatio;
+      ctx.drawImage(lightningImg,
+        rift.x - drawW / 2, rift.y, drawW, H - rift.y);
+    } else if (rift.strikeTime > 0) {
       ctx.strokeStyle = 'rgba(20, 8, 40, 0.95)';
       ctx.lineWidth = cfg.lightningWidth;
       ctx.beginPath();
@@ -895,7 +906,7 @@ function drawVoid() {
   // 目（開閉・視線方向）
   const eyeX = x;
   const eyeY = y;
-  const eyeW = r * 0.38;
+  const eyeW = r * 0.44;
   const eyeH = r * 0.34 * Math.max(0.03, vs.eyeOpen);
 
   if (voidEyeImage.complete && voidEyeImage.naturalWidth > 0) {

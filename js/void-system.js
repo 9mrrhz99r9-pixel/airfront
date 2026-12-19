@@ -248,6 +248,7 @@ window.createVoidSystem = function () {
           strikeTimer: rand(cfg.lightningIntervalMin,
             cfg.lightningIntervalMax),
           strikeTime: 0,
+          strikePattern: 0,
           seed: rand(0, Math.PI * 2)
         });
       }
@@ -279,6 +280,7 @@ window.createVoidSystem = function () {
         rift.strikeTimer -= dt;
         if (rift.strikeTimer <= 0) {
           rift.strikeTime = cfg.lightningTime;
+          rift.strikePattern = Math.random() < 0.5 ? 0 : 1;
           rift.strikeTimer = rand(cfg.lightningIntervalMin,
             cfg.lightningIntervalMax);
         }

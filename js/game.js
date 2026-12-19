@@ -611,6 +611,7 @@ const renderer = window.createRenderer(() => ({
   novaFragments, novaPulseBeam, novaCoreGlowLevel,
   voidImage, voidRockImage, voidEyeImage, voidOrbImage,
   voidRiftImage, voidHoleImage, voidBeamImage, voidBulletImage,
+  voidLightningImages,
   voidSystem,
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
