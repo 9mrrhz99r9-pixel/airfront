@@ -9,6 +9,7 @@ const ctx = canvas.getContext('2d');
 const photonSystem = window.createPhotonSystem();
 const novaSystem = window.createNovaSystem();
 const voidSystem = window.createVoidSystem();
+const singularitySystem = window.createSingularitySystem();
 
 const titleScreen = document.getElementById('titleScreen');
 const modeScreen = document.getElementById('modeScreen');
@@ -149,7 +150,9 @@ rightThirdTentacleTimer = taintTimerState.rightThirdTentacleTimer;
 
 if (gameMode === 'boss') {
     const difficultyTable =
-    selectedBoss.id === 'void'
+    selectedBoss.id === 'singularity'
+      ? SINGULARITY_DIFFICULTY
+      : selectedBoss.id === 'void'
       ? VOID_DIFFICULTY
       : selectedBoss.id === 'nova'
       ? NOVA_DIFFICULTY
@@ -189,6 +192,11 @@ if (selectedBoss.id === 'void') {
   voidSystem.reset({ W, H });
 }
 
+// SINGULARITYの初期化
+if (selectedBoss.id === 'singularity') {
+  singularitySystem.reset({ W, H });
+}
+
 // NOVAの初期化
 if (selectedBoss.id === 'nova') {
   novaSystem.reset({
@@ -210,7 +218,9 @@ boss = {
         ? H * 0.18
         : -80,
 
-     w: selectedBoss.id === 'void'
+     w: selectedBoss.id === 'singularity'
+      ? W * SINGULARITY_CONFIG.sizeRatio
+      : selectedBoss.id === 'void'
       ? W * VOID_CONFIG.sizeRatio
       : selectedBoss.id === 'nova'
       ? W * 0.6
@@ -220,7 +230,9 @@ boss = {
         ? Math.min(W * 0.45, H * 0.25)
         : 120,
 
-    h: selectedBoss.id === 'void'
+    h: selectedBoss.id === 'singularity'
+      ? W * SINGULARITY_CONFIG.sizeRatio
+      : selectedBoss.id === 'void'
       ? W * VOID_CONFIG.sizeRatio
       : selectedBoss.id === 'nova'
       ? W * 0.6
@@ -362,6 +374,11 @@ enemies = movementResult.enemies;
   selectedBossDifficulty
 });
 
+    } else if (boss.id === 'singularity') {
+      singularitySystem.update(dt, {
+        W, H, boss, player, selectedBossDifficulty,
+        enemies, enemySystem
+      });
     } else if (boss.id === 'void') {
       voidSystem.update(dt, { W, H, boss, player, selectedBossDifficulty });
     } else if (boss.id === 'nova') {
@@ -613,6 +630,8 @@ const renderer = window.createRenderer(() => ({
   voidRiftImage, voidHoleImage, voidBeamImage, voidBulletImage,
   voidLightningImages,
   voidSystem,
+  singularityShellImage, singularityLightOrbImage,
+  singularityShadowOrbImage, singularitySystem,
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
   BASTION_ARM_WIDTH_RATIO,
@@ -755,6 +774,7 @@ const combatSystem = window.createCombatSystem(
     novaHitTimer,
     novaPhase,
     voidSystem,
+    singularitySystem,
     taintSystem,
     dreadnoughtSystem,
     shieldSystem,

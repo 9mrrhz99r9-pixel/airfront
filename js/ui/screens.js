@@ -5,7 +5,8 @@ window.createScreensSystem = function (getState, setState) {
 
   // ボスID → 記録キー用ID（既存キーは変更しない）
   function bossRecordIdFor(bossId) {
-    return bossId === 'void' ? 'boss7' :
+    return bossId === 'singularity' ? 'boss8' :
+      bossId === 'void' ? 'boss7' :
       bossId === 'nova' ? 'boss6' :
       bossId === 'prism' ? 'boss5' :
       bossId === 'photon' ? 'boss4' :
@@ -231,7 +232,8 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
       photon: './assets/boss/photon_single.PNG',
       prism: './assets/boss/prism.PNG',
       nova: './assets/boss/nova.PNG',
-      void: './assets/boss/void.PNG'
+      void: './assets/boss/void.PNG',
+      singularity: './assets/boss/singularity_shell.PNG'
     };
 
     // 選択中ボスの情報を上部・説明パネルへ反映

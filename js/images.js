@@ -109,6 +109,12 @@ const voidBeamImage = new Image();
 voidBeamImage.src = 'assets/boss/void_beam.PNG';
 const voidBulletImage = new Image();
 voidBulletImage.src = 'assets/boss/void_bullet.PNG';
+const singularityShellImage = new Image();
+singularityShellImage.src = 'assets/boss/singularity_shell.PNG';
+const singularityLightOrbImage = new Image();
+singularityLightOrbImage.src = 'assets/boss/singularity_light_orb.PNG';
+const singularityShadowOrbImage = new Image();
+singularityShadowOrbImage.src = 'assets/boss/singularity_shadow_orb.PNG';
 const voidLightningImages = ['a', 'b'].map((suffix) => {
   const img = new Image();
   img.src = `assets/boss/void_lightning_${suffix}.PNG`;

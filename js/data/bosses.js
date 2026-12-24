@@ -102,6 +102,20 @@ const BOSS_DATA = [
       'HARD',
       'EXPERT'
     ]
+  },
+  {
+    id: 'singularity',
+    name: 'SINGULARITY',
+    description:
+      '光と影が入り交じる、規格外の宇宙的存在。' +
+      '透明な球体の中で光の玉と影の玉が回り続け、' +
+      '善悪の概念を持たない圧倒的な力が交互に降り注ぐ。',
+    difficulties: [
+      'EASY',
+      'NORMAL',
+      'HARD',
+      'EXPERT'
+    ]
   }
 ];
 

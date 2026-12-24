@@ -29,6 +29,7 @@ window.createCombatSystem = function (getState, setState) {
       novaHitTimer,
       novaPhase,
       voidSystem,
+      singularitySystem,
       endGame
     } = getState();
 
@@ -158,6 +159,12 @@ window.createCombatSystem = function (getState, setState) {
       continue;
     }
 
+    // SINGULARITY形態移行中は無敵（弾は消える）
+    if (boss.id === 'singularity' && singularitySystem.isInvincible()) {
+      b.dead = true;
+      continue;
+    }
+
     boss.hp--;
 
 // PRISM 被弾演出
@@ -187,8 +194,14 @@ if (boss.id === 'prism' && prismHitUnit) {
         b.dead = true;
 
         if (boss.hp <= 0) {
-          boss.hp = 0;
-          endGame(true);
+          // SINGULARITY第1形態は形態移行へ（撃破扱いにしない）
+          if (boss.id === 'singularity' &&
+              singularitySystem.handleDefeat(boss)) {
+            // 移行開始
+          } else {
+            boss.hp = 0;
+            endGame(true);
+          }
         }
       }
     }
@@ -233,6 +246,7 @@ if (boss.id === 'prism' && prismHitUnit) {
       shieldSystem,
       novaSystem,
       voidSystem,
+      singularitySystem,
       endGame
     } = getState();
 
@@ -383,6 +397,19 @@ if (
     boss.id === 'void'
   ) {
     if (voidSystem.checkPlayerCollision(shieldHp)) {
+      damaged = true;
+    }
+  }
+
+  // SINGULARITYの攻撃との接触判定
+  if (
+    !damaged &&
+    gameMode === 'boss' &&
+    boss &&
+    boss.id === 'singularity'
+  ) {
+    if (singularitySystem.checkPlayerCollision(shieldHp,
+        { player, boss })) {
       damaged = true;
     }
   }
