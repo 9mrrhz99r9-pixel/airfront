@@ -130,7 +130,10 @@ window.createSingularitySystem = function createSingularitySystem() {
       if (a.remaining <= 0 && state.worldBeams.length === 0) endAttack();
     } else if (a.attribute === 'shadow' && a.size === 'small') {
       a.spawnTimer -= dt;
-      if (a.remaining > 0 && a.spawnTimer <= 0) {
+      const aliveCount = context.enemies
+        ? context.enemies.filter(e => e.alive).length : 0;
+      if (a.remaining > 0 && a.spawnTimer <= 0 &&
+          aliveCount < diff().summonCap) {
         const x = rand(40, state.W - 40);
         const y = rand(state.H * 0.08, state.H * 0.2);
         state.rifts.push({ x, y, time: 0.6 });

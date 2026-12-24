@@ -54,25 +54,25 @@ const SINGULARITY_DIFFICULTY = {
   EASY: {
     hp: 200, phase2Hp: 200,
     waitTime: 4.0,
-    homingCount: 5, summonCount: 10, shadowBallCount: 3,
+    homingCount: 5, summonCount: 10, summonCap: 6, shadowBallCount: 3,
     meteorIntervalMean: 3.0
   },
   NORMAL: {
     hp: 300, phase2Hp: 300,
     waitTime: 3.0,
-    homingCount: 6, summonCount: 15, shadowBallCount: 4,
+    homingCount: 6, summonCount: 15, summonCap: 8, shadowBallCount: 4,
     meteorIntervalMean: 2.3
   },
   HARD: {
     hp: 400, phase2Hp: 400,
     waitTime: 2.5,
-    homingCount: 7, summonCount: 20, shadowBallCount: 5,
+    homingCount: 7, summonCount: 20, summonCap: 10, shadowBallCount: 5,
     meteorIntervalMean: 1.7
   },
   EXPERT: {
     hp: 700, phase2Hp: 700,
     waitTime: 0.3,
-    homingCount: 9, summonCount: 30, shadowBallCount: 7,
+    homingCount: 9, summonCount: 30, summonCap: 14, shadowBallCount: 7,
     meteorIntervalMean: 1.2
   }
 };
