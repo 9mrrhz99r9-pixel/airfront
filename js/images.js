@@ -120,3 +120,18 @@ const voidLightningImages = ['a', 'b'].map((suffix) => {
   img.src = `assets/boss/void_lightning_${suffix}.PNG`;
   return img;
 });
+const singularityPillarImage = new Image();
+singularityPillarImage.src = 'assets/boss/singularity_pillar.PNG';
+const singularityHomingImage = new Image();
+singularityHomingImage.src = 'assets/boss/singularity_homing_bullet.PNG';
+const singularityWorldBeamImage = new Image();
+singularityWorldBeamImage.src = 'assets/boss/singularity_world_beam.PNG';
+const singularityRiftImage = new Image();
+singularityRiftImage.src = 'assets/boss/singularity_rift.PNG';
+const singularityShadowBallImage = new Image();
+singularityShadowBallImage.src = 'assets/boss/singularity_shadow_ball.PNG';
+const singularityMeteorImages = ['a', 'b'].map((suffix) => {
+  const img = new Image();
+  img.src = `assets/boss/singularity_meteor_${suffix}.PNG`;
+  return img;
+});
