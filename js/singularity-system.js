@@ -103,11 +103,12 @@ window.createSingularitySystem = function createSingularitySystem() {
     } else if (a.attribute === 'light' && a.size === 'medium') {
       a.spawnTimer -= dt;
       if (a.remaining > 0 && a.spawnTimer <= 0) {
-        const dx = context.player.x - boss.x;
-        const dy = context.player.y - boss.y;
+        const origin = orbPositions(boss)[0]; // 光の玉から発射
+        const dx = context.player.x - origin.x;
+        const dy = context.player.y - origin.y;
         const ang = Math.atan2(dy, dx);
         state.homingBullets.push({
-          x: boss.x, y: boss.y,
+          x: origin.x, y: origin.y,
           vx: Math.cos(ang) * cfg.homingSpeed,
           vy: Math.sin(ang) * cfg.homingSpeed
         });
@@ -118,7 +119,9 @@ window.createSingularitySystem = function createSingularitySystem() {
     } else if (a.attribute === 'light' && a.size === 'large') {
       a.spawnTimer -= dt;
       if (a.remaining > 0 && a.spawnTimer <= 0) {
+        const origin = orbPositions(boss)[0]; // 光の玉から照射
         state.worldBeams.push({
+          x: origin.x, y: origin.y,
           angle: rand(0, Math.PI * 2), time: cfg.worldBeamTime
         });
         a.remaining--;
@@ -277,8 +280,8 @@ window.createSingularitySystem = function createSingularitySystem() {
     for (const beam of state.worldBeams) {
       const dx = Math.cos(beam.angle);
       const dy = Math.sin(beam.angle);
-      const px = player.x - boss.x;
-      const py = player.y - boss.y;
+      const px = player.x - beam.x;
+      const py = player.y - beam.y;
       const along = px * dx + py * dy;
       if (along < 0) continue;
       const dist = Math.abs(px * dy - py * dx);
