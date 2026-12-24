@@ -139,6 +139,8 @@ window.createCombatSystem = function (getState, setState) {
     })()
   : boss.id === 'nova' && novaPhase === 2
   ? hit(b.x, b.y, 5, boss.x, boss.y, W * NOVA_CONFIG.coreSizeRatio / 2)
+  : boss.id === 'singularity'
+  ? singularitySystem.checkBulletHit(b.x, b.y, boss)
   : hit(b.x, b.y, 5, boss.x, boss.y, boss.w / 2);
 
     if (bossHit) {
