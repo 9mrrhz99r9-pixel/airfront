@@ -38,6 +38,8 @@ window.createRenderer = function (getState) {
   voidRiftImage, voidHoleImage, voidBeamImage, voidBulletImage,
   voidLightningImages,
   voidSystem,
+  singularityShellImage, singularityLightOrbImage,
+  singularityShadowOrbImage, singularitySystem,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -78,6 +80,8 @@ window.createRenderer = function (getState) {
   voidRiftImage, voidHoleImage, voidBeamImage, voidBulletImage,
   voidLightningImages,
   voidSystem,
+  singularityShellImage, singularityLightOrbImage,
+  singularityShadowOrbImage, singularitySystem,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -836,6 +840,175 @@ function drawVoidAttacks(vs) {
     ctx.restore();
   }
 
+  ctx.restore();
+}
+
+
+// SINGULARITY描画（ガラス球＋光/影の玉＋各攻撃）
+function drawSingularity() {
+  if (!boss || boss.id !== 'singularity') return;
+  const ss = singularitySystem.getRenderState();
+  if (!ss) return;
+  const cfg = SINGULARITY_CONFIG;
+  const r = boss.w / 2;
+  ctx.save();
+
+  // 光の世界: 画面全体を白金に染める
+  if (ss.attack && ss.attack.attribute === 'light' &&
+      ss.attack.size === 'large') {
+    ctx.fillStyle = 'rgba(255, 244, 200, 0.18)';
+    ctx.fillRect(0, 0, W, H);
+  }
+  // 隕石降下中: 画面を暗く
+  if (ss.meteorActive) {
+    ctx.fillStyle = 'rgba(10, 5, 30, 0.25)';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 光の柱
+  for (const pillar of ss.pillars) {
+    ctx.strokeStyle = 'rgba(255, 220, 130, 0.35)';
+    ctx.lineWidth = cfg.pillarWidth * 2.4;
+    ctx.beginPath();
+    ctx.moveTo(pillar.x, 0);
+    ctx.lineTo(pillar.x, pillar.len);
+    ctx.stroke();
+    ctx.strokeStyle = '#fff7dd';
+    ctx.lineWidth = cfg.pillarWidth;
+    ctx.beginPath();
+    ctx.moveTo(pillar.x, 0);
+    ctx.lineTo(pillar.x, pillar.len);
+    ctx.stroke();
+  }
+
+  // 光の世界ビーム
+  for (const beam of ss.worldBeams) {
+    const len = Math.hypot(W, H);
+    const ex = boss.x + Math.cos(beam.angle) * len;
+    const ey = boss.y + Math.sin(beam.angle) * len;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255, 215, 120, 0.5)';
+    ctx.lineWidth = cfg.worldBeamWidth;
+    ctx.beginPath(); ctx.moveTo(boss.x, boss.y); ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.strokeStyle = '#fffdf2';
+    ctx.lineWidth = cfg.worldBeamWidth * 0.4;
+    ctx.beginPath(); ctx.moveTo(boss.x, boss.y); ctx.lineTo(ex, ey);
+    ctx.stroke();
+  }
+
+  // 裂け目（召喚）
+  for (const rift of ss.rifts) {
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(rift.x, rift.y, 26, 9, 0.4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 影球
+  for (const b of ss.shadowBalls) {
+    const br = cfg.shadowBallDiameter / 2;
+    const grad = ctx.createRadialGradient(
+      b.x - br * 0.3, b.y - br * 0.3, 1, b.x, b.y, br);
+    grad.addColorStop(0, '#4c1d95');
+    grad.addColorStop(1, '#050310');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(b.x, b.y, br, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(196, 181, 253, 0.9)';
+    ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // 隕石
+  for (const m of ss.meteors) {
+    const mr = cfg.meteorDiameter / 2;
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.rotate(m.seed);
+    ctx.fillStyle = '#2a1e3f';
+    ctx.strokeStyle = 'rgba(221, 214, 254, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      const rr = mr * (0.8 + ((i * 37) % 10) / 50);
+      const px = Math.cos(a) * rr;
+      const py = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 追尾光弾
+  for (const b of ss.homingBullets) {
+    const grad = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y,
+      cfg.homingRadius * 2);
+    grad.addColorStop(0, '#fffdf2');
+    grad.addColorStop(0.5, 'rgba(255, 215, 120, 0.9)');
+    grad.addColorStop(1, 'rgba(255, 215, 120, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, cfg.homingRadius * 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 玉（光: 時計回り / 影: 反時計回り、同じ軌道）
+  const orbitR = r * cfg.orbitRadiusRatio;
+  const orbR = r * cfg.orbSizeRatio / 2;
+  const lightGlow = ss.attack && ss.attack.attribute === 'light'
+    ? (ss.attack.size === 'large' ? 2.2 : 1.6) : 1;
+  const shadowGlow = (ss.attack && ss.attack.attribute === 'shadow') ||
+    ss.meteorActive ? 1.6 : 1;
+  const orbs = [
+    { img: singularityLightOrbImage, angle: ss.angle,
+      glow: lightGlow, color: 'rgba(255, 225, 150,', ratio: 0.786 },
+    { img: singularityShadowOrbImage, angle: ss.angle + Math.PI,
+      glow: shadowGlow, color: 'rgba(150, 100, 255,', ratio: 0.786 }
+  ];
+  // 影の玉は光と逆回転: 角度を反転して配置
+  orbs[1].angle = -ss.angle + Math.PI;
+  for (const orb of orbs) {
+    const ox = boss.x + Math.cos(orb.angle) * orbitR;
+    const oy = boss.y + Math.sin(orb.angle) * orbitR;
+    if (orb.glow > 1) {
+      const grad = ctx.createRadialGradient(ox, oy, 1, ox, oy,
+        orbR * 2.4 * orb.glow);
+      grad.addColorStop(0, orb.color + '0.55)');
+      grad.addColorStop(1, orb.color + '0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(ox, oy, orbR * 2.4 * orb.glow, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (orb.img.complete && orb.img.naturalWidth > 0) {
+      const size = orbR * 2 / orb.ratio;
+      ctx.drawImage(orb.img, ox - size / 2, oy - size / 2, size, size);
+    } else {
+      ctx.fillStyle = orb.color + '0.9)';
+      ctx.beginPath(); ctx.arc(ox, oy, orbR, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // 外殻
+  if (singularityShellImage.complete &&
+      singularityShellImage.naturalWidth > 0) {
+    const size = r * 2 / 0.986;
+    ctx.drawImage(singularityShellImage,
+      boss.x - size / 2, boss.y - size / 2, size, size);
+  } else {
+    ctx.strokeStyle = 'rgba(190, 220, 255, 0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(boss.x, boss.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 形態移行演出
+  if (ss.mode === 'transition') {
+    const p = ss.transitionProgress;
+    ctx.fillStyle = `rgba(255, 255, 255, ${Math.sin(p * Math.PI) * 0.85})`;
+    ctx.fillRect(0, 0, W, H);
+  }
   ctx.restore();
 }
 
@@ -1617,6 +1790,8 @@ if (boss.id === 'prism') {
 } else if (boss.id === 'nova') {
   drawNova();
   drawNovaPillars();
+} else if (boss.id === 'singularity') {
+  drawSingularity();
 } else if (boss.id === 'void') {
   drawVoid();
 } else {
