@@ -40,6 +40,9 @@ window.createRenderer = function (getState) {
   voidSystem,
   singularityShellImage, singularityLightOrbImage,
   singularityShadowOrbImage, singularitySystem,
+  singularityPillarImage, singularityHomingImage,
+  singularityWorldBeamImage, singularityRiftImage,
+  singularityShadowBallImage, singularityMeteorImages,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -82,6 +85,9 @@ window.createRenderer = function (getState) {
   voidSystem,
   singularityShellImage, singularityLightOrbImage,
   singularityShadowOrbImage, singularitySystem,
+  singularityPillarImage, singularityHomingImage,
+  singularityWorldBeamImage, singularityRiftImage,
+  singularityShadowBallImage, singularityMeteorImages,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -867,6 +873,13 @@ function drawSingularity() {
 
   // 光の柱
   for (const pillar of ss.pillars) {
+    if (singularityPillarImage.complete &&
+        singularityPillarImage.naturalWidth > 0) {
+      const drawW = cfg.pillarWidth * 3 / 0.176;
+      ctx.drawImage(singularityPillarImage,
+        pillar.x - drawW / 2, 0, drawW, pillar.len);
+      continue;
+    }
     ctx.strokeStyle = 'rgba(255, 220, 130, 0.35)';
     ctx.lineWidth = cfg.pillarWidth * 2.4;
     ctx.beginPath();
@@ -884,6 +897,17 @@ function drawSingularity() {
   // 光の世界ビーム
   for (const beam of ss.worldBeams) {
     const len = Math.hypot(W, H);
+    if (singularityWorldBeamImage.complete &&
+        singularityWorldBeamImage.naturalWidth > 0) {
+      ctx.save();
+      ctx.translate(beam.x, beam.y);
+      ctx.rotate(beam.angle + Math.PI / 2);
+      const drawW = cfg.worldBeamWidth / 0.513;
+      ctx.drawImage(singularityWorldBeamImage,
+        -drawW / 2, 0, drawW, len);
+      ctx.restore();
+      continue;
+    }
     const ex = beam.x + Math.cos(beam.angle) * len;
     const ey = beam.y + Math.sin(beam.angle) * len;
     ctx.lineCap = 'round';
@@ -899,6 +923,15 @@ function drawSingularity() {
 
   // 裂け目（召喚）
   for (const rift of ss.rifts) {
+    if (singularityRiftImage.complete &&
+        singularityRiftImage.naturalWidth > 0) {
+      const drawW = 70 / 0.571;
+      const drawH = drawW * (singularityRiftImage.naturalHeight /
+        singularityRiftImage.naturalWidth);
+      ctx.drawImage(singularityRiftImage,
+        rift.x - drawW / 2, rift.y - drawH / 2, drawW, drawH);
+      continue;
+    }
     ctx.strokeStyle = 'rgba(167, 139, 250, 0.9)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -909,6 +942,13 @@ function drawSingularity() {
   // 影球
   for (const b of ss.shadowBalls) {
     const br = cfg.shadowBallDiameter / 2;
+    if (singularityShadowBallImage.complete &&
+        singularityShadowBallImage.naturalWidth > 0) {
+      const size = cfg.shadowBallDiameter / 0.858;
+      ctx.drawImage(singularityShadowBallImage,
+        b.x - size / 2, b.y - size / 2, size, size);
+      continue;
+    }
     const grad = ctx.createRadialGradient(
       b.x - br * 0.3, b.y - br * 0.3, 1, b.x, b.y, br);
     grad.addColorStop(0, '#4c1d95');
@@ -922,6 +962,18 @@ function drawSingularity() {
   // 隕石
   for (const m of ss.meteors) {
     const mr = cfg.meteorDiameter / 2;
+    const meteorImg = singularityMeteorImages[
+      Math.floor(m.seed * 10) % 2];
+    if (meteorImg && meteorImg.complete && meteorImg.naturalWidth > 0) {
+      const ratio = Math.floor(m.seed * 10) % 2 === 0 ? 0.779 : 0.834;
+      const size = cfg.meteorDiameter / ratio;
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.rotate(m.seed);
+      ctx.drawImage(meteorImg, -size / 2, -size / 2, size, size);
+      ctx.restore();
+      continue;
+    }
     ctx.save();
     ctx.translate(m.x, m.y);
     ctx.rotate(m.seed);
@@ -942,6 +994,13 @@ function drawSingularity() {
 
   // 追尾光弾
   for (const b of ss.homingBullets) {
+    if (singularityHomingImage.complete &&
+        singularityHomingImage.naturalWidth > 0) {
+      const size = cfg.homingRadius * 2.6 / 0.707;
+      ctx.drawImage(singularityHomingImage,
+        b.x - size / 2, b.y - size / 2, size, size);
+      continue;
+    }
     const grad = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y,
       cfg.homingRadius * 2);
     grad.addColorStop(0, '#fffdf2');
