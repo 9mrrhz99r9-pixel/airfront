@@ -851,6 +851,36 @@ function drawVoidAttacks(vs) {
 
 
 // SINGULARITY描画（ガラス球＋光/影の玉＋各攻撃）
+
+// SINGULARITY 裂け目（敵の後ろに横向きで表示）
+function drawSingularityRifts() {
+  if (!boss || boss.id !== 'singularity') return;
+  const ss = singularitySystem.getRenderState();
+  if (!ss) return;
+  ctx.save();
+  for (const rift of ss.rifts) {
+    if (singularityRiftImage.complete &&
+        singularityRiftImage.naturalWidth > 0) {
+      const drawW = 70 / 0.571;
+      const drawH = drawW * (singularityRiftImage.naturalHeight /
+        singularityRiftImage.naturalWidth);
+      ctx.save();
+      ctx.translate(rift.x, rift.y);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(singularityRiftImage,
+        -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+      continue;
+    }
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(rift.x, rift.y, 26, 9, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawSingularity() {
   if (!boss || boss.id !== 'singularity') return;
   const ss = singularitySystem.getRenderState();
@@ -918,24 +948,6 @@ function drawSingularity() {
     ctx.strokeStyle = '#fffdf2';
     ctx.lineWidth = cfg.worldBeamWidth * 0.4;
     ctx.beginPath(); ctx.moveTo(boss.x, boss.y); ctx.lineTo(ex, ey);
-    ctx.stroke();
-  }
-
-  // 裂け目（召喚）
-  for (const rift of ss.rifts) {
-    if (singularityRiftImage.complete &&
-        singularityRiftImage.naturalWidth > 0) {
-      const drawW = 70 / 0.571;
-      const drawH = drawW * (singularityRiftImage.naturalHeight /
-        singularityRiftImage.naturalWidth);
-      ctx.drawImage(singularityRiftImage,
-        rift.x - drawW / 2, rift.y - drawH / 2, drawW, drawH);
-      continue;
-    }
-    ctx.strokeStyle = 'rgba(167, 139, 250, 0.9)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(rift.x, rift.y, 26, 9, 0.4, 0, Math.PI * 2);
     ctx.stroke();
   }
 
@@ -1800,6 +1812,7 @@ function draw() {
   }
 
   ctx.restore();
+  drawSingularityRifts();
   enemies.forEach(drawEnemy);
   guardGroups.forEach(g => g.members.filter(m => m.alive).forEach(drawGuard));
     // ボスの触手
