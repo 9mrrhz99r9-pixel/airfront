@@ -211,6 +211,25 @@ window.createEnemySystem = function (getState) {
           e.y += CONFIG.enemySpeed.charger * dt;
         }
 
+      } else if (e.type === 'guard') {
+        // 単体召喚された防御型（集団外）も動くようにする
+        if (e.y < e.stopY) {
+          e.y = Math.min(
+            e.y + CONFIG.enemySpeed.guard * dt,
+            e.stopY
+          );
+        } else {
+          e.x += e.direction * CONFIG.guardSideSpeed * dt;
+          if (e.x <= 25) {
+            e.x = 25;
+            e.direction = 1;
+          }
+          if (e.x >= W - 25) {
+            e.x = W - 25;
+            e.direction = -1;
+          }
+        }
+
       } else if (e.type === 'bomber') {
         if (e.y < e.stopY) {
           e.y = Math.min(
