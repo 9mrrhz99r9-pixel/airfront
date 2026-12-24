@@ -990,19 +990,6 @@ function drawSingularity() {
     }
   }
 
-  // 外殻
-  if (singularityShellImage.complete &&
-      singularityShellImage.naturalWidth > 0) {
-    const size = r * 2 / 0.986;
-    ctx.drawImage(singularityShellImage,
-      boss.x - size / 2, boss.y - size / 2, size, size);
-  } else {
-    ctx.strokeStyle = 'rgba(190, 220, 255, 0.8)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(boss.x, boss.y, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
   // 形態移行演出
   if (ss.mode === 'transition') {
     const p = ss.transitionProgress;

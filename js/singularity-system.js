@@ -297,6 +297,25 @@ window.createSingularitySystem = function createSingularitySystem() {
     return false;
   }
 
+  // 中の玉の位置（光・影）。当たり判定はこの玉のみ、HPは共有
+  function orbPositions(boss) {
+    const r = boss.w / 2;
+    const orbitR = r * cfg.orbitRadiusRatio;
+    const orbR = r * cfg.orbSizeRatio / 2;
+    return [
+      { x: boss.x + Math.cos(state.angle) * orbitR,
+        y: boss.y + Math.sin(state.angle) * orbitR, r: orbR },
+      { x: boss.x + Math.cos(-state.angle + Math.PI) * orbitR,
+        y: boss.y + Math.sin(-state.angle + Math.PI) * orbitR, r: orbR }
+    ];
+  }
+
+  function checkBulletHit(bx, by, boss) {
+    if (!state) return false;
+    return orbPositions(boss).some(o =>
+      Math.hypot(bx - o.x, by - o.y) < o.r + 5);
+  }
+
   function getRenderState() {
     if (!state) return null;
     return {
@@ -318,6 +337,6 @@ window.createSingularitySystem = function createSingularitySystem() {
 
   return {
     reset, update, handleDefeat, isInvincible,
-    checkPlayerCollision, getRenderState
+    checkPlayerCollision, checkBulletHit, getRenderState
   };
 };
