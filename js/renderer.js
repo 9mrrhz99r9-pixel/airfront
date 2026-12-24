@@ -648,10 +648,10 @@ function drawVoidAttacks(vs) {
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(76, 29, 149, 0.55)';
     ctx.lineWidth = vs.sustainedBeam.width;
-    ctx.beginPath(); ctx.moveTo(boss.x, boss.y); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(beam.x, beam.y); ctx.lineTo(ex, ey); ctx.stroke();
     ctx.strokeStyle = 'rgba(167, 139, 250, 0.9)';
     ctx.lineWidth = vs.sustainedBeam.width * 0.45;
-    ctx.beginPath(); ctx.moveTo(boss.x, boss.y); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(beam.x, beam.y); ctx.lineTo(ex, ey); ctx.stroke();
     ctx.strokeStyle = '#ede9fe';
     ctx.lineWidth = 6;
     ctx.beginPath(); ctx.moveTo(boss.x, boss.y); ctx.lineTo(ex, ey); ctx.stroke();
@@ -884,8 +884,8 @@ function drawSingularity() {
   // 光の世界ビーム
   for (const beam of ss.worldBeams) {
     const len = Math.hypot(W, H);
-    const ex = boss.x + Math.cos(beam.angle) * len;
-    const ey = boss.y + Math.sin(beam.angle) * len;
+    const ex = beam.x + Math.cos(beam.angle) * len;
+    const ey = beam.y + Math.sin(beam.angle) * len;
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(255, 215, 120, 0.5)';
     ctx.lineWidth = cfg.worldBeamWidth;
