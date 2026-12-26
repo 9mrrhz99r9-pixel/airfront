@@ -43,6 +43,7 @@ window.createRenderer = function (getState) {
   singularityPillarImage, singularityHomingImage,
   singularityWorldBeamImage, singularityRiftImage,
   singularityShadowBallImage, singularityMeteorImages,
+  singularityPhase2Image,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -88,6 +89,7 @@ window.createRenderer = function (getState) {
   singularityPillarImage, singularityHomingImage,
   singularityWorldBeamImage, singularityRiftImage,
   singularityShadowBallImage, singularityMeteorImages,
+  singularityPhase2Image,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
@@ -881,10 +883,163 @@ function drawSingularityRifts() {
   ctx.restore();
 }
 
+
+// SINGULARITY 第2形態描画（待機スプライト＋各攻撃）
+function drawSingularityPhase2(ss) {
+  const p2 = ss.p2;
+  const P = SINGULARITY_PHASE2;
+  ctx.save();
+  // 落雷
+  for (const l of p2.lightnings) {
+    ctx.strokeStyle = 'rgba(196, 181, 253, 0.95)';
+    ctx.lineWidth = P.lightning.width;
+    ctx.beginPath();
+    let lx = l.x;
+    ctx.moveTo(lx, l.y);
+    for (let y = l.y; y < l.y + l.len; y += 40) {
+      lx = l.x + Math.sin(y * 0.13) * 8;
+      ctx.lineTo(lx, Math.min(l.y + l.len, y + 40));
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  // ワープホール（VOID素材流用）
+  for (const hole of p2.holes) {
+    if (voidHoleImage.complete && voidHoleImage.naturalWidth > 0) {
+      const iw = 64 / 0.963;
+      const ih = iw * (voidHoleImage.naturalHeight /
+        voidHoleImage.naturalWidth);
+      ctx.drawImage(voidHoleImage, hole.x - iw / 2, hole.y - ih / 2, iw, ih);
+    } else {
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.9)';
+      ctx.beginPath();
+      ctx.ellipse(hole.x, hole.y, 32, 14, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  // ポータル
+  for (const portal of p2.portals) {
+    ctx.strokeStyle = 'rgba(255, 215, 120, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(portal.x, portal.y, 26, 26, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // 終焉の刻 球と危険範囲
+  for (const sphere of p2.doomSpheres) {
+    const radius = W * P.collapse.doom.radiusRatio;
+    ctx.fillStyle = sphere.fired && sphere.flash > 0
+      ? 'rgba(255, 240, 200, 0.5)' : 'rgba(150, 100, 255, 0.12)';
+    ctx.strokeStyle = 'rgba(196, 181, 253, 0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sphere.x, sphere.y, radius, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    const grad = ctx.createRadialGradient(
+      sphere.x, sphere.y, 1, sphere.x, sphere.y, 22);
+    grad.addColorStop(0, '#fffdf2');
+    grad.addColorStop(1, 'rgba(150, 100, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(sphere.x, sphere.y, 22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // 次元断罪 ロック・予告・ビーム
+  const sub = p2.attack && p2.attack.sub ? p2.attack.sub.judgment : null;
+  if (sub && sub.stage === 'lock') {
+    ctx.strokeStyle = 'rgba(255, 100, 100, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sub.x, sub.y, 26, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (sub && sub.stage === 'warn') {
+    const len = Math.hypot(W, H);
+    ctx.strokeStyle = 'rgba(255, 100, 100, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(boss.x, boss.y);
+    ctx.lineTo(boss.x + Math.cos(sub.angle) * len,
+      boss.y + Math.sin(sub.angle) * len);
+    ctx.stroke();
+  }
+  if (p2.judgment && p2.judgment.stage === 'beam') {
+    const j = p2.judgment;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(180, 120, 255, 0.6)';
+    ctx.lineWidth = P.collapse.judgment.beamWidth;
+    ctx.beginPath();
+    ctx.moveTo(j.x, j.y);
+    ctx.lineTo(j.x + Math.cos(j.angle) * j.len,
+      j.y + Math.sin(j.angle) * j.len);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = P.collapse.judgment.beamWidth * 0.35;
+    ctx.beginPath();
+    ctx.moveTo(j.x, j.y);
+    ctx.lineTo(j.x + Math.cos(j.angle) * j.len,
+      j.y + Math.sin(j.angle) * j.len);
+    ctx.stroke();
+  }
+  // オーブ（VOID破裂オーブ流用・小さめ）
+  for (const orb of p2.orbs) {
+    if (voidOrbImage.complete && voidOrbImage.naturalWidth > 0) {
+      const size = P.orbBurst.orbDiameter / 0.957;
+      ctx.drawImage(voidOrbImage,
+        orb.x - size / 2, orb.y - size / 2, size, size);
+    } else {
+      ctx.fillStyle = '#1e1038';
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, P.orbBurst.orbDiameter / 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // 弾
+  for (const b of p2.bullets) {
+    ctx.fillStyle = '#e9d5ff';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(150, 100, 255, 0.9)';
+    ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  for (const b of p2.warpBullets) {
+    if (b.stage === 'warp') continue;
+    ctx.fillStyle = '#fff3c4';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+  }
+  // 本体 待機スプライトシート 4x4 16フレーム 140ms
+  const frame = Math.floor(p2.elapsed / P.frameTime) % 16;
+  const fw = 384;
+  const fh = 256;
+  const drawW = boss.w * 1.5;
+  const drawH = drawW * fh / fw;
+  if (p2.lifeConvert) {
+    const grad = ctx.createRadialGradient(
+      boss.x, boss.y, 1, boss.x, boss.y, boss.w * 0.8);
+    grad.addColorStop(0, 'rgba(230, 210, 255, 0.5)');
+    grad.addColorStop(1, 'rgba(230, 210, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y, boss.w * 0.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (singularityPhase2Image.complete &&
+      singularityPhase2Image.naturalWidth > 0) {
+    ctx.drawImage(singularityPhase2Image,
+      (frame % 4) * fw, Math.floor(frame / 4) * fh, fw, fh,
+      boss.x - drawW / 2, boss.y - drawH / 2, drawW, drawH);
+  }
+  ctx.restore();
+}
+
 function drawSingularity() {
   if (!boss || boss.id !== 'singularity') return;
   const ss = singularitySystem.getRenderState();
   if (!ss) return;
+  if (ss.phase === 2 && ss.p2) {
+    drawSingularityPhase2(ss);
+    return;
+  }
   const cfg = SINGULARITY_CONFIG;
   const r = boss.w / 2;
   ctx.save();

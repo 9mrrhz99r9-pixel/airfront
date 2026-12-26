@@ -167,6 +167,14 @@ window.createCombatSystem = function (getState, setState) {
       continue;
     }
 
+    // SINGULARITY生命変換中はダメージ無効＋同量回復
+    if (boss.id === 'singularity' &&
+        singularitySystem.isLifeConvertActive()) {
+      boss.hp = Math.min(boss.maxHp, boss.hp + 1);
+      b.dead = true;
+      continue;
+    }
+
     boss.hp--;
 
 // PRISM 被弾演出
