@@ -377,7 +377,8 @@ enemies = movementResult.enemies;
     } else if (boss.id === 'singularity') {
       singularitySystem.update(dt, {
         W, H, boss, player, selectedBossDifficulty,
-        enemies, enemySystem
+        enemies, enemySystem, playerBullets, enemyBullets,
+        playerBulletSpeed: CONFIG.playerBulletSpeed
       });
     } else if (boss.id === 'void') {
       voidSystem.update(dt, { W, H, boss, player, selectedBossDifficulty });
@@ -635,6 +636,7 @@ const renderer = window.createRenderer(() => ({
   singularityPillarImage, singularityHomingImage,
   singularityWorldBeamImage, singularityRiftImage,
   singularityShadowBallImage, singularityMeteorImages,
+  singularityPhase2Image,
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
   BASTION_ARM_WIDTH_RATIO,

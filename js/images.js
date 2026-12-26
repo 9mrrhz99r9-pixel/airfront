@@ -135,3 +135,6 @@ const singularityMeteorImages = ['a', 'b'].map((suffix) => {
   img.src = `assets/boss/singularity_meteor_${suffix}.PNG`;
   return img;
 });
+const singularityPhase2Image = new Image();
+singularityPhase2Image.src =
+  'assets/boss/singularity_phase2_idle_4x4.png';

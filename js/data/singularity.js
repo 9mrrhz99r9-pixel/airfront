@@ -52,27 +52,57 @@ const SINGULARITY_CONFIG = {
 
 const SINGULARITY_DIFFICULTY = {
   EASY: {
-    hp: 200, phase2Hp: 200,
+    hp: 200, phase2Hp: 250,
     waitTime: 4.0,
     homingCount: 5, summonCount: 10, summonCap: 6, shadowBallCount: 3,
     meteorIntervalMean: 3.0
   },
   NORMAL: {
-    hp: 300, phase2Hp: 300,
+    hp: 300, phase2Hp: 375,
     waitTime: 3.0,
     homingCount: 6, summonCount: 15, summonCap: 8, shadowBallCount: 4,
     meteorIntervalMean: 2.3
   },
   HARD: {
-    hp: 400, phase2Hp: 400,
+    hp: 400, phase2Hp: 500,
     waitTime: 2.5,
     homingCount: 7, summonCount: 20, summonCap: 10, shadowBallCount: 5,
     meteorIntervalMean: 1.7
   },
   EXPERT: {
-    hp: 700, phase2Hp: 700,
+    hp: 700, phase2Hp: 875,
     waitTime: 0.3,
     homingCount: 9, summonCount: 30, summonCap: 14, shadowBallCount: 7,
     meteorIntervalMean: 1.2
+  }
+};
+
+// 第2形態設定（仮値含む）
+const SINGULARITY_PHASE2 = {
+  hitRadiusRatio: 0.35,       // 判定半径（本体幅に対する割合）
+  frameTime: 0.14,            // 待機アニメ 140ms
+  waitTimes: { EASY: 3.5, NORMAL: 2.8, HARD: 2.2, EXPERT: 1.2 },
+  // 大技（存在崩壊）クールタイム。時間加速中は25%
+  collapseCooldown: { EASY: 45, NORMAL: 40, HARD: 35, EXPERT: 30 },
+  timeAccelCycle: 60,         // 30秒加速 / 30秒通常
+  // 生命変換の対象攻撃
+  lifeConvertAttacks: ['orbBurst', 'dimensionReflect'],
+  lightning: { counts: { EASY: 3, NORMAL: 4, HARD: 5, EXPERT: 7 },
+    interval: 0.7, fallTime: 0.35, width: 14 },
+  orbBurst: {
+    orbs: { EASY: 3, NORMAL: 4, HARD: 6, EXPERT: 8 },
+    bullets: { EASY: 16, NORMAL: 24, HARD: 32, EXPERT: 40 },
+    bulletSpeed: 200, orbDiameter: 44
+  },
+  dimensionReflect: {
+    holes: { EASY: 4, NORMAL: 5, HARD: 6, EXPERT: 7 },
+    shots: { EASY: 8, NORMAL: 12, HARD: 16, EXPERT: 20 },
+    interval: 1, warpDelay: 0.5, bulletSpeed: 320
+  },
+  collapse: {
+    spaceLock: { time: 8, interval: 0.5, speedRatio: 0.8 },
+    judgment: { lockTime: 0.8, warnTime: 0.5, beamWidth: 46, beamSpeed: 900 },
+    siege: { time: 10, interval: 1.2, speedRatio: 1.2, warnTime: 0.5 },
+    doom: { chargeTime: 3, radiusRatio: 0.22 }
   }
 };
