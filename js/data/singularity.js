@@ -85,7 +85,7 @@ const SINGULARITY_PHASE2 = {
   // 大技（存在崩壊）クールタイム。時間加速中は25%
   collapseCooldown: { EASY: 45, NORMAL: 40, HARD: 35, EXPERT: 30 },
   timeAccelCycle: 60,         // 30秒加速 / 30秒通常
-  // 生命変換の対象攻撃
+  // 弾道反転の対象攻撃
   ballisticReversalAttacks: ['orbBurst', 'dimensionReflect'],
   ballisticReversalLimit: 10,
   ballisticReversalSpeed: 300,

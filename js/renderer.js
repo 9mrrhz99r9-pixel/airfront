@@ -886,7 +886,7 @@ function drawSingularityRifts() {
 
 // SINGULARITY 第2形態描画（待機スプライト＋各攻撃）
 
-// SINGULARITY 第2形態 補助技エフェクト（時間加速・生命変換）
+// SINGULARITY 第2形態 補助技エフェクト（時間加速・弾道反転）
 let singularityAccelFx = 0;   // 0..1 出現/収束の進行
 let singularityReversalFx = 0;
 let singularityFxLastTime = 0;
@@ -936,7 +936,7 @@ function drawSingularitySupportFx(ss) {
     }
   }
 
-  // 生命変換: 外側から中心へ吸い込まれる渦状粒子
+  // 弾道反転: 外側から中心へ吸い込まれる渦状粒子
   if (singularityReversalFx > 0.02) {
     const intensity = 0.45 + 0.55 * ((p2.absorbed || 0) / 10);
     const colors = ['rgba(196, 181, 253,', 'rgba(255, 215, 120,',
