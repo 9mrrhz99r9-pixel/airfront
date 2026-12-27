@@ -86,7 +86,9 @@ const SINGULARITY_PHASE2 = {
   collapseCooldown: { EASY: 45, NORMAL: 40, HARD: 35, EXPERT: 30 },
   timeAccelCycle: 60,         // 30秒加速 / 30秒通常
   // 生命変換の対象攻撃
-  lifeConvertAttacks: ['orbBurst', 'dimensionReflect'],
+  ballisticReversalAttacks: ['orbBurst', 'dimensionReflect'],
+  ballisticReversalLimit: 10,
+  ballisticReversalSpeed: 300,
   lightning: { counts: { EASY: 3, NORMAL: 4, HARD: 5, EXPERT: 7 },
     interval: 0.7, fallTime: 0.35, width: 14 },
   orbBurst: {
