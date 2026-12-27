@@ -135,6 +135,20 @@ const singularityMeteorImages = ['a', 'b'].map((suffix) => {
   img.src = `assets/boss/singularity_meteor_${suffix}.PNG`;
   return img;
 });
+const singularityLightningImage = new Image();
+singularityLightningImage.src = 'assets/boss/singularity_lightning.PNG';
+const singularityWarpBulletImage = new Image();
+singularityWarpBulletImage.src = 'assets/boss/singularity_warp_bullet.PNG';
+const singularityJudgmentBeamImage = new Image();
+singularityJudgmentBeamImage.src = 'assets/boss/singularity_judgment_beam.PNG';
+const singularityPortalImage = new Image();
+singularityPortalImage.src = 'assets/boss/singularity_portal.PNG';
+const singularityReversalBulletImage = new Image();
+singularityReversalBulletImage.src = 'assets/boss/singularity_reversal_bull.PNG';
+const singularityOrbImage = new Image();
+singularityOrbImage.src = 'assets/boss/singularity_orb.PNG';
+const singularityWarpHoleImage = new Image();
+singularityWarpHoleImage.src = 'assets/boss/singularity_warp_hole.PNG';
 const singularityPhase2Image = new Image();
 singularityPhase2Image.src =
   'assets/boss/singularity_phase2_idle_4x4.png';
