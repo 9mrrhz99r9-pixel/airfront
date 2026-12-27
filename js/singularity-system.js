@@ -324,12 +324,14 @@ window.createSingularitySystem = function createSingularitySystem() {
             .map(o => ({ ...o, timer: P.collapse.siege.warnTime + rand(0, 1) }));
           a.sub.siege = { timer: P.collapse.siege.time };
         } else if (pat === 'doom') {
-          const n = 2 + Math.floor(Math.random() * 3);
-          p2.doomSpheres = scatter(n, state.W * 0.4,
-            state.H * 0.2, state.H * 0.75)
-            .map(o => ({ ...o,
-              fuse: P.collapse.doom.chargeTime + rand(0, 0.8),
-              fired: false, flash: 0 }));
+          // 終焉の刻: 縦長の安全エリア1つ（画面幅25%）、左右が危険エリア
+          const safeWidth = state.W * 0.25;
+          const safeX = rand(0, state.W - safeWidth);
+          p2.doomSpheres = [{
+            safeX, safeWidth,
+            fuse: P.collapse.doom.chargeTime,
+            fired: false, flash: 0
+          }];
           a.sub.doom = {};
         }
       }
@@ -605,8 +607,8 @@ window.createSingularitySystem = function createSingularitySystem() {
       }
       for (const sphere of p2.doomSpheres) {
         if (sphere.fired && sphere.flash > 0.15 &&
-            Math.hypot(player.x - sphere.x, player.y - sphere.y) <
-            state.W * SINGULARITY_PHASE2.collapse.doom.radiusRatio) {
+            (player.x < sphere.safeX ||
+             player.x > sphere.safeX + sphere.safeWidth)) {
           return true;
         }
       }
