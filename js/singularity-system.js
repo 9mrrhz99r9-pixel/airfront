@@ -215,6 +215,8 @@ window.createSingularitySystem = function createSingularitySystem() {
     state.W = context.W;
     state.H = context.H;
     state.difficulty = context.selectedBossDifficulty || 'EASY';
+    state.enemyBullets = context.enemyBullets;
+    state.playerY = context.player ? context.player.y : state.H - 140;
     const boss = context.boss;
     boss.x = state.W / 2;
     boss.y = state.H * cfg.targetYRatio;
@@ -261,9 +263,36 @@ window.createSingularitySystem = function createSingularitySystem() {
     return (state.p2.elapsed % SINGULARITY_PHASE2.timeAccelCycle) < 30;
   }
 
-  function isLifeConvertActive() {
+  function isBallisticReversalActive() {
     return !!state && state.phase === 2 && state.p2 && state.p2.attack &&
-      SINGULARITY_PHASE2.lifeConvertAttacks.includes(state.p2.attack.type);
+      SINGULARITY_PHASE2.ballisticReversalAttacks
+        .includes(state.p2.attack.type);
+  }
+
+  // 弾道反転: 命中弾を吸収し、10発で一斉放出
+  function absorbBullet(boss) {
+    if (!isBallisticReversalActive()) return false;
+    const p2 = state.p2;
+    p2.absorbed = (p2.absorbed || 0) + 1;
+    p2.absorbFlash = 0.25;
+    if (p2.absorbed >= SINGULARITY_PHASE2.ballisticReversalLimit) {
+      p2.absorbed = 0;
+      p2.releaseFlash = 0.4;
+      if (state.enemyBullets) {
+        const speed = SINGULARITY_PHASE2.ballisticReversalSpeed;
+        for (let i = 0; i < 10; i++) {
+          const targetX = state.W * (0.05 + 0.9 * (i / 9));
+          const ang = Math.atan2(state.playerY - boss.y,
+            targetX - boss.x);
+          state.enemyBullets.push({
+            x: boss.x, y: boss.y,
+            vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+            r: 6, reversal: true
+          });
+        }
+      }
+    }
+    return true;
   }
 
   function scatter(count, minDist, yMin, yMax) {
@@ -348,6 +377,10 @@ window.createSingularitySystem = function createSingularitySystem() {
   }
 
   function updatePhase2(dt, context) {
+    const p2state = state.p2;
+    if (p2state.absorbFlash > 0) p2state.absorbFlash -= dt;
+    if (p2state.releaseFlash > 0) p2state.releaseFlash -= dt;
+    if (!isBallisticReversalActive()) p2state.absorbed = 0;
     const p2 = state.p2;
     const P = SINGULARITY_PHASE2;
     const d = state.difficulty;
@@ -699,7 +732,10 @@ window.createSingularitySystem = function createSingularitySystem() {
         portals: state.p2.portals,
         doomSpheres: state.p2.doomSpheres,
         judgment: state.p2.judgment,
-        lifeConvert: isLifeConvertActive(),
+        ballisticReversal: isBallisticReversalActive(),
+        absorbed: state.p2.absorbed || 0,
+        absorbFlash: state.p2.absorbFlash || 0,
+        releaseFlash: state.p2.releaseFlash || 0,
         timeAccelerated: timeAccelerated(),
         elapsed: state.p2.elapsed
       } : null
@@ -709,6 +745,6 @@ window.createSingularitySystem = function createSingularitySystem() {
   return {
     reset, update, handleDefeat, isInvincible,
     checkPlayerCollision, checkBulletHit, getRenderState,
-    isLifeConvertActive
+    isBallisticReversalActive, absorbBullet
   };
 };

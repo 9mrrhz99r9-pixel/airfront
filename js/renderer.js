@@ -888,7 +888,7 @@ function drawSingularityRifts() {
 
 // SINGULARITY 第2形態 補助技エフェクト（時間加速・生命変換）
 let singularityAccelFx = 0;   // 0..1 出現/収束の進行
-let singularityConvertFx = 0;
+let singularityReversalFx = 0;
 let singularityFxLastTime = 0;
 
 function drawSingularitySupportFx(ss) {
@@ -898,8 +898,8 @@ function drawSingularitySupportFx(ss) {
   singularityFxLastTime = now;
   singularityAccelFx += ((p2.timeAccelerated ? 1 : 0) -
     singularityAccelFx) * Math.min(1, dt * 3);
-  singularityConvertFx += ((p2.lifeConvert ? 1 : 0) -
-    singularityConvertFx) * Math.min(1, dt * 3);
+  singularityReversalFx += ((p2.ballisticReversal ? 1 : 0) -
+    singularityReversalFx) * Math.min(1, dt * 3);
   const r = boss.w / 2;
   ctx.save();
 
@@ -937,7 +937,8 @@ function drawSingularitySupportFx(ss) {
   }
 
   // 生命変換: 外側から中心へ吸い込まれる渦状粒子
-  if (singularityConvertFx > 0.02) {
+  if (singularityReversalFx > 0.02) {
+    const intensity = 0.45 + 0.55 * ((p2.absorbed || 0) / 10);
     const colors = ['rgba(196, 181, 253,', 'rgba(255, 215, 120,',
       'rgba(255, 255, 255,'];
     for (let i = 0; i < 36; i++) {
@@ -945,7 +946,7 @@ function drawSingularitySupportFx(ss) {
       const rad = r * 1.7 * (1 - cycle) + r * 0.15;
       const ang = i * 2.4 + now * 2.2 + cycle * 2.5;
       ctx.fillStyle = colors[i % 3] +
-        (singularityConvertFx * (0.25 + cycle * 0.75)) + ')';
+        (singularityReversalFx * intensity * (0.25 + cycle * 0.75)) + ')';
       ctx.beginPath();
       ctx.arc(boss.x + Math.cos(ang) * rad,
         boss.y + Math.sin(ang) * rad, 2 + cycle * 2.5, 0, Math.PI * 2);
@@ -955,11 +956,26 @@ function drawSingularitySupportFx(ss) {
     const grad = ctx.createRadialGradient(
       boss.x, boss.y, 1, boss.x, boss.y, r * 0.9);
     grad.addColorStop(0, 'rgba(255, 255, 255,' +
-      (0.35 * singularityConvertFx * pulse) + ')');
+      (0.35 * singularityReversalFx * pulse) + ')');
     grad.addColorStop(1, 'rgba(180, 140, 255, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(boss.x, boss.y, r * 0.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (p2.releaseFlash > 0) {
+    const t = 1 - p2.releaseFlash / 0.4;
+    ctx.strokeStyle = 'rgba(255, 230, 170,' + (0.9 * (1 - t)) + ')';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y, r * (0.6 + t * 1.6), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (p2.absorbFlash > 0) {
+    ctx.fillStyle = 'rgba(255, 255, 255,' +
+      (0.5 * p2.absorbFlash / 0.25) + ')';
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y, r * 0.35, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -1092,7 +1108,7 @@ function drawSingularityPhase2(ss) {
   const fh = 256;
   const drawW = boss.w * 1.5;
   const drawH = drawW * fh / fw;
-  if (p2.lifeConvert) {
+  if (p2.ballisticReversal) {
     const grad = ctx.createRadialGradient(
       boss.x, boss.y, 1, boss.x, boss.y, boss.w * 0.8);
     grad.addColorStop(0, 'rgba(230, 210, 255, 0.5)');
@@ -1994,8 +2010,20 @@ function draw() {
     // 敵弾
   ctx.fillStyle = '#ff3030';
   for (const b of enemyBullets) {
-    if (b.novaEnergy) continue;
+    if (b.novaEnergy || b.reversal) continue;
     ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+  }
+  // 弾道反転の放出弾（紫・金の発光球）
+  for (const b of enemyBullets) {
+    if (!b.reversal) continue;
+    ctx.fillStyle = 'rgba(180, 140, 255, 0.5)';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffe9b0';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
   }
   // NOVA エネルギー弾（画像。未読み込み時は青白い球）
   for (const b of enemyBullets) {
