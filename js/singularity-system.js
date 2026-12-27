@@ -281,9 +281,8 @@ window.createSingularitySystem = function createSingularitySystem() {
       if (state.enemyBullets) {
         const speed = SINGULARITY_PHASE2.ballisticReversalSpeed;
         for (let i = 0; i < 10; i++) {
-          const targetX = state.W * (0.05 + 0.9 * (i / 9));
-          const ang = Math.atan2(state.playerY - boss.y,
-            targetX - boss.x);
+          // 真下を中心に±75°の範囲でランダムな方向へ
+          const ang = Math.PI / 2 + rand(-1.31, 1.31);
           state.enemyBullets.push({
             x: boss.x, y: boss.y,
             vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
