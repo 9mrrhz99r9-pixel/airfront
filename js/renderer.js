@@ -885,6 +885,86 @@ function drawSingularityRifts() {
 
 
 // SINGULARITY 第2形態描画（待機スプライト＋各攻撃）
+
+// SINGULARITY 第2形態 補助技エフェクト（時間加速・生命変換）
+let singularityAccelFx = 0;   // 0..1 出現/収束の進行
+let singularityConvertFx = 0;
+let singularityFxLastTime = 0;
+
+function drawSingularitySupportFx(ss) {
+  const p2 = ss.p2;
+  const now = p2.elapsed;
+  const dt = Math.min(0.1, Math.max(0, now - singularityFxLastTime));
+  singularityFxLastTime = now;
+  singularityAccelFx += ((p2.timeAccelerated ? 1 : 0) -
+    singularityAccelFx) * Math.min(1, dt * 3);
+  singularityConvertFx += ((p2.lifeConvert ? 1 : 0) -
+    singularityConvertFx) * Math.min(1, dt * 3);
+  const r = boss.w / 2;
+  ctx.save();
+
+  // 時間加速: 紫・金の回転リング2〜3本＋粒子
+  if (singularityAccelFx > 0.02) {
+    const scale = 0.4 + 0.6 * singularityAccelFx;
+    const rings = [
+      { radius: r * 1.05, tilt: 0.35, speed: 2.6, color: 'rgba(167, 139, 250,' },
+      { radius: r * 1.25, tilt: 0.55, speed: -1.9, color: 'rgba(255, 215, 120,' },
+      { radius: r * 1.45, tilt: 0.25, speed: 1.4, color: 'rgba(196, 181, 253,' }
+    ];
+    rings.forEach((ring, i) => {
+      const wobble = 1 + Math.sin(now * 2 + i * 2.1) * 0.05;
+      ctx.save();
+      ctx.translate(boss.x, boss.y);
+      ctx.rotate(now * ring.speed);
+      ctx.scale(1, ring.tilt + Math.sin(now * 1.3 + i) * 0.08);
+      ctx.strokeStyle = ring.color + (0.75 * singularityAccelFx) + ')';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, ring.radius * scale * wobble, 0, Math.PI * 1.65);
+      ctx.stroke();
+      ctx.restore();
+    });
+    for (let i = 0; i < 18; i++) {
+      const ang = now * 3.2 + i * (Math.PI * 2 / 18);
+      const rad = r * (1.1 + (i % 3) * 0.18) * scale;
+      ctx.fillStyle = 'rgba(255, 230, 170,' +
+        (0.8 * singularityAccelFx) + ')';
+      ctx.beginPath();
+      ctx.arc(boss.x + Math.cos(ang) * rad,
+        boss.y + Math.sin(ang) * rad * 0.55, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 生命変換: 外側から中心へ吸い込まれる渦状粒子
+  if (singularityConvertFx > 0.02) {
+    const colors = ['rgba(196, 181, 253,', 'rgba(255, 215, 120,',
+      'rgba(255, 255, 255,'];
+    for (let i = 0; i < 36; i++) {
+      const cycle = (now * 0.55 + i / 36) % 1;
+      const rad = r * 1.7 * (1 - cycle) + r * 0.15;
+      const ang = i * 2.4 + now * 2.2 + cycle * 2.5;
+      ctx.fillStyle = colors[i % 3] +
+        (singularityConvertFx * (0.25 + cycle * 0.75)) + ')';
+      ctx.beginPath();
+      ctx.arc(boss.x + Math.cos(ang) * rad,
+        boss.y + Math.sin(ang) * rad, 2 + cycle * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const pulse = 0.5 + 0.5 * Math.sin(now * 6);
+    const grad = ctx.createRadialGradient(
+      boss.x, boss.y, 1, boss.x, boss.y, r * 0.9);
+    grad.addColorStop(0, 'rgba(255, 255, 255,' +
+      (0.35 * singularityConvertFx * pulse) + ')');
+    grad.addColorStop(1, 'rgba(180, 140, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y, r * 0.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawSingularityPhase2(ss) {
   const p2 = ss.p2;
   const P = SINGULARITY_PHASE2;
@@ -1029,6 +1109,7 @@ function drawSingularityPhase2(ss) {
       boss.x - drawW / 2, boss.y - drawH / 2, drawW, drawH);
   }
   ctx.restore();
+  drawSingularitySupportFx(ss);
 }
 
 function drawSingularity() {
