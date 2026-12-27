@@ -130,6 +130,7 @@ function resetGame() {
 
   // 電磁防壁発生器を初期化
 shieldSystem.resetShield();
+  attachmentSystem.reset(maxHp);
 
   boss = null;
   const taintResetState = taintSystem.resetTaintState();
@@ -334,6 +335,9 @@ function update(dt) {
   
   elapsed += dt;
   if (invincibleTimer > 0) invincibleTimer -= dt;
+
+  // 新規アタッチメント効果
+  attachmentSystem.update(dt);
 
   // プレイヤー移動・射撃
   playerSystem.updatePlayer(dt);
@@ -640,6 +644,7 @@ const renderer = window.createRenderer(() => ({
   singularityPhase2Image,
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
+  attachmentFx: attachmentSystem.getRenderState(),
   BASTION_ARM_WIDTH_RATIO,
   BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
   PRISM_CONFIG, getBastionArmBase, formatTime
@@ -656,6 +661,25 @@ const enemySystem = window.createEnemySystem(() => ({
   H
 }));
 
+const attachmentSystem = window.createAttachmentSystem(
+  () => ({
+    player,
+    playerBullets,
+    enemies,
+    guardGroups,
+    boss,
+    gameMode,
+    W,
+    H,
+    battleAttachment
+  }),
+  values => {
+    if (values.playerBullets !== undefined) {
+      playerBullets = values.playerBullets;
+    }
+  }
+);
+
   // プレイヤーシステムの初期化
 const playerSystem = window.createPlayerSystem(
   () => ({
@@ -666,7 +690,8 @@ const playerSystem = window.createPlayerSystem(
     fireTimer,
     W,
     CONFIG,
-    battleAttachment
+    battleAttachment,
+    attachmentSystem
   }),
   values => {
     if (values.moveDeltaX !== undefined) {
@@ -784,6 +809,7 @@ const combatSystem = window.createCombatSystem(
     taintSystem,
     dreadnoughtSystem,
     shieldSystem,
+    attachmentSystem,
     endGame: clear => screensSystem.endGame(clear)
   }),
   values => {

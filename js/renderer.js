@@ -45,7 +45,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   singularityPhase2Image,
-    shieldHp, shieldFlashTimer, shieldParticles,
+    shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
     BASTION_ARM_WIDTH_RATIO,
     BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
     PRISM_CONFIG, getBastionArmBase, formatTime;
@@ -92,7 +92,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   singularityPhase2Image,
-      shieldHp, shieldFlashTimer, shieldParticles,
+      shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
       BASTION_ARM_WIDTH_RATIO,
       BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
       PRISM_CONFIG, getBastionArmBase, formatTime
@@ -2049,7 +2049,54 @@ function draw() {
   // プレイヤー弾
   ctx.fillStyle = '#9cecff';
   for (const b of playerBullets) {
+    if (b.missile) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 2);
+      ctx.fillStyle = '#ffb347';
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(5, 8);
+      ctx.lineTo(-5, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
+    if (b.drone) {
+      ctx.fillStyle = '#a7f3d0';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      continue;
+    }
     ctx.fillRect(b.x - 2, b.y - 9, 4, 18);
+  }
+  // セーフゾーン
+  if (attachmentFx && attachmentFx.safeZone) {
+    const z = attachmentFx.safeZone;
+    ctx.fillStyle = 'rgba(120, 255, 190, 0.15)';
+    ctx.beginPath();
+    ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120, 255, 190, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(z.x, z.y, z.r, -Math.PI / 2,
+      -Math.PI / 2 + Math.PI * 2 * (z.remaining / z.duration));
+    ctx.stroke();
+  }
+  // サポートドローン
+  if (attachmentFx && attachmentFx.drone) {
+    const d = attachmentFx.drone;
+    ctx.fillStyle = '#d1fae5';
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#065f46';
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, 5, 0, Math.PI * 2);
+    ctx.fill();
   }
     // 敵弾
   ctx.fillStyle = '#ff3030';
