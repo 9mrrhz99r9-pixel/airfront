@@ -43,6 +43,7 @@ window.createRenderer = function (getState) {
   singularityPillarImage, singularityHomingImage,
   singularityWorldBeamImage, singularityRiftImage,
   singularityShadowBallImage, singularityMeteorImages,
+  singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   singularityPhase2Image,
     shieldHp, shieldFlashTimer, shieldParticles,
     BASTION_ARM_WIDTH_RATIO,
@@ -89,6 +90,7 @@ window.createRenderer = function (getState) {
   singularityPillarImage, singularityHomingImage,
   singularityWorldBeamImage, singularityRiftImage,
   singularityShadowBallImage, singularityMeteorImages,
+  singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   singularityPhase2Image,
       shieldHp, shieldFlashTimer, shieldParticles,
       BASTION_ARM_WIDTH_RATIO,
@@ -987,6 +989,13 @@ function drawSingularityPhase2(ss) {
   ctx.save();
   // 落雷
   for (const l of p2.lightnings) {
+    if (singularityLightningImage.complete &&
+        singularityLightningImage.naturalWidth > 0) {
+      const iw = 60;
+      ctx.drawImage(singularityLightningImage,
+        l.x - iw / 2, l.y, iw, l.len);
+      continue;
+    }
     ctx.strokeStyle = 'rgba(196, 181, 253, 0.95)';
     ctx.lineWidth = P.lightning.width;
     ctx.beginPath();
@@ -1001,13 +1010,16 @@ function drawSingularityPhase2(ss) {
     ctx.lineWidth = 3;
     ctx.stroke();
   }
-  // ワープホール（VOID素材流用）
+  // ワープホール
   for (const hole of p2.holes) {
-    if (voidHoleImage.complete && voidHoleImage.naturalWidth > 0) {
-      const iw = 64 / 0.963;
-      const ih = iw * (voidHoleImage.naturalHeight /
-        voidHoleImage.naturalWidth);
-      ctx.drawImage(voidHoleImage, hole.x - iw / 2, hole.y - ih / 2, iw, ih);
+    if (singularityWarpHoleImage.complete &&
+        singularityWarpHoleImage.naturalWidth > 0) {
+      const iw = 70;
+      ctx.save();
+      ctx.translate(hole.x, hole.y);
+      ctx.rotate(p2.elapsed * 1.5);
+      ctx.drawImage(singularityWarpHoleImage, -iw / 2, -iw / 2, iw, iw);
+      ctx.restore();
     } else {
       ctx.strokeStyle = 'rgba(167, 139, 250, 0.9)';
       ctx.beginPath();
@@ -1017,6 +1029,16 @@ function drawSingularityPhase2(ss) {
   }
   // ポータル
   for (const portal of p2.portals) {
+    if (singularityPortalImage.complete &&
+        singularityPortalImage.naturalWidth > 0) {
+      const iw = 56;
+      ctx.save();
+      ctx.translate(portal.x, portal.y);
+      ctx.rotate(-p2.elapsed * 2);
+      ctx.drawImage(singularityPortalImage, -iw / 2, -iw / 2, iw, iw);
+      ctx.restore();
+      continue;
+    }
     ctx.strokeStyle = 'rgba(255, 215, 120, 0.9)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1061,6 +1083,16 @@ function drawSingularityPhase2(ss) {
   }
   if (p2.judgment && p2.judgment.stage === 'beam') {
     const j = p2.judgment;
+    if (singularityJudgmentBeamImage.complete &&
+        singularityJudgmentBeamImage.naturalWidth > 0) {
+      const iw = P.collapse.judgment.beamWidth * 1.6;
+      ctx.save();
+      ctx.translate(j.x, j.y);
+      ctx.rotate(j.angle - Math.PI / 2);
+      ctx.drawImage(singularityJudgmentBeamImage,
+        -iw / 2, 0, iw, j.len);
+      ctx.restore();
+    } else {
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(180, 120, 255, 0.6)';
     ctx.lineWidth = P.collapse.judgment.beamWidth;
@@ -1076,12 +1108,14 @@ function drawSingularityPhase2(ss) {
     ctx.lineTo(j.x + Math.cos(j.angle) * j.len,
       j.y + Math.sin(j.angle) * j.len);
     ctx.stroke();
+    }
   }
-  // オーブ（VOID破裂オーブ流用・小さめ）
+  // オーブ
   for (const orb of p2.orbs) {
-    if (voidOrbImage.complete && voidOrbImage.naturalWidth > 0) {
-      const size = P.orbBurst.orbDiameter / 0.957;
-      ctx.drawImage(voidOrbImage,
+    if (singularityOrbImage.complete &&
+        singularityOrbImage.naturalWidth > 0) {
+      const size = P.orbBurst.orbDiameter;
+      ctx.drawImage(singularityOrbImage,
         orb.x - size / 2, orb.y - size / 2, size, size);
     } else {
       ctx.fillStyle = '#1e1038';
@@ -1099,6 +1133,13 @@ function drawSingularityPhase2(ss) {
   }
   for (const b of p2.warpBullets) {
     if (b.stage === 'warp') continue;
+    if (singularityWarpBulletImage.complete &&
+        singularityWarpBulletImage.naturalWidth > 0) {
+      const size = b.r * 3;
+      ctx.drawImage(singularityWarpBulletImage,
+        b.x - size / 2, b.y - size / 2, size, size);
+      continue;
+    }
     ctx.fillStyle = '#fff3c4';
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
   }
@@ -1120,7 +1161,8 @@ function drawSingularityPhase2(ss) {
   }
   if (singularityPhase2Image.complete &&
       singularityPhase2Image.naturalWidth > 0) {
-    ctx.drawImage(singularityPhase2Image,
+    ctx.drawImage(singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
+  singularityPhase2Image,
       (frame % 4) * fw, Math.floor(frame / 4) * fh, fw, fh,
       boss.x - drawW / 2, boss.y - drawH / 2, drawW, drawH);
   }
@@ -2013,9 +2055,16 @@ function draw() {
     if (b.novaEnergy || b.reversal) continue;
     ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
   }
-  // 弾道反転の放出弾（紫・金の発光球）
+  // 弾道反転の放出弾
   for (const b of enemyBullets) {
     if (!b.reversal) continue;
+    if (singularityReversalBulletImage.complete &&
+        singularityReversalBulletImage.naturalWidth > 0) {
+      const size = b.r * 3.5;
+      ctx.drawImage(singularityReversalBulletImage,
+        b.x - size / 2, b.y - size / 2, size, size);
+      continue;
+    }
     ctx.fillStyle = 'rgba(180, 140, 255, 0.5)';
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r * 2, 0, Math.PI * 2);

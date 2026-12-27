@@ -636,6 +636,7 @@ const renderer = window.createRenderer(() => ({
   singularityPillarImage, singularityHomingImage,
   singularityWorldBeamImage, singularityRiftImage,
   singularityShadowBallImage, singularityMeteorImages,
+  singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   singularityPhase2Image,
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
