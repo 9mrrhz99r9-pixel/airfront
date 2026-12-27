@@ -1161,8 +1161,7 @@ function drawSingularityPhase2(ss) {
   }
   if (singularityPhase2Image.complete &&
       singularityPhase2Image.naturalWidth > 0) {
-    ctx.drawImage(singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
-  singularityPhase2Image,
+    ctx.drawImage(singularityPhase2Image,
       (frame % 4) * fw, Math.floor(frame / 4) * fh, fw, fh,
       boss.x - drawW / 2, boss.y - drawH / 2, drawW, drawH);
   }
@@ -2004,6 +2003,9 @@ function drawEnemy(e) {
   if (img && img.complete && img.naturalWidth > 0) {
     let w = 42;
     let h = 56;
+    if (e.type === 'guard') {
+      h = 42;
+    }
 
     // CHARGERは少し大きく表示
     if (e.type === 'charger') {
