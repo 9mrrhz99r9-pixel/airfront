@@ -927,23 +927,22 @@ function drawSingularityPhase2(ss) {
     ctx.ellipse(portal.x, portal.y, 26, 26, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
-  // 終焉の刻 球と危険範囲
+  // 終焉の刻 安全エリア（縦長）と左右の危険エリア
   for (const sphere of p2.doomSpheres) {
-    const radius = W * P.collapse.doom.radiusRatio;
-    ctx.fillStyle = sphere.fired && sphere.flash > 0
-      ? 'rgba(255, 240, 200, 0.5)' : 'rgba(150, 100, 255, 0.12)';
-    ctx.strokeStyle = 'rgba(196, 181, 253, 0.8)';
+    const dangerFill = sphere.fired && sphere.flash > 0
+      ? 'rgba(255, 240, 200, 0.55)' : 'rgba(150, 100, 255, 0.16)';
+    ctx.fillStyle = dangerFill;
+    ctx.fillRect(0, 0, sphere.safeX, H);
+    ctx.fillRect(sphere.safeX + sphere.safeWidth, 0,
+      W - sphere.safeX - sphere.safeWidth, H);
+    ctx.strokeStyle = 'rgba(255, 243, 196, 0.9)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(sphere.x, sphere.y, radius, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    const grad = ctx.createRadialGradient(
-      sphere.x, sphere.y, 1, sphere.x, sphere.y, 22);
-    grad.addColorStop(0, '#fffdf2');
-    grad.addColorStop(1, 'rgba(150, 100, 255, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(sphere.x, sphere.y, 22, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(sphere.safeX, 0);
+    ctx.lineTo(sphere.safeX, H);
+    ctx.moveTo(sphere.safeX + sphere.safeWidth, 0);
+    ctx.lineTo(sphere.safeX + sphere.safeWidth, H);
+    ctx.stroke();
   }
   // 次元断罪 ロック・予告・ビーム
   const sub = p2.attack && p2.attack.sub ? p2.attack.sub.judgment : null;
