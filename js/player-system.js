@@ -14,7 +14,8 @@ window.createPlayerSystem = function (getState, setState) {
       fireTimer,
       W,
       CONFIG,
-      battleAttachment
+      battleAttachment,
+      attachmentSystem
     } = getState();
 
     // プレイヤー左右移動
@@ -54,6 +55,11 @@ window.createPlayerSystem = function (getState, setState) {
           vx: Math.sin(rad),
           vy: -Math.cos(rad)
         });
+
+        // ミサイルランチャーの発射判定（通常弾1発ごと）
+        if (attachmentSystem) {
+          attachmentSystem.rollMissile(player, playerBullets);
+        }
       }
 
       // 基本発射間隔
@@ -108,8 +114,9 @@ window.createPlayerSystem = function (getState, setState) {
 
     // 弾の移動
     for (const b of playerBullets) {
-      b.x += (b.vx ?? 0) * bulletSpeed * dt;
-      b.y += (b.vy ?? -1) * bulletSpeed * dt;
+      const speed = b.speed ?? bulletSpeed;
+      b.x += (b.vx ?? 0) * speed * dt;
+      b.y += (b.vy ?? -1) * speed * dt;
     }
 
     // 画面外に出た弾を削除

@@ -39,6 +39,30 @@ const ATTACHMENT_DATA = [
     ]
   },
   {
+    id: 'support_drone',
+    name: 'サポートドローン',
+    image: 'assets/attachments/support_drone.PNG',
+    effects: ['射撃間隔1.2秒', '射撃間隔1.0秒', '射撃間隔0.8秒', '射撃間隔0.6秒']
+  },
+  {
+    id: 'auto_repair',
+    name: '自動修復システム',
+    image: 'assets/attachments/auto_repair.PNG',
+    effects: ['無傷45秒でHP1回復', '無傷38秒でHP1回復', '無傷32秒でHP1回復', '無傷26秒でHP1回復']
+  },
+  {
+    id: 'missile_launcher',
+    name: 'ミサイルランチャー',
+    image: 'assets/attachments/missile_launcher.PNG',
+    effects: ['発射確率4%・爆発直径7%', '発射確率6%・爆発直径9%', '発射確率8%・爆発直径11%', '発射確率10%・爆発直径13%']
+  },
+  {
+    id: 'safe_zone',
+    name: 'セーフゾーン展開装置',
+    image: 'assets/attachments/safe_zone.PNG',
+    effects: ['20秒毎・3秒・直径18%', '20秒毎・3.5秒・直径22%', '20秒毎・4秒・直径26%', '20秒毎・4.5秒・直径30%']
+  },
+  {
     id: 'evasion_system',
     name: '緊急回避システム',
     image: 'assets/attachments/evasion_system.PNG',
@@ -90,7 +114,11 @@ function grantTestAttachments() {
     'spread_unit',
     'armor_module',
     'shield_generator',
-    'evasion_system'
+    'evasion_system',
+    'support_drone',
+    'auto_repair',
+    'missile_launcher',
+    'safe_zone'
   ];
 
   const rarities = [
