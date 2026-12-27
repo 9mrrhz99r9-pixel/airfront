@@ -34,42 +34,6 @@ window.createCombatSystem = function (getState, setState) {
       endGame
     } = getState();
 
-  // ミサイル爆発（着弾したミサイルの範囲ダメージ）
-  for (const b of playerBullets) {
-    if (!b.missile || !b.dead || b.exploded) continue;
-    b.exploded = true;
-    const blastR = W * (b.blastRatio ?? 0.07) / 2;
-    for (const e of enemies) {
-      if (e.alive && Math.hypot(e.x - b.x, e.y - b.y) <= blastR) {
-        e.hp--;
-        if (e.hp <= 0) {
-          e.alive = false;
-          score += CONFIG.enemyScore[e.type];
-        }
-      }
-    }
-    for (const group of guardGroups) {
-      for (const m of group.members) {
-        if (m.alive && Math.hypot(m.x - b.x, m.y - b.y) <= blastR) {
-          m.hp--;
-          if (m.hp <= 0) { m.alive = false; score += CONFIG.enemyScore.guard; }
-        }
-      }
-    }
-    if (gameMode === 'boss' && boss && boss.active &&
-        Math.hypot(boss.x - b.x, boss.y - b.y) <= blastR + boss.w / 2 &&
-        !(boss.id === 'void' && voidSystem.isInvincible()) &&
-        !(boss.id === 'singularity' && singularitySystem.isInvincible()) &&
-        !(boss.id === 'nova' && novaSystem.isInvincible())) {
-      if (boss.id === 'singularity' &&
-          singularitySystem.isBallisticReversalActive()) {
-        singularitySystem.absorbBullet(boss);
-      } else {
-        boss.hp--;
-      }
-    }
-  }
-
   for (const b of playerBullets) {
     if (b.dead) continue;
     for (const e of enemies) {
@@ -253,6 +217,42 @@ if (boss.id === 'prism' && prismHitUnit) {
       }
     }
   }
+  // ミサイル爆発（着弾したミサイルの範囲ダメージ）
+  for (const b of playerBullets) {
+    if (!b.missile || !b.dead || b.exploded) continue;
+    b.exploded = true;
+    const blastR = W * (b.blastRatio ?? 0.07) / 2;
+    for (const e of enemies) {
+      if (e.alive && Math.hypot(e.x - b.x, e.y - b.y) <= blastR) {
+        e.hp--;
+        if (e.hp <= 0) {
+          e.alive = false;
+          score += CONFIG.enemyScore[e.type];
+        }
+      }
+    }
+    for (const group of guardGroups) {
+      for (const m of group.members) {
+        if (m.alive && Math.hypot(m.x - b.x, m.y - b.y) <= blastR) {
+          m.hp--;
+          if (m.hp <= 0) { m.alive = false; score += CONFIG.enemyScore.guard; }
+        }
+      }
+    }
+    if (gameMode === 'boss' && boss && boss.active &&
+        Math.hypot(boss.x - b.x, boss.y - b.y) <= blastR + boss.w / 2 &&
+        !(boss.id === 'void' && voidSystem.isInvincible()) &&
+        !(boss.id === 'singularity' && singularitySystem.isInvincible()) &&
+        !(boss.id === 'nova' && novaSystem.isInvincible())) {
+      if (boss.id === 'singularity' &&
+          singularitySystem.isBallisticReversalActive()) {
+        singularitySystem.absorbBullet(boss);
+      } else {
+        boss.hp--;
+      }
+    }
+  }
+
   playerBullets = playerBullets.filter(b => !b.dead);
   enemies = enemies.filter(e => e.alive);
   guardGroups = guardGroups.filter(g => g.members.some(m => m.alive));
