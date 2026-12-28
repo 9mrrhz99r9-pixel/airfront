@@ -149,6 +149,10 @@ const singularityOrbImage = new Image();
 singularityOrbImage.src = 'assets/boss/singularity_orb.PNG';
 const singularityWarpHoleImage = new Image();
 singularityWarpHoleImage.src = 'assets/boss/singularity_warp_hole.PNG';
+const droneImage = new Image();
+droneImage.src = 'assets/attachments/drone.PNG';
+const missileImage = new Image();
+missileImage.src = 'assets/attachments/missile.PNG';
 const singularityPhase2Image = new Image();
 singularityPhase2Image.src =
   'assets/boss/singularity_phase2_idle_4x4.png';

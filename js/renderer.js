@@ -44,6 +44,7 @@ window.createRenderer = function (getState) {
   singularityWorldBeamImage, singularityRiftImage,
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
+  droneImage, missileImage,
   singularityPhase2Image,
     shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
     BASTION_ARM_WIDTH_RATIO,
@@ -91,6 +92,7 @@ window.createRenderer = function (getState) {
   singularityWorldBeamImage, singularityRiftImage,
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
+  droneImage, missileImage,
   singularityPhase2Image,
       shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
       BASTION_ARM_WIDTH_RATIO,
@@ -1161,7 +1163,8 @@ function drawSingularityPhase2(ss) {
   }
   if (singularityPhase2Image.complete &&
       singularityPhase2Image.naturalWidth > 0) {
-    ctx.drawImage(singularityPhase2Image,
+    ctx.drawImage(droneImage, missileImage,
+  singularityPhase2Image,
       (frame % 4) * fw, Math.floor(frame / 4) * fh, fw, fh,
       boss.x - drawW / 2, boss.y - drawH / 2, drawW, drawH);
   }
@@ -2053,6 +2056,12 @@ function draw() {
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 2);
+      if (missileImage.complete && missileImage.naturalWidth > 0) {
+        const size = 36;
+        ctx.drawImage(missileImage, -size / 2, -size / 2, size, size);
+        ctx.restore();
+        continue;
+      }
       ctx.fillStyle = '#ffb347';
       ctx.beginPath();
       ctx.moveTo(0, -10);
@@ -2108,6 +2117,11 @@ function draw() {
   // サポートドローン
   if (attachmentFx && attachmentFx.drone) {
     const d = attachmentFx.drone;
+    if (droneImage.complete && droneImage.naturalWidth > 0) {
+      const size = 40;
+      ctx.drawImage(droneImage, d.x - size / 2, d.y - size / 2,
+        size, size * droneImage.naturalHeight / droneImage.naturalWidth);
+    } else {
     ctx.fillStyle = '#d1fae5';
     ctx.beginPath();
     ctx.arc(d.x, d.y, 10, 0, Math.PI * 2);
@@ -2116,6 +2130,7 @@ function draw() {
     ctx.beginPath();
     ctx.arc(d.x, d.y, 5, 0, Math.PI * 2);
     ctx.fill();
+    }
   }
     // 敵弾
   ctx.fillStyle = '#ff3030';
