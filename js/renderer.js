@@ -1163,8 +1163,7 @@ function drawSingularityPhase2(ss) {
   }
   if (singularityPhase2Image.complete &&
       singularityPhase2Image.naturalWidth > 0) {
-    ctx.drawImage(droneImage, missileImage,
-  singularityPhase2Image,
+    ctx.drawImage(singularityPhase2Image,
       (frame % 4) * fw, Math.floor(frame / 4) * fh, fw, fh,
       boss.x - drawW / 2, boss.y - drawH / 2, drawW, drawH);
   }
