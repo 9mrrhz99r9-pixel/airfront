@@ -6,10 +6,10 @@ window.createAttachmentSystem = function (getState, setState) {
   const DRONE_INTERVAL = { common: 1.2, rare: 1.0, epic: 0.8, legendary: 0.6 };
   const REPAIR_TIME = { common: 45, rare: 38, epic: 32, legendary: 26 };
   const MISSILE = {
-    common: { chance: 0.04, blastRatio: 0.07 },
-    rare: { chance: 0.06, blastRatio: 0.09 },
-    epic: { chance: 0.08, blastRatio: 0.11 },
-    legendary: { chance: 0.10, blastRatio: 0.13 }
+    common: { chance: 0.04, blastRatio: 0.14 },
+    rare: { chance: 0.06, blastRatio: 0.18 },
+    epic: { chance: 0.08, blastRatio: 0.22 },
+    legendary: { chance: 0.10, blastRatio: 0.26 }
   };
   const SAFE_ZONE = {
     common: { duration: 3, diameterRatio: 0.18 },
