@@ -182,7 +182,15 @@ window.createSingularitySystem = function createSingularitySystem() {
     }
     state.homingBullets = state.homingBullets.filter(b =>
       b.x > -40 && b.x < state.W + 40 && b.y > -40 && b.y < state.H + 40);
-    for (const beam of state.worldBeams) beam.time -= dt;
+    // 光の世界ビームは光の玉の現在位置から照射し続ける
+    if (state.worldBeams.length > 0) {
+      const origin = orbPositions(boss)[0];
+      for (const beam of state.worldBeams) {
+        beam.x = origin.x;
+        beam.y = origin.y;
+        beam.time -= dt;
+      }
+    }
     state.worldBeams = state.worldBeams.filter(b => b.time > 0);
     for (const b of state.shadowBalls) {
       if (b.falling) b.y += cfg.shadowBallSpeed * dt;
