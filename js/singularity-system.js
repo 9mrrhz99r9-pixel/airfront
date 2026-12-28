@@ -105,7 +105,7 @@ window.createSingularitySystem = function createSingularitySystem() {
     } else if (a.attribute === 'light' && a.size === 'medium') {
       a.spawnTimer -= dt;
       if (a.remaining > 0 && a.spawnTimer <= 0) {
-        const origin = orbPositions(boss)[0]; // 光の玉から発射
+        const origin = orbPositions(context.boss)[0]; // 光の玉から発射
         const dx = context.player.x - origin.x;
         const dy = context.player.y - origin.y;
         const ang = Math.atan2(dy, dx);
@@ -121,7 +121,7 @@ window.createSingularitySystem = function createSingularitySystem() {
     } else if (a.attribute === 'light' && a.size === 'large') {
       a.spawnTimer -= dt;
       if (a.remaining > 0 && a.spawnTimer <= 0) {
-        const origin = orbPositions(boss)[0]; // 光の玉から照射
+        const origin = orbPositions(context.boss)[0]; // 光の玉から照射
         state.worldBeams.push({
           x: origin.x, y: origin.y,
           angle: rand(0, Math.PI * 2), time: cfg.worldBeamTime
@@ -184,7 +184,7 @@ window.createSingularitySystem = function createSingularitySystem() {
       b.x > -40 && b.x < state.W + 40 && b.y > -40 && b.y < state.H + 40);
     // 光の世界ビームは光の玉の現在位置から照射し続ける
     if (state.worldBeams.length > 0) {
-      const origin = orbPositions(boss)[0];
+      const origin = orbPositions(context.boss)[0];
       for (const beam of state.worldBeams) {
         beam.x = origin.x;
         beam.y = origin.y;
