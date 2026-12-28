@@ -12,19 +12,18 @@ window.createAttachmentSystem = function (getState, setState) {
     legendary: { chance: 0.10, blastRatio: 0.52 }
   };
   const SAFE_ZONE = {
-    common: { duration: 3, diameterRatio: 0.18 },
-    rare: { duration: 3.5, diameterRatio: 0.22 },
-    epic: { duration: 4, diameterRatio: 0.26 },
-    legendary: { duration: 4.5, diameterRatio: 0.30 }
+    common: { interval: 16, duration: 3, diameterRatio: 0.18 },
+    rare: { interval: 13, duration: 3.5, diameterRatio: 0.22 },
+    epic: { interval: 10, duration: 4, diameterRatio: 0.26 },
+    legendary: { interval: 7, duration: 4.5, diameterRatio: 0.30 }
   };
-  const SAFE_ZONE_INTERVAL = 20;
 
   let drone = null;
   let droneTimer = 0;
   let repairTimer = 0;
   let battleMaxHp = 3;
   let safeZone = null;
-  let safeZoneTimer = SAFE_ZONE_INTERVAL;
+  let safeZoneTimer = 16;
   let explosions = [];
 
   function reset(maxHp) {
@@ -33,7 +32,7 @@ window.createAttachmentSystem = function (getState, setState) {
     repairTimer = 0;
     battleMaxHp = maxHp;
     safeZone = null;
-    safeZoneTimer = SAFE_ZONE_INTERVAL;
+    safeZoneTimer = 16;
     explosions = [];
   }
 
@@ -136,6 +135,8 @@ window.createAttachmentSystem = function (getState, setState) {
         safeZone.remaining -= dt;
         if (safeZone.remaining <= 0) safeZone = null;
       } else {
+        const cfg0 = SAFE_ZONE[rarity] ?? SAFE_ZONE.common;
+        if (safeZoneTimer > cfg0.interval) safeZoneTimer = cfg0.interval;
         safeZoneTimer -= dt;
         if (safeZoneTimer <= 0) {
           const cfg = SAFE_ZONE[rarity] ?? SAFE_ZONE.common;
@@ -147,7 +148,7 @@ window.createAttachmentSystem = function (getState, setState) {
             remaining: cfg.duration,
             duration: cfg.duration
           };
-          safeZoneTimer = SAFE_ZONE_INTERVAL;
+          safeZoneTimer = 16;
         }
       }
     } else {
