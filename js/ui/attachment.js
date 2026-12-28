@@ -144,9 +144,53 @@ grantTestAttachments();
 // ボス別アタッチメントドロップ候補
 // =========================
 const BOSS_ATTACHMENT_DROPS = {
-  taint: ['bullet_accelerator', 'shield_generator', 'evasion_system'],
-  dreadnought: ['rapid_loader', 'armor_module', 'bullet_accelerator'],
-  bastion: ['spread_unit', 'armor_module', 'shield_generator']
+  taint: [
+    'auto_repair',
+    'shield_generator',
+    'safe_zone'
+  ],
+  dreadnought: [
+    'missile_launcher',
+    'rapid_loader',
+    'armor_module'
+  ],
+  bastion: [
+    'shield_generator',
+    'evasion_system',
+    'safe_zone'
+  ],
+  photon: [
+    'bullet_accelerator',
+    'spread_unit',
+    'support_drone'
+  ],
+  prism: [
+    'spread_unit',
+    'evasion_system',
+    'auto_repair'
+  ],
+  nova: [
+    'support_drone',
+    'missile_launcher',
+    'bullet_accelerator'
+  ],
+  void: [
+    'rapid_loader',
+    'armor_module',
+    'shield_generator'
+  ],
+  singularity: [
+    'bullet_accelerator',
+    'rapid_loader',
+    'spread_unit',
+    'armor_module',
+    'shield_generator',
+    'evasion_system',
+    'support_drone',
+    'auto_repair',
+    'missile_launcher',
+    'safe_zone'
+  ]
 };
 
 // =========================
