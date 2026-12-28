@@ -222,6 +222,7 @@ if (boss.id === 'prism' && prismHitUnit) {
     if (!b.missile || !b.dead || b.exploded) continue;
     b.exploded = true;
     const blastR = W * (b.blastRatio ?? 0.07) / 2;
+    if (attachmentSystem) attachmentSystem.addExplosion(b.x, b.y, blastR);
     for (const e of enemies) {
       if (e.alive && Math.hypot(e.x - b.x, e.y - b.y) <= blastR) {
         e.hp--;

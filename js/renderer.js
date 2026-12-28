@@ -2086,6 +2086,25 @@ function draw() {
       -Math.PI / 2 + Math.PI * 2 * (z.remaining / z.duration));
     ctx.stroke();
   }
+  // ミサイル爆発エフェクト
+  if (attachmentFx && attachmentFx.explosions) {
+    for (const ex of attachmentFx.explosions) {
+      const t = ex.age / ex.duration;
+      ctx.fillStyle = 'rgba(255, 180, 80,' + (0.55 * (1 - t)) + ')';
+      ctx.beginPath();
+      ctx.arc(ex.x, ex.y, ex.r * (0.4 + 0.6 * t), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 230, 170,' + (0.95 * (1 - t)) + ')';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(ex.x, ex.y, ex.r * (0.4 + 0.6 * t), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255,' + (0.8 * (1 - t)) + ')';
+      ctx.beginPath();
+      ctx.arc(ex.x, ex.y, ex.r * 0.35 * (1 - t), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   // サポートドローン
   if (attachmentFx && attachmentFx.drone) {
     const d = attachmentFx.drone;
