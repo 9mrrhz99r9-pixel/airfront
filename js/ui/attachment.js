@@ -60,7 +60,7 @@ const ATTACHMENT_DATA = [
     id: 'safe_zone',
     name: 'セーフゾーン展開装置',
     image: 'assets/attachments/safe_zone.PNG',
-    effects: ['20秒毎・3秒・直径18%', '20秒毎・3.5秒・直径22%', '20秒毎・4秒・直径26%', '20秒毎・4.5秒・直径30%']
+    effects: ['16秒毎・3秒・直径18%', '13秒毎・3.5秒・直径22%', '10秒毎・4秒・直径26%', '7秒毎・4.5秒・直径30%']
   },
   {
     id: 'evasion_system',
