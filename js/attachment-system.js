@@ -25,6 +25,7 @@ window.createAttachmentSystem = function (getState, setState) {
   let battleMaxHp = 3;
   let safeZone = null;
   let safeZoneTimer = SAFE_ZONE_INTERVAL;
+  let explosions = [];
 
   function reset(maxHp) {
     drone = null;
@@ -33,6 +34,7 @@ window.createAttachmentSystem = function (getState, setState) {
     battleMaxHp = maxHp;
     safeZone = null;
     safeZoneTimer = SAFE_ZONE_INTERVAL;
+    explosions = [];
   }
 
   function onPlayerDamaged() {
@@ -152,6 +154,9 @@ window.createAttachmentSystem = function (getState, setState) {
       safeZone = null;
     }
 
+    for (const ex of explosions) ex.age += dt;
+    explosions = explosions.filter(ex => ex.age < ex.duration);
+
     setState({ playerBullets });
   }
 
@@ -169,10 +174,15 @@ window.createAttachmentSystem = function (getState, setState) {
     }
   }
 
+  function addExplosion(x, y, r) {
+    explosions.push({ x, y, r, age: 0, duration: 0.35 });
+  }
+
   function getRenderState() {
-    return { drone, safeZone };
+    return { drone, safeZone, explosions };
   }
 
   return { reset, update, rollMissile, onPlayerDamaged, isPlayerSafe,
+    addExplosion,
     getRenderState };
 };
