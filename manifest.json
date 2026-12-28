@@ -1,0 +1,15 @@
+{
+  "name": "SKY DEFENDER",
+  "short_name": "SKY DEFENDER",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "icons": [
+    {
+      "src": "assets/ui/app-icon.PNG",
+      "sizes": "1254x1254",
+      "type": "image/png"
+    }
+  ]
+}
