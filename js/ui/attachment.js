@@ -54,7 +54,7 @@ const ATTACHMENT_DATA = [
     id: 'missile_launcher',
     name: 'ミサイルランチャー',
     image: 'assets/attachments/missile_launcher.PNG',
-    effects: ['発射確率4%・爆発直径14%', '発射確率6%・爆発直径18%', '発射確率8%・爆発直径22%', '発射確率10%・爆発直径26%']
+    effects: ['発射確率4%・爆発直径28%', '発射確率6%・爆発直径36%', '発射確率8%・爆発直径44%', '発射確率10%・爆発直径52%']
   },
   {
     id: 'safe_zone',
