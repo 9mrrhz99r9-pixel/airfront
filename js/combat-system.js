@@ -225,7 +225,7 @@ if (boss.id === 'prism' && prismHitUnit) {
     if (attachmentSystem) attachmentSystem.addExplosion(b.x, b.y, blastR);
     for (const e of enemies) {
       if (e.alive && Math.hypot(e.x - b.x, e.y - b.y) <= blastR) {
-        e.hp--;
+        e.hp -= 5;
         if (e.hp <= 0) {
           e.alive = false;
           score += CONFIG.enemyScore[e.type];
@@ -235,7 +235,7 @@ if (boss.id === 'prism' && prismHitUnit) {
     for (const group of guardGroups) {
       for (const m of group.members) {
         if (m.alive && Math.hypot(m.x - b.x, m.y - b.y) <= blastR) {
-          m.hp--;
+          m.hp -= 5;
           if (m.hp <= 0) { m.alive = false; score += CONFIG.enemyScore.guard; }
         }
       }
@@ -249,7 +249,7 @@ if (boss.id === 'prism' && prismHitUnit) {
           singularitySystem.isBallisticReversalActive()) {
         singularitySystem.absorbBullet(boss);
       } else {
-        boss.hp--;
+        boss.hp -= 5;
       }
     }
   }
