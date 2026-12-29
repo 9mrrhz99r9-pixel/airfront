@@ -44,6 +44,7 @@ window.createPlayerSystem = function (getState, setState) {
           ? spreadAngles[battleAttachment.rarity] ?? [0]
           : [0];
 
+      playSe('shoot');
       // 角度ごとに弾を生成
       for (const angle of angles) {
         const rad = angle * Math.PI / 180;
