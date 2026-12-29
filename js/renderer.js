@@ -1168,7 +1168,7 @@ function drawSingularityPhase2(ss) {
       boss.x - drawW / 2, boss.y - drawH / 2, drawW, drawH);
   }
   ctx.restore();
-  drawSingularitySupportFx(ss);
+  if (gameSettings.effects) drawSingularitySupportFx(ss);
 }
 
 function drawSingularity() {
@@ -2095,7 +2095,8 @@ function draw() {
     ctx.stroke();
   }
   // ミサイル爆発エフェクト
-  if (attachmentFx && attachmentFx.explosions) {
+  if (gameSettings.effects && attachmentFx &&
+      attachmentFx.explosions) {
     for (const ex of attachmentFx.explosions) {
       const t = ex.age / ex.duration;
       ctx.fillStyle = 'rgba(255, 180, 80,' + (0.55 * (1 - t)) + ')';
@@ -2551,7 +2552,7 @@ if (hpRatio <= 0.25) {
   drawShield();
 
   // 防壁破壊時の粒子
-  drawShieldParticles();
+  if (gameSettings.effects) drawShieldParticles();
   
   // ボスHPバー
   if (gameMode === 'boss' && boss) {
