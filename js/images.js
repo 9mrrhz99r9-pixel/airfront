@@ -18,6 +18,9 @@ enemyImages.splitter.src = './assets/enemy/splitter.PNG';
 // ボス画像
 const bossImage = new Image();
 bossImage.src = './assets/boss/boss1.PNG';
+const taintIdleSheetImage = new Image();
+taintIdleSheetImage.src =
+  './assets/boss/taint_idle_spritesheet_4x4.png';
 
 // DREADNOUGHT画像
 const dreadnoughtBossImage = new Image();

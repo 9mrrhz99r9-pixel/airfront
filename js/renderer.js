@@ -14,7 +14,7 @@ window.createRenderer = function (getState) {
     bossBeamWarning, dreadnoughtLaser,
     invincibleTimer, selectedSkin,
     playerImage, stealthImage, enemyImages,
-    bossImage, dreadnoughtBossImage,
+    bossImage, taintIdleSheetImage, dreadnoughtBossImage,
     bastionBossImage, bastionArmorImage,
     bastionArmImage, bastionMissileImage,
     tentacleImageA, tentacleImageB,
@@ -62,7 +62,7 @@ window.createRenderer = function (getState) {
       bossBeamWarning, dreadnoughtLaser,
       invincibleTimer, selectedSkin,
       playerImage, stealthImage, enemyImages,
-      bossImage, dreadnoughtBossImage,
+      bossImage, taintIdleSheetImage, dreadnoughtBossImage,
       bastionBossImage, bastionArmorImage,
       bastionArmImage, bastionMissileImage,
       tentacleImageA, tentacleImageB,
@@ -2256,7 +2256,22 @@ const currentBossImage =
       ? dreadnoughtBossImage
       : bossImage;
 
-if (currentBossImage.complete && currentBossImage.naturalWidth > 0) {
+if (boss.id === 'taint' && taintIdleSheetImage.complete &&
+    taintIdleSheetImage.naturalWidth > 0) {
+  // HELIX 待機スプライトシート 4x4 16フレーム 140ms
+  const frame = Math.floor(elapsed / 0.14) % 16;
+  const imageWidth = W * 1.25;
+  const imageHeight = imageWidth * 256 / 384;
+  ctx.drawImage(
+    taintIdleSheetImage,
+    (frame % 4) * 384, Math.floor(frame / 4) * 256, 384, 256,
+    (W - imageWidth) / 2,
+    boss.y - imageHeight / 2,
+    imageWidth,
+    imageHeight
+  );
+} else if (currentBossImage.complete &&
+    currentBossImage.naturalWidth > 0) {
     const aspectRatio =
     currentBossImage.naturalHeight / currentBossImage.naturalWidth;
 
