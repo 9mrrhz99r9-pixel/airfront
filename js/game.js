@@ -611,7 +611,7 @@ const renderer = window.createRenderer(() => ({
   bossBeamWarning, dreadnoughtLaser,
   invincibleTimer, selectedSkin,
   playerImage, stealthImage, enemyImages,
-  bossImage, dreadnoughtBossImage,
+  bossImage, taintIdleSheetImage, dreadnoughtBossImage,
   bastionBossImage, bastionArmorImage,
   bastionArmImage, bastionMissileImage,
   tentacleImageA, tentacleImageB,
