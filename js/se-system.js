@@ -138,6 +138,12 @@ function startBgm(mode) {
     updateBgmVolume();
     const lastBoss = bgmMode === 'lastBoss';
     // 通常: Am-F-C-G / ラスボス: Dm-Bb-Gm-A
+    const progB = [
+      [73.4, 146.8, 174.6, 220],
+      [98, 196, 246.9, 293.7],
+      [130.8, 261.6, 329.6, 392],
+      [110, 220, 261.6, 329.6]
+    ];
     const chords = lastBoss ? [
       [73.4, 146.8, 174.6, 220],
       [58.3, 116.5, 146.8, 174.6],
@@ -149,11 +155,13 @@ function startBgm(mode) {
       [130.8, 261.6, 329.6, 392],
       [98, 196, 246.9, 293.7]
     ];
-    const stepDur = 60 / (lastBoss ? 150 : 132) / 2;
+    const stepDur = 60 / (lastBoss ? 150 : 140) / 2;
     function scheduleStep() {
       const t = ctx.currentTime + 0.05;
-      const bar = Math.floor(bgmStep / 8) % 4;
-      const chord = chords[bar];
+      const bar8 = Math.floor(bgmStep / 8) % 8;
+      const section = Math.floor(bar8 / 4);
+      const chord = (!lastBoss && section === 1)
+        ? progB[bar8 % 4] : chords[bar8 % 4];
       function note(freq, type, dur, vol) {
         const osc = ctx.createOscillator();
         osc.type = type;
@@ -178,9 +186,15 @@ function startBgm(mode) {
             note(f * 2, 'sine', stepDur * 8, 0.045));
         }
       } else {
-        const arpNotes = [1, 2, 3, 2, 1, 2, 3, 2];
+        const arpNotes = section === 0
+          ? [1, 2, 3, 2, 1, 2, 3, 2]
+          : [3, 2, 1, 2, 3, 2, 1, 2];
         note(chord[arpNotes[bgmStep % 8]] * 2,
           'triangle', stepDur * 1.8, 0.12);
+        if (section === 1 && bgmStep % 2 === 0) {
+          note(chord[3] * 4, 'square', stepDur * 1.5, 0.05);
+        }
+        if (bgmStep % 4 === 0) note(120, 'sine', 0.1, 0.3);
         if (bgmStep % 2 === 0) {
           note(chord[0], 'sine', stepDur * 3.5, 0.22);
         }
