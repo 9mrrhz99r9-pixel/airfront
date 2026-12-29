@@ -21,7 +21,8 @@ window.createScreensSystem = function (getState, setState) {
 
   // ゲーム開始（タイトル／リトライ／各モードから）
   function startGame() {
-    startBgm();
+    startBgm(getState().selectedBoss?.id === 'singularity' &&
+      getState().gameMode === 'boss' ? 'lastBoss' : 'normal');
     const {
       titleScreen,
       gameOverScreen,

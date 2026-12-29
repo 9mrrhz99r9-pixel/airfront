@@ -107,7 +107,7 @@ let bgmStep = 0;
 
 function bgmVolumeLevel() {
   return (typeof gameSettings !== 'undefined'
-    ? gameSettings.bgmVolume : 70) / 100 * 0.5;
+    ? gameSettings.bgmVolume : 70) / 100 * 1.1;
 }
 function updateBgmVolume() {
   if (bgmGain && seAudioContext) {
@@ -115,8 +115,13 @@ function updateBgmVolume() {
       bgmVolumeLevel(), seAudioContext.currentTime);
   }
 }
-function startBgm() {
-  if (bgmTimer) return;
+let bgmMode = 'normal';
+function startBgm(mode) {
+  const nextMode = mode || 'normal';
+  if (bgmTimer && bgmMode === nextMode) return;
+  stopBgm();
+  bgmMode = nextMode;
+  bgmStep = 0;
   try {
     if (!seAudioContext) {
       seAudioContext = new (window.AudioContext ||
@@ -131,14 +136,20 @@ function startBgm() {
       bgmGain.connect(ctx.destination);
     }
     updateBgmVolume();
-    // Am - F - C - G、8分音符アルペジオ＋ベース
-    const chords = [
+    const lastBoss = bgmMode === 'lastBoss';
+    // 通常: Am-F-C-G / ラスボス: Dm-Bb-Gm-A
+    const chords = lastBoss ? [
+      [73.4, 146.8, 174.6, 220],
+      [58.3, 116.5, 146.8, 174.6],
+      [49, 98, 116.5, 146.8],
+      [55, 110, 138.6, 164.8]
+    ] : [
       [110, 220, 261.6, 329.6],
       [87.3, 174.6, 220, 261.6],
       [130.8, 261.6, 329.6, 392],
       [98, 196, 246.9, 293.7]
     ];
-    const stepDur = 60 / 132 / 2;
+    const stepDur = 60 / (lastBoss ? 150 : 132) / 2;
     function scheduleStep() {
       const t = ctx.currentTime + 0.05;
       const bar = Math.floor(bgmStep / 8) % 4;
@@ -155,15 +166,28 @@ function startBgm() {
         osc.start(t);
         osc.stop(t + dur);
       }
-      const arpNotes = [1, 2, 3, 2, 1, 2, 3, 2];
-      note(chord[arpNotes[bgmStep % 8]] * 2,
-        'triangle', stepDur * 1.8, 0.12);
-      if (bgmStep % 2 === 0) {
-        note(chord[0], 'sine', stepDur * 3.5, 0.22);
-      }
-      if (bgmStep % 8 === 0) {
-        chord.slice(1).forEach(f =>
-          note(f, 'sine', stepDur * 8, 0.05));
+      if (lastBoss) {
+        note(chord[0] * 2, 'sawtooth', stepDur * 0.9, 0.2);
+        note(chord[[1, 2, 3, 2][bgmStep % 4]] * 4,
+          'square', stepDur * 1.6, 0.07);
+        if (bgmStep % 2 === 0) {
+          note(120, 'sine', 0.12, 0.35);
+        }
+        if (bgmStep % 8 === 0) {
+          chord.slice(1).forEach(f =>
+            note(f * 2, 'sine', stepDur * 8, 0.045));
+        }
+      } else {
+        const arpNotes = [1, 2, 3, 2, 1, 2, 3, 2];
+        note(chord[arpNotes[bgmStep % 8]] * 2,
+          'triangle', stepDur * 1.8, 0.12);
+        if (bgmStep % 2 === 0) {
+          note(chord[0], 'sine', stepDur * 3.5, 0.22);
+        }
+        if (bgmStep % 8 === 0) {
+          chord.slice(1).forEach(f =>
+            note(f, 'sine', stepDur * 8, 0.05));
+        }
       }
       bgmStep++;
     }
