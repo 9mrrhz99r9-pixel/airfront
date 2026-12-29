@@ -42,6 +42,7 @@ window.createCombatSystem = function (getState, setState) {
         if (e.hp <= 0) {
   e.alive = false;
   score += CONFIG.enemyScore[e.type];
+  playSe('kill');
 
   if (e.type === 'bomber') {
     for (let i = 0; i < 8; i++) {
@@ -231,6 +232,7 @@ if (boss.id === 'prism' && prismHitUnit) {
         if (e.hp <= 0) {
           e.alive = false;
           score += CONFIG.enemyScore[e.type];
+  playSe('kill');
         }
       }
     }

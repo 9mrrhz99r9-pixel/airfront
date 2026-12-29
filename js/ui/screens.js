@@ -1,5 +1,9 @@
 'use strict';
 
+document.addEventListener('click', e => {
+  if (e.target.closest('button')) playSe('click');
+});
+
 // 画面遷移・リザルト表示・ボス記録表示
 window.createScreensSystem = function (getState, setState) {
 
@@ -100,6 +104,7 @@ if (
   gameMode === 'boss' && isClear
     ? 'BOSS CLEAR!'
     : 'GAME OVER';
+  playSe(gameMode === 'boss' && isClear ? 'clear' : 'defeat');
     
   if (gameMode === 'boss' && isClear) {
     // ボス固有のドロップ候補

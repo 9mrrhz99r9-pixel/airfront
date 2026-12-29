@@ -24,6 +24,18 @@ function playSe(name) {
     const t = ctx.currentTime;
     const gain = ctx.createGain();
     gain.connect(ctx.destination);
+    // 軽いエコーで厚みを出す
+    const delay = ctx.createDelay();
+    delay.delayTime.value = 0.09;
+    const feedback = ctx.createGain();
+    feedback.gain.value = 0.25;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.18;
+    gain.connect(delay);
+    delay.connect(feedback);
+    feedback.connect(delay);
+    delay.connect(wet);
+    wet.connect(ctx.destination);
 
     function tone(type, from, to, dur, vol) {
       const osc = ctx.createOscillator();
@@ -56,15 +68,31 @@ function playSe(name) {
       src.start(t);
     }
 
-    if (name === 'shoot') tone('square', 880, 440, 0.08, 0.05);
-    else if (name === 'hit') tone('triangle', 300, 150, 0.06, 0.08);
-    else if (name === 'explosion') noise(0.35, 0.25, 800);
-    else if (name === 'damage') {
-      tone('sawtooth', 220, 55, 0.25, 0.18);
-      noise(0.2, 0.12, 1200);
+    if (name === 'shoot') {
+      tone('square', 990, 520, 0.07, 0.04);
+      tone('sine', 1980, 1040, 0.05, 0.02);
+    } else if (name === 'hit') {
+      tone('triangle', 340, 170, 0.06, 0.07);
+      noise(0.04, 0.05, 3000);
+    } else if (name === 'kill') {
+      noise(0.18, 0.16, 1600);
+      tone('triangle', 520, 130, 0.16, 0.1);
+    } else if (name === 'explosion') {
+      noise(0.45, 0.3, 700);
+      tone('sine', 120, 40, 0.4, 0.22);
+    } else if (name === 'damage') {
+      tone('sawtooth', 240, 55, 0.28, 0.18);
+      noise(0.22, 0.14, 1200);
     } else if (name === 'defeat') {
-      noise(0.8, 0.3, 500);
-      tone('sawtooth', 160, 40, 0.8, 0.15);
+      noise(1.0, 0.32, 500);
+      tone('sawtooth', 180, 36, 1.0, 0.16);
+      tone('sine', 90, 30, 1.0, 0.2);
+    } else if (name === 'clear') {
+      [523, 659, 784, 1047].forEach((f, i) => {
+        setTimeout(() => tone('triangle', f, f, 0.22, 0.1), i * 110);
+      });
+    } else if (name === 'click') {
+      tone('sine', 1200, 900, 0.05, 0.06);
     }
   } catch (error) {
     // 音が出せない環境では無視
