@@ -6,7 +6,7 @@ let seLastPlayed = {};
 
 function playSe(name) {
   const volume = (typeof gameSettings !== 'undefined'
-    ? gameSettings.seVolume : 100) / 100;
+    ? gameSettings.seVolume : 100) / 100 * 2.2;
   if (volume <= 0) return;
   const now = performance.now();
   const throttle = name === 'shoot' ? 90 : 40;
@@ -96,5 +96,86 @@ function playSe(name) {
     }
   } catch (error) {
     // 音が出せない環境では無視
+  }
+}
+
+
+// 合成BGMループ（戦闘用）。開始はユーザー操作後。
+let bgmTimer = null;
+let bgmGain = null;
+let bgmStep = 0;
+
+function bgmVolumeLevel() {
+  return (typeof gameSettings !== 'undefined'
+    ? gameSettings.bgmVolume : 70) / 100 * 0.5;
+}
+function updateBgmVolume() {
+  if (bgmGain && seAudioContext) {
+    bgmGain.gain.setValueAtTime(
+      bgmVolumeLevel(), seAudioContext.currentTime);
+  }
+}
+function startBgm() {
+  if (bgmTimer) return;
+  try {
+    if (!seAudioContext) {
+      seAudioContext = new (window.AudioContext ||
+        window.webkitAudioContext)();
+    }
+    if (seAudioContext.state === 'suspended') {
+      seAudioContext.resume();
+    }
+    const ctx = seAudioContext;
+    if (!bgmGain) {
+      bgmGain = ctx.createGain();
+      bgmGain.connect(ctx.destination);
+    }
+    updateBgmVolume();
+    // Am - F - C - G、8分音符アルペジオ＋ベース
+    const chords = [
+      [110, 220, 261.6, 329.6],
+      [87.3, 174.6, 220, 261.6],
+      [130.8, 261.6, 329.6, 392],
+      [98, 196, 246.9, 293.7]
+    ];
+    const stepDur = 60 / 132 / 2;
+    function scheduleStep() {
+      const t = ctx.currentTime + 0.05;
+      const bar = Math.floor(bgmStep / 8) % 4;
+      const chord = chords[bar];
+      function note(freq, type, dur, vol) {
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(bgmGain);
+        osc.start(t);
+        osc.stop(t + dur);
+      }
+      const arpNotes = [1, 2, 3, 2, 1, 2, 3, 2];
+      note(chord[arpNotes[bgmStep % 8]] * 2,
+        'triangle', stepDur * 1.8, 0.12);
+      if (bgmStep % 2 === 0) {
+        note(chord[0], 'sine', stepDur * 3.5, 0.22);
+      }
+      if (bgmStep % 8 === 0) {
+        chord.slice(1).forEach(f =>
+          note(f, 'sine', stepDur * 8, 0.05));
+      }
+      bgmStep++;
+    }
+    scheduleStep();
+    bgmTimer = setInterval(scheduleStep, stepDur * 1000);
+  } catch (error) {
+    // 音が出せない環境では無視
+  }
+}
+function stopBgm() {
+  if (bgmTimer) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
   }
 }

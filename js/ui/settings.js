@@ -4,6 +4,7 @@
 const SETTINGS_SAVE_KEY = 'sky_defender_settings_v1';
 const DEFAULT_SETTINGS = {
   seVolume: 100,
+  bgmVolume: 70,
   sensitivity: 100,
   effects: true
 };
@@ -17,6 +18,9 @@ function loadSettings() {
       seVolume: Number.isFinite(saved?.seVolume)
         ? Math.min(100, Math.max(0, saved.seVolume))
         : DEFAULT_SETTINGS.seVolume,
+      bgmVolume: Number.isFinite(saved?.bgmVolume)
+        ? Math.min(100, Math.max(0, saved.bgmVolume))
+        : DEFAULT_SETTINGS.bgmVolume,
       sensitivity: Number.isFinite(saved?.sensitivity)
         ? Math.min(200, Math.max(50, saved.sensitivity))
         : DEFAULT_SETTINGS.sensitivity,
@@ -44,6 +48,10 @@ const seVolumeInput =
   document.getElementById('seVolumeInput');
 const seVolumeValue =
   document.getElementById('seVolumeValue');
+const bgmVolumeInput =
+  document.getElementById('bgmVolumeInput');
+const bgmVolumeValue =
+  document.getElementById('bgmVolumeValue');
 const sensitivityInput =
   document.getElementById('sensitivityInput');
 const sensitivityValue =
@@ -54,6 +62,8 @@ const effectsToggleButton =
 function renderSettings() {
   seVolumeInput.value = gameSettings.seVolume;
   seVolumeValue.textContent = `${gameSettings.seVolume}%`;
+  bgmVolumeInput.value = gameSettings.bgmVolume;
+  bgmVolumeValue.textContent = `${gameSettings.bgmVolume}%`;
   sensitivityInput.value = gameSettings.sensitivity;
   sensitivityValue.textContent =
     `${gameSettings.sensitivity}%`;
@@ -65,6 +75,13 @@ seVolumeInput.addEventListener('input', () => {
   gameSettings.seVolume = Number(seVolumeInput.value);
   seVolumeValue.textContent = `${gameSettings.seVolume}%`;
   saveSettings();
+});
+
+bgmVolumeInput.addEventListener('input', () => {
+  gameSettings.bgmVolume = Number(bgmVolumeInput.value);
+  bgmVolumeValue.textContent = `${gameSettings.bgmVolume}%`;
+  saveSettings();
+  if (typeof updateBgmVolume === 'function') updateBgmVolume();
 });
 
 sensitivityInput.addEventListener('input', () => {
