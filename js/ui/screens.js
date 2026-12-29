@@ -240,7 +240,24 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
     function showBossInfo(boss, difficulty) {
       bossInfoName.textContent = boss.name;
       bossInfoText.textContent = boss.description;
-      bossInfoImage.src = BOSS_INFO_IMAGES[boss.id] || '';
+      const layer = document.getElementById('bossInfoLayer');
+      const area = document.getElementById('bossImageArea');
+      layer.className = 'hidden';
+      layer.removeAttribute('src');
+      bossInfoImage.className = '';
+      area.classList.toggle('topAlign', boss.id === 'dreadnought');
+      if (boss.id === 'void') {
+        bossInfoImage.src = BOSS_INFO_IMAGES.void;
+        layer.src = './assets/boss/void_eye.PNG';
+        layer.className = 'voidEye';
+      } else if (boss.id === 'singularity') {
+        bossInfoImage.src = './assets/boss/singularity_light_orb.PNG';
+        bossInfoImage.className = 'lightOrb';
+        layer.src = './assets/boss/singularity_shadow_orb.PNG';
+        layer.className = 'shadowOrb';
+      } else {
+        bossInfoImage.src = BOSS_INFO_IMAGES[boss.id] || '';
+      }
       bossInfoImage.alt = boss.name;
       bossDifficultyText.textContent = difficulty;
       bossStartButton.disabled = false;
