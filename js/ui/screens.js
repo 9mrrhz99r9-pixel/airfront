@@ -239,7 +239,23 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
     // 選択中ボスの情報を上部・説明パネルへ反映
     function showBossInfo(boss, difficulty) {
       bossInfoName.textContent = boss.name;
-      bossInfoText.textContent = boss.description;
+      bossInfoText.textContent = 'ドロップアタッチメント';
+      const dropList = document.getElementById('bossDropList');
+      dropList.innerHTML = '';
+      for (const dropId of BOSS_ATTACHMENT_DROPS[boss.id] || []) {
+        const item = ATTACHMENT_DATA.find(a => a.id === dropId);
+        if (!item) continue;
+        const div = document.createElement('div');
+        div.className = 'bossDropItem';
+        const img = document.createElement('img');
+        img.src = './' + item.image;
+        img.alt = item.name;
+        const label = document.createElement('span');
+        label.textContent = item.name;
+        div.appendChild(img);
+        div.appendChild(label);
+        dropList.appendChild(div);
+      }
       const layer = document.getElementById('bossInfoLayer');
       const area = document.getElementById('bossImageArea');
       layer.className = 'hidden';
@@ -290,6 +306,7 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
       } else {
         bossInfoName.textContent = '未選択';
         bossInfoText.textContent = 'ボスを選択してください。';
+        document.getElementById('bossDropList').innerHTML = '';
         bossInfoImage.removeAttribute('src');
         bossInfoImage.alt = '';
         bossDifficultyText.textContent = '未選択';
