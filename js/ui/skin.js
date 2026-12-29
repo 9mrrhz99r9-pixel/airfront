@@ -17,49 +17,49 @@ const PLAYER_SKINS = {
 
   experimental: {
     name: 'GENESIS',
-    image: './assets/player/04_experimental.png',
+    image: './assets/player/04_experimental.PNG',
     unlocked: true,
     hint: ''
   },
 
   organic: {
     name: 'CHIMERA',
-    image: './assets/player/05_organic.png',
+    image: './assets/player/05_organic.PNG',
     unlocked: true,
     hint: ''
   },
 
   special: {
     name: 'ECLIPSE',
-    image: './assets/player/06_special.png',
+    image: './assets/player/06_special.PNG',
     unlocked: true,
     hint: ''
   },
 
   saucer: {
     name: 'ORBITER',
-    image: './assets/player/07_saucer.png',
+    image: './assets/player/07_saucer.PNG',
     unlocked: true,
     hint: ''
   },
   
   heavyArmor: {
     name: 'AEGIS',
-    image: './assets/player/01_heavy_armor.png',
+    image: './assets/player/01_heavy_armor.PNG',
     unlocked: true,
     hint: ''
   },
 
   highMobility: {
     name: 'FALCON',
-    image: './assets/player/02_high_mobility.png',
+    image: './assets/player/02_high_mobility.PNG',
     unlocked: true,
     hint: ''
   },
 
   heavyArmed: {
     name: 'ARSENAL',
-    image: './assets/player/03_heavy_armed.png',
+    image: './assets/player/03_heavy_armed.PNG',
     unlocked: true,
     hint: ''
   }
