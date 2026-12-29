@@ -21,6 +21,7 @@ window.createScreensSystem = function (getState, setState) {
 
   // ゲーム開始（タイトル／リトライ／各モードから）
   function startGame() {
+    startBgm();
     const {
       titleScreen,
       gameOverScreen,
