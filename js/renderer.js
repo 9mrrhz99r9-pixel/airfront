@@ -2265,7 +2265,7 @@ if (boss.id === 'taint' && taintIdleSheetImage.complete &&
   ctx.drawImage(
     taintIdleSheetImage,
     (frame % 4) * 384, Math.floor(frame / 4) * 256, 384, 256,
-    boss.x - imageWidth / 2,
+    boss.x - imageWidth / 2 - imageWidth * 0.035,
     boss.y - imageHeight / 2,
     imageWidth,
     imageHeight
