@@ -177,6 +177,7 @@ window.createCombatSystem = function (getState, setState) {
     }
 
     boss.hp--;
+    playSe('hit');
 
 // PRISM 被弾演出
 if (boss.id === 'prism' && prismHitUnit) {
@@ -222,6 +223,7 @@ if (boss.id === 'prism' && prismHitUnit) {
     if (!b.missile || !b.dead || b.exploded) continue;
     b.exploded = true;
     const blastR = W * (b.blastRatio ?? 0.07) / 2;
+    playSe('explosion');
     if (attachmentSystem) attachmentSystem.addExplosion(b.x, b.y, blastR);
     for (const e of enemies) {
       if (e.alive && Math.hypot(e.x - b.x, e.y - b.y) <= blastR) {
@@ -571,6 +573,7 @@ if (
     // 回避失敗時のみHP減少
     if (!evaded) {
       player.hp--;
+      playSe('damage');
       if (attachmentSystem) attachmentSystem.onPlayerDamaged();
     }
 
