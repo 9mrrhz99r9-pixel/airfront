@@ -155,37 +155,60 @@ function startBgm(mode) {
       [130.8, 261.6, 329.6, 392],
       [98, 196, 246.9, 293.7]
     ];
-    const stepDur = 60 / (lastBoss ? 150 : 140) / 2;
+    const stepDur = 60 / (lastBoss ? 160 : 140) / 2;
     function scheduleStep() {
       const t = ctx.currentTime + 0.05;
       const bar8 = Math.floor(bgmStep / 8) % 8;
       const section = Math.floor(bar8 / 4);
       const chord = (!lastBoss && section === 1)
         ? progB[bar8 % 4] : chords[bar8 % 4];
-      function note(freq, type, dur, vol) {
+      function note(freq, type, dur, vol, dist) {
         const osc = ctx.createOscillator();
         osc.type = type;
         osc.frequency.value = freq;
         const g = ctx.createGain();
         g.gain.setValueAtTime(vol, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        osc.connect(g);
+        if (dist) {
+          const shaper = ctx.createWaveShaper();
+          const curve = new Float32Array(256);
+          for (let i = 0; i < 256; i++) {
+            curve[i] = Math.tanh((i / 128 - 1) * 3);
+          }
+          shaper.curve = curve;
+          osc.connect(shaper);
+          shaper.connect(g);
+        } else {
+          osc.connect(g);
+        }
         g.connect(bgmGain);
         osc.start(t);
         osc.stop(t + dur);
       }
       if (lastBoss) {
-        note(chord[0] * 2, 'sawtooth', stepDur * 0.9, 0.2);
-        note(chord[[1, 2, 3, 2][bgmStep % 4]] * 4,
-          'square', stepDur * 1.6, 0.07);
-        if (bgmStep % 2 === 0) {
-          note(120, 'sine', 0.12, 0.35);
+        const progs = [
+          [73.4, 58.3, 87.3, 65.4],
+          [49, 73.4, 77.8, 55],
+          [73.4, 58.3, 87.3, 65.4]
+        ];
+        const bar12 = Math.floor(bgmStep / 8) % 12;
+        const sec = Math.floor(bar12 / 4);
+        const root = progs[sec][bar12 % 4];
+        const oct = sec < 2 ? 2 : 4;
+        const pat = sec !== 1
+          ? [1, 1, 1.5, 1, 1, 1, 1.335, 1.5]
+          : [1, 1, 1, 1.189, 1, 1, 1.5, 1.335];
+        const r = root * pat[bgmStep % 8];
+        note(r * oct, 'sawtooth', stepDur * 0.95, 0.15, true);
+        note(r * oct * 1.5, 'sawtooth', stepDur * 0.95, 0.09, true);
+        note(r * oct * 2, 'sawtooth', stepDur * 0.95, 0.07, true);
+        if (sec >= 1 && bgmStep % 2 === 0) {
+          const lead = [587.3, 523.3, 466.2, 440,
+            698.5, 880, 1046.5, 880];
+          note(lead[Math.floor(bgmStep / 2) % 8],
+            'square', stepDur * 1.9, 0.08, true);
         }
-        if (bgmStep % 8 === 0) {
-          chord.slice(1).forEach(f =>
-            note(f * 2, 'sine', stepDur * 8, 0.045));
-        }
-      } else {
+        if (bgmStep % 2 === 0) note(130, 'sine', 0.1, 0.42);
         const arpNotes = section === 0
           ? [1, 2, 3, 2, 1, 2, 3, 2]
           : [3, 2, 1, 2, 3, 2, 1, 2];
