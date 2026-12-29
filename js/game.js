@@ -554,6 +554,9 @@ const bastionSystem = window.createBastionSystem(
     if (values.bastionArmorParticles !== undefined) {
       bastionArmorParticles = values.bastionArmorParticles;
     }
+    if (values.bastionArmors !== undefined) {
+      bastionArmors = values.bastionArmors;
+    }
   }
 );
 
