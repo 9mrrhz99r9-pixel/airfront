@@ -1,6 +1,6 @@
 'use strict';
 
-document.addEventListener('click', e => {
+document.addEventListener?.('click', e => {
   if (e.target.closest('button')) playSe('click');
 });
 
