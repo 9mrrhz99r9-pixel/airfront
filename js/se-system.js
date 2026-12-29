@@ -209,6 +209,7 @@ function startBgm(mode) {
             'square', stepDur * 1.9, 0.08, true);
         }
         if (bgmStep % 2 === 0) note(130, 'sine', 0.1, 0.42);
+      } else {
         const arpNotes = section === 0
           ? [1, 2, 3, 2, 1, 2, 3, 2]
           : [3, 2, 1, 2, 3, 2, 1, 2];
