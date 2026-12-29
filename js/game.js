@@ -282,7 +282,8 @@ canvas.addEventListener('pointermove', e => {
   const diffX = e.clientX - lastPointerX;
   const rect = canvas.getBoundingClientRect();
 
-  moveDeltaX += diffX * (W / rect.width);
+  moveDeltaX += diffX * (W / rect.width) *
+    (gameSettings.sensitivity / 100);
 
   lastPointerX = e.clientX;
 });

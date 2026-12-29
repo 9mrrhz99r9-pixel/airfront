@@ -1,6 +1,6 @@
 'use strict';
 
-// 設定画面（保存のみ。ゲーム処理への接続は別工程）
+// 設定画面（感度・エフェクトはゲーム処理へ接続済み。SEは音源未実装）
 const SETTINGS_SAVE_KEY = 'sky_defender_settings_v1';
 const DEFAULT_SETTINGS = {
   seVolume: 100,
