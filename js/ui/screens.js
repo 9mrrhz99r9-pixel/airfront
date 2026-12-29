@@ -106,6 +106,7 @@ if (
   gameMode === 'boss' && isClear
     ? 'BOSS CLEAR!'
     : 'GAME OVER';
+  stopBgm();
   playSe(gameMode === 'boss' && isClear ? 'clear' : 'defeat');
     
   if (gameMode === 'boss' && isClear) {
