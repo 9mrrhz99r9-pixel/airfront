@@ -88,7 +88,7 @@ window.createMinibossSystem = function () {
             splitBullets.push({
               x: m.x, y: m.y, angle: a,
               vx: Math.cos(a) * 140, vy: Math.sin(a) * 140,
-              r: 6, splitRemaining: 3, splitTimer: 0.5,
+              r: 4.5, splitRemaining: 3, splitTimer: 0.5,
               owner: m
             });
           }
@@ -199,7 +199,7 @@ window.createMinibossSystem = function () {
             newSplit.push({
               x: b.x, y: b.y, angle: a,
               vx: Math.cos(a) * 140, vy: Math.sin(a) * 140,
-              r: 6, splitRemaining: b.splitRemaining - 1,
+              r: 4.5, splitRemaining: b.splitRemaining - 1,
               splitTimer: 0.5, owner: b.owner
             });
           }

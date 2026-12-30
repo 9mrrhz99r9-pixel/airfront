@@ -2263,11 +2263,11 @@ function draw() {
       }
       for (const b of (minibossFx.splitBullets || [])) {
         ctx.save();
-        ctx.fillStyle = 'rgba(120,255,200,0.45)';
+        ctx.fillStyle = 'rgba(120,200,255,0.45)';
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r * 1.9, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#eafff5';
+        ctx.fillStyle = '#eaf8ff';
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         ctx.fill();
