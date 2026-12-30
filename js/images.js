@@ -156,6 +156,10 @@ const droneImage = new Image();
 droneImage.src = 'assets/attachments/drone.PNG';
 const missileImage = new Image();
 missileImage.src = 'assets/attachments/missile.PNG';
+const heavyArmorMinibossImage = new Image();
+heavyArmorMinibossImage.src = 'assets/boss/heavy_armor_miniboss.PNG';
+const heavyArmorMissileImage = new Image();
+heavyArmorMissileImage.src = 'assets/boss/heavy_armor_missile.PNG';
 const singularityPhase2Image = new Image();
 singularityPhase2Image.src =
   'assets/boss/singularity_phase2_idle_4x4.png';
