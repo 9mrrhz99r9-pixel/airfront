@@ -178,6 +178,37 @@ function startBgm(mode) {
           shaper.curve = curve;
           osc.connect(shaper);
           shaper.connect(g);
+        } else {
+          osc.connect(g);
+        }
+        g.connect(bgmGain);
+        osc.start(t);
+        osc.stop(t + dur);
+      }
+      if (lastBoss) {
+        const progs = [
+          [73.4, 58.3, 87.3, 65.4],
+          [49, 73.4, 77.8, 55],
+          [73.4, 58.3, 87.3, 65.4]
+        ];
+        const bar12 = Math.floor(bgmStep / 8) % 12;
+        const sec = Math.floor(bar12 / 4);
+        const root = progs[sec][bar12 % 4];
+        const oct = sec < 2 ? 2 : 4;
+        const pat = sec !== 1
+          ? [1, 1, 1.5, 1, 1, 1, 1.335, 1.5]
+          : [1, 1, 1, 1.189, 1, 1, 1.5, 1.335];
+        const r = root * pat[bgmStep % 8];
+        note(r * oct, 'sawtooth', stepDur * 0.95, 0.15, true);
+        note(r * oct * 1.5, 'sawtooth', stepDur * 0.95, 0.09, true);
+        note(r * oct * 2, 'sawtooth', stepDur * 0.95, 0.07, true);
+        if (sec >= 1 && bgmStep % 2 === 0) {
+          const lead = [587.3, 523.3, 466.2, 440,
+            698.5, 880, 1046.5, 880];
+          note(lead[Math.floor(bgmStep / 2) % 8],
+            'square', stepDur * 1.9, 0.08, true);
+        }
+        if (bgmStep % 2 === 0) note(130, 'sine', 0.1, 0.42);
       } else {
         const progsN = [
           [[110,220,261.6,329.6],[87.3,174.6,220,261.6],
