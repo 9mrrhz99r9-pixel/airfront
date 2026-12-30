@@ -2138,7 +2138,13 @@ function draw() {
   ctx.fillStyle = '#ff3030';
   for (const b of enemyBullets) {
     if (b.novaEnergy || b.reversal) continue;
-    ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+    if (b.round) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+    }
   }
   // 弾道反転の放出弾
   for (const b of enemyBullets) {

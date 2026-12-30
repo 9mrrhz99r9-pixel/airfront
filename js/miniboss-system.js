@@ -77,10 +77,10 @@ window.createMinibossSystem = function () {
               m.burstTimer = 0.3;
               m.burstLeft--;
               const a = Math.atan2(player.y - m.y, player.x - m.x);
-              const sp = ctx.playerBulletSpeed || 620;
+              const sp = 300;
               ctx.enemyBullets.push({
                 x: m.x, y: m.y,
-                vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 5
+                vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 6, round: true
               });
               if (m.burstLeft === 0) m.coolTimer = m.cooldown;
             }
