@@ -2211,14 +2211,6 @@ function draw() {
   ctx.restore();
   drawSingularityRifts();
       if (minibossFx) {
-      if (minibossFx.warningTimer > 0) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(255,60,60,0.9)';
-        ctx.font = 'bold 36px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('WARNING', W / 2, H * 0.35);
-        ctx.restore();
-      }
       for (const m of minibossFx.minibosses) {
         ctx.save();
         if (m.flash > 0) ctx.globalAlpha = 0.4;
@@ -2243,7 +2235,7 @@ function draw() {
           const ar = heavyArmorMissileImage.naturalHeight /
             heavyArmorMissileImage.naturalWidth;
           ctx.drawImage(heavyArmorMissileImage,
-            -10, -10 * ar, 20, 20 * ar);
+            -18, -18 * ar, 36, 36 * ar);
         } else {
           ctx.fillStyle = '#fa0';
           ctx.fillRect(-4, -10, 8, 20);
@@ -2251,10 +2243,21 @@ function draw() {
         ctx.restore();
       }
       for (const e of minibossFx.explosions) {
+        const p = 1 - e.t / 0.35;
         ctx.save();
-        ctx.fillStyle = 'rgba(255,150,50,0.55)';
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = 'rgba(255,180,80,0.7)';
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.arc(e.x, e.y, e.r * (0.3 + 0.7 * p), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,220,150,0.95)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r * p, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r * 0.35 * (1 - p), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }

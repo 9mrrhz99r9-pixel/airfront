@@ -17,15 +17,10 @@ window.createMinibossSystem = function () {
   }
   function update(dt, ctx) {
     const { W, H, player } = ctx;
-    if (warningTimer > 0) {
-      warningTimer -= dt;
-      if (warningTimer <= 0) spawn(W);
-    } else {
-      spawnTimer -= dt;
-      if (spawnTimer <= 0) {
-        spawnTimer = 180;
-        warningTimer = 2;
-      }
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnTimer = 180;
+      spawn(W);
     }
     for (const m of minibosses) {
       if (m.flash > 0) m.flash -= dt;
