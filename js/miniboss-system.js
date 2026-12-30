@@ -3,13 +3,31 @@
 window.createMinibossSystem = function () {
   let minibosses = [], missiles = [], explosions = [];
   let spawnTimer = 180, cycle = 0, warningTimer = 0;
+  let spawnCount = 0, heavyCycle = 0, mobilityCycle = 0;
   function reset() {
     minibosses = []; missiles = []; explosions = [];
     spawnTimer = 180; cycle = 0; warningTimer = 0;
+    spawnCount = 0; heavyCycle = 0; mobilityCycle = 0;
   }
   function spawn(W) {
-    cycle++;
+    spawnCount++;
+    if (spawnCount % 2 === 0) {
+      mobilityCycle++;
+      minibosses.push({
+        type: 'mobility',
+        x: W / 2, y: -50, w: 56, hp: 20 * mobilityCycle,
+        scoreValue: 1000 * mobilityCycle,
+        cooldown: Math.max(0, 3 - 0.25 * (mobilityCycle - 1)),
+        state: 'enter', waitTimer: 0.5, flash: 0,
+        moveAngle: 0, moveSpeed: 400, turnTimer: 0,
+        burstLeft: 0, burstTimer: 0, coolTimer: 0
+      });
+      return;
+    }
+    heavyCycle++;
+    cycle = heavyCycle;
     minibosses.push({
+      type: 'heavy',
       x: W / 2, y: -50, w: 62, hp: 40 * cycle,
       scoreValue: 1000 * cycle, missileCount: cycle + 1,
       state: 'enter', dir: 1, fireTimer: 4.5, flash: 0
@@ -24,6 +42,57 @@ window.createMinibossSystem = function () {
     }
     for (const m of minibosses) {
       if (m.flash > 0) m.flash -= dt;
+      if (m.type === 'mobility') {
+        if (m.state === 'enter') {
+          m.y += 700 * dt;
+          if (m.y >= 110) { m.y = 110; m.state = 'wait'; }
+        } else if (m.state === 'wait') {
+          m.waitTimer -= dt;
+          if (m.waitTimer <= 0) {
+            m.state = 'move';
+            m.turnTimer = 0;
+            m.burstLeft = 5; m.burstTimer = 0;
+          }
+        } else {
+          m.turnTimer -= dt;
+          if (m.turnTimer <= 0) {
+            m.moveAngle = Math.random() * Math.PI * 2;
+            m.moveSpeed = 300 + Math.random() * 200;
+            m.turnTimer = 0.5 + Math.random() * 1.5;
+          }
+          m.x += Math.cos(m.moveAngle) * m.moveSpeed * dt;
+          m.y += Math.sin(m.moveAngle) * m.moveSpeed * dt;
+          const minX = m.w / 2, maxX = W - m.w / 2;
+          const minY = m.w / 2, maxY = H / 3;
+          if (m.x < minX || m.x > maxX || m.y < minY || m.y > maxY) {
+            m.x = Math.max(minX, Math.min(maxX, m.x));
+            m.y = Math.max(minY, Math.min(maxY, m.y));
+            m.moveAngle = Math.random() * Math.PI * 2;
+            m.moveSpeed = 300 + Math.random() * 200;
+            m.turnTimer = 0.5 + Math.random() * 1.5;
+          }
+          if (m.burstLeft > 0) {
+            m.burstTimer -= dt;
+            if (m.burstTimer <= 0) {
+              m.burstTimer = 0.3;
+              m.burstLeft--;
+              const a = Math.atan2(player.y - m.y, player.x - m.x);
+              const sp = ctx.playerBulletSpeed || 620;
+              ctx.enemyBullets.push({
+                x: m.x, y: m.y,
+                vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 5
+              });
+              if (m.burstLeft === 0) m.coolTimer = m.cooldown;
+            }
+          } else {
+            m.coolTimer -= dt;
+            if (m.coolTimer <= 0) {
+              m.burstLeft = 5; m.burstTimer = 0;
+            }
+          }
+        }
+        continue;
+      }
       if (m.state === 'enter') {
         m.y += 70 * dt;
         if (m.y >= 110) { m.y = 110; m.state = 'move'; }
