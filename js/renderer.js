@@ -2226,8 +2226,15 @@ function draw() {
             ? insectMinibossImage : heavyArmorMinibossImage;
         if (mbImg.complete && mbImg.naturalWidth > 0) {
           const ar = mbImg.naturalHeight / mbImg.naturalWidth;
-          ctx.drawImage(mbImg,
-            m.x - m.w / 2, m.y - m.w * ar / 2, m.w, m.w * ar);
+          if (m.type === 'insect') {
+            ctx.translate(m.x, m.y);
+            ctx.rotate(Math.PI);
+            ctx.drawImage(mbImg,
+              -m.w / 2, -m.w * ar / 2, m.w, m.w * ar);
+          } else {
+            ctx.drawImage(mbImg,
+              m.x - m.w / 2, m.y - m.w * ar / 2, m.w, m.w * ar);
+          }
         } else {
           ctx.fillStyle = '#888';
           ctx.fillRect(m.x - m.w / 2, m.y - m.w / 2, m.w, m.w);
@@ -2239,8 +2246,12 @@ function draw() {
             insectSwarmImage.naturalWidth > 0) {
           const ar = insectSwarmImage.naturalHeight /
             insectSwarmImage.naturalWidth;
+          ctx.save();
+          ctx.translate(sw.x, sw.y);
+          ctx.rotate(Math.PI);
           ctx.drawImage(insectSwarmImage,
-            sw.x - sw.w / 2, sw.y - sw.w * ar / 2, sw.w, sw.w * ar);
+            -sw.w / 2, -sw.w * ar / 2, sw.w, sw.w * ar);
+          ctx.restore();
         } else {
           ctx.fillStyle = '#6a4';
           ctx.beginPath();
