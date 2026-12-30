@@ -45,6 +45,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   droneImage, missileImage,
+  minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage,
   singularityPhase2Image,
     shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
     BASTION_ARM_WIDTH_RATIO,
@@ -93,6 +94,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   droneImage, missileImage,
+      minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage,
   singularityPhase2Image,
       shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
       BASTION_ARM_WIDTH_RATIO,
@@ -2208,7 +2210,56 @@ function draw() {
 
   ctx.restore();
   drawSingularityRifts();
-  enemies.forEach(drawEnemy);
+      if (minibossFx) {
+      if (minibossFx.warningTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,60,60,0.9)';
+        ctx.font = 'bold 36px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('WARNING', W / 2, H * 0.35);
+        ctx.restore();
+      }
+      for (const m of minibossFx.minibosses) {
+        ctx.save();
+        if (m.flash > 0) ctx.globalAlpha = 0.4;
+        if (heavyArmorMinibossImage.complete &&
+            heavyArmorMinibossImage.naturalWidth > 0) {
+          const ar = heavyArmorMinibossImage.naturalHeight /
+            heavyArmorMinibossImage.naturalWidth;
+          ctx.drawImage(heavyArmorMinibossImage,
+            m.x - m.w / 2, m.y - m.w * ar / 2, m.w, m.w * ar);
+        } else {
+          ctx.fillStyle = '#888';
+          ctx.fillRect(m.x - m.w / 2, m.y - m.w / 2, m.w, m.w);
+        }
+        ctx.restore();
+      }
+      for (const ms of minibossFx.missiles) {
+        ctx.save();
+        ctx.translate(ms.x, ms.y);
+        ctx.rotate(ms.angle + Math.PI / 2);
+        if (heavyArmorMissileImage.complete &&
+            heavyArmorMissileImage.naturalWidth > 0) {
+          const ar = heavyArmorMissileImage.naturalHeight /
+            heavyArmorMissileImage.naturalWidth;
+          ctx.drawImage(heavyArmorMissileImage,
+            -10, -10 * ar, 20, 20 * ar);
+        } else {
+          ctx.fillStyle = '#fa0';
+          ctx.fillRect(-4, -10, 8, 20);
+        }
+        ctx.restore();
+      }
+      for (const e of minibossFx.explosions) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,150,50,0.55)';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    enemies.forEach(drawEnemy);
   guardGroups.forEach(g => g.members.filter(m => m.alive).forEach(drawGuard));
     // ボスの触手
 if (gameMode === 'boss' && boss) {

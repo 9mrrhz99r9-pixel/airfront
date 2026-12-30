@@ -131,6 +131,7 @@ function resetGame() {
   // 電磁防壁発生器を初期化
 shieldSystem.resetShield();
   attachmentSystem.reset(maxHp);
+  minibossSystem.reset();
 
   boss = null;
   const taintResetState = taintSystem.resetTaintState();
@@ -339,6 +340,9 @@ function update(dt) {
 
   // 新規アタッチメント効果
   attachmentSystem.update(dt);
+  if (gameMode === 'score') {
+    minibossSystem.update(dt, { W, H, player });
+  }
 
   // プレイヤー移動・射撃
   playerSystem.updatePlayer(dt);
@@ -650,6 +654,8 @@ const renderer = window.createRenderer(() => ({
   shieldHp, shieldFlashTimer,
 shieldParticles: shieldSystem.getParticles(),
   attachmentFx: attachmentSystem.getRenderState(),
+  minibossFx: minibossSystem.getRenderState(),
+  heavyArmorMinibossImage, heavyArmorMissileImage,
   BASTION_ARM_WIDTH_RATIO,
   BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
   PRISM_CONFIG, getBastionArmBase, formatTime
@@ -666,6 +672,7 @@ const enemySystem = window.createEnemySystem(() => ({
   H
 }));
 
+const minibossSystem = window.createMinibossSystem();
 const attachmentSystem = window.createAttachmentSystem(
   () => ({
     player,
@@ -815,6 +822,7 @@ const combatSystem = window.createCombatSystem(
     dreadnoughtSystem,
     shieldSystem,
     attachmentSystem,
+    minibossSystem,
     endGame: clear => screensSystem.endGame(clear)
   }),
   values => {

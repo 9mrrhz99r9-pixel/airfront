@@ -31,10 +31,20 @@ window.createCombatSystem = function (getState, setState) {
       voidSystem,
       singularitySystem,
       attachmentSystem,
+      minibossSystem,
       endGame
     } = getState();
 
   for (const b of playerBullets) {
+    if (b.dead) continue;
+    for (const m of minibossSystem.getMinibosses()) {
+      if (m.hp > 0 && hit(b.x, b.y, 5, m.x, m.y, m.w / 2)) {
+        m.hp--; m.flash = 0.08; b.dead = true;
+        playSe('hit');
+        if (m.hp <= 0) { score += m.scoreValue; playSe('explosion'); }
+        break;
+      }
+    }
     if (b.dead) continue;
     for (const e of enemies) {
       if (e.alive && hit(b.x, b.y, 5, e.x, e.y, e.w / 2)) {
@@ -300,6 +310,7 @@ if (boss.id === 'prism' && prismHitUnit) {
       voidSystem,
       singularitySystem,
       attachmentSystem,
+      minibossSystem,
       endGame
     } = getState();
 
@@ -354,6 +365,13 @@ if (gameMode === 'boss' && boss && boss.id === 'nova') {
 // 被弾判定
 if (invincibleTimer <= 0 || shieldHp > 0) {
   let damaged = photonPillarHit || novaExplosionHit;
+  if (!damaged && minibossSystem) {
+    for (const e of minibossSystem.getExplosions()) {
+      if (!e.hit && hit(player.x, player.y, 17, e.x, e.y, e.r)) {
+        e.hit = true; damaged = true; break;
+      }
+    }
+  }
   
   // PRISM 弾幕との衝突判定
 if (
