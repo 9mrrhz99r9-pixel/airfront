@@ -45,7 +45,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   droneImage, missileImage,
-  minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage,
+  minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage, insectMinibossImage, insectSwarmImage,
   singularityPhase2Image,
     shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
     BASTION_ARM_WIDTH_RATIO,
@@ -94,7 +94,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   droneImage, missileImage,
-      minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage,
+      minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage, insectMinibossImage, insectSwarmImage,
   singularityPhase2Image,
       shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
       BASTION_ARM_WIDTH_RATIO,
@@ -2221,7 +2221,9 @@ function draw() {
         ctx.save();
         if (m.flash > 0) ctx.globalAlpha = 0.4;
         const mbImg = m.type === 'mobility'
-          ? highMobilityMinibossImage : heavyArmorMinibossImage;
+          ? highMobilityMinibossImage
+          : m.type === 'insect'
+            ? insectMinibossImage : heavyArmorMinibossImage;
         if (mbImg.complete && mbImg.naturalWidth > 0) {
           const ar = mbImg.naturalHeight / mbImg.naturalWidth;
           ctx.drawImage(mbImg,
@@ -2231,6 +2233,20 @@ function draw() {
           ctx.fillRect(m.x - m.w / 2, m.y - m.w / 2, m.w, m.w);
         }
         ctx.restore();
+      }
+      for (const sw of (minibossFx.swarm || [])) {
+        if (insectSwarmImage.complete &&
+            insectSwarmImage.naturalWidth > 0) {
+          const ar = insectSwarmImage.naturalHeight /
+            insectSwarmImage.naturalWidth;
+          ctx.drawImage(insectSwarmImage,
+            sw.x - sw.w / 2, sw.y - sw.w * ar / 2, sw.w, sw.w * ar);
+        } else {
+          ctx.fillStyle = '#6a4';
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.w / 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       for (const ms of minibossFx.missiles) {
         ctx.save();
