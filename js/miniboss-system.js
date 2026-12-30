@@ -73,11 +73,15 @@ window.createMinibossSystem = function () {
             m.turn = (Math.random() - 0.5) * 1.6;
           }
           m.angle += m.turn * dt;
-          // 境界回避
-          if (m.x < 70) m.angle += (0 - m.angle) * dt * 2;
-          if (m.x > W - 70) m.angle += (Math.PI - m.angle) * dt * 2;
-          if (m.y < 70) m.angle += (Math.PI / 2 - m.angle) * dt * 2;
-          if (m.y > H / 2 - 40) m.angle += (-Math.PI / 2 - m.angle) * dt * 2;
+          // 境界回避：端に近づいたら中央方向へ旋回
+          if (m.x < 70 || m.x > W - 70 ||
+              m.y < 70 || m.y > H / 2 - 40) {
+            const toCenter = Math.atan2(H / 4 - m.y, W / 2 - m.x);
+            let diff = toCenter - m.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            m.angle += diff * Math.min(1, dt * 3);
+          }
           m.x += Math.cos(m.angle) * 110 * dt;
           m.y += Math.sin(m.angle) * 110 * dt;
           m.x = Math.max(m.w / 2, Math.min(W - m.w / 2, m.x));
