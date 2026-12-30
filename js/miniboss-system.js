@@ -1,17 +1,28 @@
 'use strict';
 // スコアアタック中ボス（重装甲型）
 window.createMinibossSystem = function () {
-  let minibosses = [], missiles = [], explosions = [], swarm = [];
+  let minibosses = [], missiles = [], explosions = [], swarm = [], splitBullets = [];
   let spawnTimer = 60, cycle = 0, warningTimer = 0;
-  let spawnCount = 0, heavyCycle = 0, mobilityCycle = 0, insectCycle = 0;
+  let spawnCount = 0, heavyCycle = 0, mobilityCycle = 0, insectCycle = 0, splitterCycle = 0;
   function reset() {
-    minibosses = []; missiles = []; explosions = []; swarm = [];
+    minibosses = []; missiles = []; explosions = []; swarm = []; splitBullets = [];
     spawnTimer = 60; cycle = 0; warningTimer = 0;
-    spawnCount = 0; heavyCycle = 0; mobilityCycle = 0; insectCycle = 0;
+    spawnCount = 0; heavyCycle = 0; mobilityCycle = 0; insectCycle = 0; splitterCycle = 0;
   }
   function spawn(W) {
     spawnCount++;
-    if (spawnCount % 3 === 0) {
+    if (spawnCount % 4 === 0) {
+      splitterCycle++;
+      minibosses.push({
+        type: 'splitter',
+        x: W / 2, y: -50, w: 58, hp: 25 * splitterCycle,
+        scoreValue: 1000 * splitterCycle,
+        state: 'enter', flash: 0,
+        angle: Math.PI / 2, turn: 0.6, groupId: 0
+      });
+      return;
+    }
+    if (spawnCount % 4 === 3) {
       insectCycle++;
       minibosses.push({
         type: 'insect',
@@ -22,7 +33,7 @@ window.createMinibossSystem = function () {
       });
       return;
     }
-    if (spawnCount % 3 === 2) {
+    if (spawnCount % 4 === 2) {
       mobilityCycle++;
       minibosses.push({
         type: 'mobility',
@@ -53,6 +64,37 @@ window.createMinibossSystem = function () {
     }
     for (const m of minibosses) {
       if (m.flash > 0) m.flash -= dt;
+      if (m.type === 'splitter') {
+        if (m.state === 'enter') {
+          m.y += 90 * dt;
+          if (m.y >= 120) { m.y = 120; m.state = 'move'; }
+        } else {
+          if (Math.random() < dt * 0.3) {
+            m.turn = (Math.random() - 0.5) * 1.6;
+          }
+          m.angle += m.turn * dt;
+          // 境界回避
+          if (m.x < 70) m.angle += (0 - m.angle) * dt * 2;
+          if (m.x > W - 70) m.angle += (Math.PI - m.angle) * dt * 2;
+          if (m.y < 70) m.angle += (Math.PI / 2 - m.angle) * dt * 2;
+          if (m.y > H / 2 - 40) m.angle += (-Math.PI / 2 - m.angle) * dt * 2;
+          m.x += Math.cos(m.angle) * 110 * dt;
+          m.y += Math.sin(m.angle) * 110 * dt;
+          m.x = Math.max(m.w / 2, Math.min(W - m.w / 2, m.x));
+          m.y = Math.max(m.w / 2, Math.min(H / 2, m.y));
+          const alive = splitBullets.some(b => b.owner === m);
+          if (!alive) {
+            const a = Math.atan2(player.y - m.y, player.x - m.x);
+            splitBullets.push({
+              x: m.x, y: m.y, angle: a,
+              vx: Math.cos(a) * 140, vy: Math.sin(a) * 140,
+              r: 6, splitRemaining: 3, splitTimer: 0.5,
+              owner: m
+            });
+          }
+        }
+        continue;
+      }
       if (m.type === 'insect') {
         if (m.state === 'enter') {
           m.y += 70 * dt;
@@ -146,6 +188,29 @@ window.createMinibossSystem = function () {
         }
       }
     }
+    const newSplit = [];
+    for (const b of splitBullets) {
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.splitRemaining > 0) {
+        b.splitTimer -= dt;
+        if (b.splitTimer <= 0) {
+          for (const dir of [-1, 1]) {
+            const a = b.angle + dir * Math.PI / 6;
+            newSplit.push({
+              x: b.x, y: b.y, angle: a,
+              vx: Math.cos(a) * 140, vy: Math.sin(a) * 140,
+              r: 6, splitRemaining: b.splitRemaining - 1,
+              splitTimer: 0.5, owner: b.owner
+            });
+          }
+          b.dead = true;
+        }
+      }
+      if (b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) {
+        b.dead = true;
+      }
+    }
+    splitBullets = splitBullets.filter(b => !b.dead).concat(newSplit);
     for (const sw of swarm) sw.y += 230 * dt;
     swarm = swarm.filter(sw => sw.hp > 0 && sw.y < H + 30);
     for (const ms of missiles) {
@@ -180,9 +245,10 @@ window.createMinibossSystem = function () {
   }
   return {
     reset, update,
-    getRenderState: () => ({ minibosses, missiles, explosions, warningTimer, swarm }),
+    getRenderState: () => ({ minibosses, missiles, explosions, warningTimer, swarm, splitBullets }),
     getMinibosses: () => minibosses,
     getExplosions: () => explosions,
-    getSwarm: () => swarm
+    getSwarm: () => swarm,
+    getSplitBullets: () => splitBullets
   };
 };

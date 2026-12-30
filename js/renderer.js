@@ -45,7 +45,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   droneImage, missileImage,
-  minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage, insectMinibossImage, insectSwarmImage,
+  minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage, insectMinibossImage, insectSwarmImage, splitterMinibossImage,
   singularityPhase2Image,
     shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
     BASTION_ARM_WIDTH_RATIO,
@@ -94,7 +94,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   droneImage, missileImage,
-      minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage, insectMinibossImage, insectSwarmImage,
+      minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage, insectMinibossImage, insectSwarmImage, splitterMinibossImage,
   singularityPhase2Image,
       shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
       BASTION_ARM_WIDTH_RATIO,
@@ -2223,10 +2223,12 @@ function draw() {
         const mbImg = m.type === 'mobility'
           ? highMobilityMinibossImage
           : m.type === 'insect'
-            ? insectMinibossImage : heavyArmorMinibossImage;
+            ? insectMinibossImage
+            : m.type === 'splitter'
+              ? splitterMinibossImage : heavyArmorMinibossImage;
         if (mbImg.complete && mbImg.naturalWidth > 0) {
           const ar = mbImg.naturalHeight / mbImg.naturalWidth;
-          if (m.type === 'insect') {
+          if (m.type === 'insect' || m.type === 'splitter') {
             ctx.translate(m.x, m.y);
             ctx.rotate(Math.PI);
             ctx.drawImage(mbImg,
@@ -2258,6 +2260,18 @@ function draw() {
           ctx.arc(sw.x, sw.y, sw.w / 2, 0, Math.PI * 2);
           ctx.fill();
         }
+      }
+      for (const b of (minibossFx.splitBullets || [])) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(120,255,200,0.45)';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#eafff5';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
       for (const ms of minibossFx.missiles) {
         ctx.save();

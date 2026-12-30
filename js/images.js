@@ -166,6 +166,8 @@ const insectMinibossImage = new Image();
 insectMinibossImage.src = 'assets/boss/insect_miniboss.PNG';
 const insectSwarmImage = new Image();
 insectSwarmImage.src = 'assets/boss/insect_miniboss_swarm.PNG';
+const splitterMinibossImage = new Image();
+splitterMinibossImage.src = 'assets/boss/splitter_miniboss.PNG';
 const singularityPhase2Image = new Image();
 singularityPhase2Image.src =
   'assets/boss/singularity_phase2_idle_4x4.png';
