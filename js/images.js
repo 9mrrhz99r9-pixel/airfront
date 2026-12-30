@@ -162,6 +162,10 @@ const heavyArmorMissileImage = new Image();
 heavyArmorMissileImage.src = 'assets/boss/heavy_armor_missile.PNG';
 const highMobilityMinibossImage = new Image();
 highMobilityMinibossImage.src = 'assets/boss/high_mobility_miniboss.PNG';
+const insectMinibossImage = new Image();
+insectMinibossImage.src = 'assets/boss/insect_miniboss.PNG';
+const insectSwarmImage = new Image();
+insectSwarmImage.src = 'assets/boss/insect_miniboss_swarm.PNG';
 const singularityPhase2Image = new Image();
 singularityPhase2Image.src =
   'assets/boss/singularity_phase2_idle_4x4.png';

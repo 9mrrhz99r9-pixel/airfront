@@ -45,6 +45,14 @@ window.createCombatSystem = function (getState, setState) {
         break;
       }
     }
+    if (!b.dead) {
+      for (const sw of minibossSystem.getSwarm()) {
+        if (sw.hp > 0 && hit(b.x, b.y, 5, sw.x, sw.y, sw.w / 2)) {
+          sw.hp = 0; b.dead = true; playSe('kill');
+          break;
+        }
+      }
+    }
     if (b.dead) continue;
     for (const e of enemies) {
       if (e.alive && hit(b.x, b.y, 5, e.x, e.y, e.w / 2)) {
@@ -365,6 +373,13 @@ if (gameMode === 'boss' && boss && boss.id === 'nova') {
 // 被弾判定
 if (invincibleTimer <= 0 || shieldHp > 0) {
   let damaged = photonPillarHit || novaExplosionHit;
+  if (!damaged && minibossSystem) {
+    for (const sw of minibossSystem.getSwarm()) {
+      if (sw.hp > 0 && hit(player.x, player.y, 17, sw.x, sw.y, sw.w / 2)) {
+        damaged = true; break;
+      }
+    }
+  }
   if (!damaged && minibossSystem) {
     for (const e of minibossSystem.getExplosions()) {
       if (!e.hit && hit(player.x, player.y, 17, e.x, e.y, e.r)) {

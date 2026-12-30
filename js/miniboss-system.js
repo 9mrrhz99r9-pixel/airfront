@@ -1,17 +1,28 @@
 'use strict';
 // スコアアタック中ボス（重装甲型）
 window.createMinibossSystem = function () {
-  let minibosses = [], missiles = [], explosions = [];
+  let minibosses = [], missiles = [], explosions = [], swarm = [];
   let spawnTimer = 60, cycle = 0, warningTimer = 0;
-  let spawnCount = 0, heavyCycle = 0, mobilityCycle = 0;
+  let spawnCount = 0, heavyCycle = 0, mobilityCycle = 0, insectCycle = 0;
   function reset() {
-    minibosses = []; missiles = []; explosions = [];
+    minibosses = []; missiles = []; explosions = []; swarm = [];
     spawnTimer = 60; cycle = 0; warningTimer = 0;
-    spawnCount = 0; heavyCycle = 0; mobilityCycle = 0;
+    spawnCount = 0; heavyCycle = 0; mobilityCycle = 0; insectCycle = 0;
   }
   function spawn(W) {
     spawnCount++;
-    if (spawnCount % 2 === 0) {
+    if (spawnCount % 3 === 0) {
+      insectCycle++;
+      minibosses.push({
+        type: 'insect',
+        x: W / 2, y: -50, w: 62, hp: 30 * insectCycle,
+        scoreValue: 1000 * insectCycle,
+        cycle: insectCycle,
+        state: 'enter', flash: 0, spawnTimer: 0
+      });
+      return;
+    }
+    if (spawnCount % 3 === 2) {
       mobilityCycle++;
       minibosses.push({
         type: 'mobility',
@@ -42,6 +53,26 @@ window.createMinibossSystem = function () {
     }
     for (const m of minibosses) {
       if (m.flash > 0) m.flash -= dt;
+      if (m.type === 'insect') {
+        if (m.state === 'enter') {
+          m.y += 70 * dt;
+          if (m.y >= 110) { m.y = 110; m.state = 'stay'; }
+        } else {
+          m.spawnTimer -= dt;
+          if (m.spawnTimer <= 0) {
+            const cyc = Math.min(m.cycle, 10);
+            const base = 1.0 - (0.75 * (cyc - 1) / 9);
+            m.spawnTimer = base * (0.85 + Math.random() * 0.3);
+            const count = 1 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < count; i++) {
+              swarm.push({
+                x: Math.random() * W, y: -20, w: 32, hp: 1
+              });
+            }
+          }
+        }
+        continue;
+      }
       if (m.type === 'mobility') {
         if (m.state === 'enter') {
           m.y += 700 * dt;
@@ -115,6 +146,8 @@ window.createMinibossSystem = function () {
         }
       }
     }
+    for (const sw of swarm) sw.y += 230 * dt;
+    swarm = swarm.filter(sw => sw.hp > 0 && sw.y < H + 30);
     for (const ms of missiles) {
       if (ms.state === 'scatter') {
         const step = 160 * dt;
@@ -147,8 +180,9 @@ window.createMinibossSystem = function () {
   }
   return {
     reset, update,
-    getRenderState: () => ({ minibosses, missiles, explosions, warningTimer }),
+    getRenderState: () => ({ minibosses, missiles, explosions, warningTimer, swarm }),
     getMinibosses: () => minibosses,
-    getExplosions: () => explosions
+    getExplosions: () => explosions,
+    getSwarm: () => swarm
   };
 };

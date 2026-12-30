@@ -655,7 +655,7 @@ const renderer = window.createRenderer(() => ({
 shieldParticles: shieldSystem.getParticles(),
   attachmentFx: attachmentSystem.getRenderState(),
   minibossFx: minibossSystem.getRenderState(),
-  heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage,
+  heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage, insectMinibossImage, insectSwarmImage,
   BASTION_ARM_WIDTH_RATIO,
   BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
   PRISM_CONFIG, getBastionArmBase, formatTime
