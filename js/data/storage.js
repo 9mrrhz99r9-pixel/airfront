@@ -72,6 +72,22 @@ function saveStealthUnlocked() {
   );
 }
 
+// スキン解放状態（ID配列）
+function loadUnlockedSkins() {
+  try {
+    const raw = localStorage.getItem('sky_defender_skins_v1');
+    const list = raw ? JSON.parse(raw) : [];
+    if (loadStealthUnlocked() && !list.includes('stealth')) {
+      list.push('stealth');
+    }
+    return list;
+  } catch (e) { return []; }
+}
+function saveUnlockedSkins(list) {
+  localStorage.setItem(
+    'sky_defender_skins_v1', JSON.stringify(list));
+}
+
 // =========================
 // アタッチメント所持・装備データ
 // =========================
