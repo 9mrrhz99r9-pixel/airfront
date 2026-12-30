@@ -10,7 +10,7 @@ window.createMinibossSystem = function () {
   function spawn(W) {
     cycle++;
     minibosses.push({
-      x: W / 2, y: -50, w: 62, hp: 20 * cycle,
+      x: W / 2, y: -50, w: 62, hp: 40 * cycle,
       scoreValue: 1000 * cycle, missileCount: cycle + 1,
       state: 'enter', dir: 1, fireTimer: 4.5, flash: 0
     });
@@ -39,7 +39,7 @@ window.createMinibossSystem = function () {
             missiles.push({
               x: m.x, y: m.y, vx: Math.cos(a) * 160,
               vy: Math.sin(a) * 160, dist: 0,
-              state: 'scatter', wait: 0.35, speed: 80,
+              state: 'scatter', wait: 0.35, speed: 150,
               angle: a
             });
           }
@@ -59,12 +59,12 @@ window.createMinibossSystem = function () {
           ms.state = 'fly';
         }
       } else {
-        ms.speed += 25 * dt;
+        ms.speed += 70 * dt;
         ms.x += Math.cos(ms.angle) * ms.speed * dt;
         ms.y += Math.sin(ms.angle) * ms.speed * dt;
         if (ms.y >= player.y) {
           ms.dead = true;
-          explosions.push({ x: ms.x, y: ms.y, r: 42, t: 0.35, hit: false });
+          explosions.push({ x: ms.x, y: ms.y, r: 72, t: 0.35, hit: false });
         }
       }
       if (ms.x < -60 || ms.x > W + 60 || ms.y < -80 || ms.y > H + 60) {
