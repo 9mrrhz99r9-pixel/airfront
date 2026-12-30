@@ -91,15 +91,26 @@ window.createScreensSystem = function (getState, setState) {
   if (state !== 'playing') return;
   setState({ state: 'gameover' });
   
-  // 低被探知型迎撃機の解放判定
-if (
-  score >= 10000 &&
-  PLAYER_SKINS.stealth &&
-  !PLAYER_SKINS.stealth.unlocked
-) {
-  PLAYER_SKINS.stealth.unlocked = true;
-  saveStealthUnlocked();
-}
+  // スキン解放判定：スコアアタックで1ゲームに1機まで
+  if (gameMode === 'score') {
+    const thresholds = [
+      ['highMobility', 3000], ['heavyArmor', 6000],
+      ['stealth', 10000], ['heavyArmed', 15000],
+      ['saucer', 20000], ['organic', 30000],
+      ['special', 40000], ['experimental', 50000]
+    ];
+    for (const [id, need] of thresholds) {
+      if (score >= need && PLAYER_SKINS[id] &&
+          !PLAYER_SKINS[id].unlocked) {
+        PLAYER_SKINS[id].unlocked = true;
+        const list = loadUnlockedSkins();
+        if (!list.includes(id)) list.push(id);
+        saveUnlockedSkins(list);
+        if (id === 'stealth') saveStealthUnlocked();
+        break;
+      }
+    }
+  }
   setState({ firing: false });
   
   resultTitle.textContent =

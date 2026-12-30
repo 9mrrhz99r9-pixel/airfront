@@ -1,5 +1,6 @@
 'use strict';
 // プレイヤースキン管理
+const unlockedSkinIds = loadUnlockedSkins();
 const PLAYER_SKINS = {
   default: {
     name: 'VANGUARD',
@@ -11,57 +12,57 @@ const PLAYER_SKINS = {
   stealth: {
     name: 'PHANTOM',
     image: './assets/player/stealth_sheet.PNG',
-    unlocked: loadStealthUnlocked(),
+    unlocked: unlockedSkinIds.includes('stealth'),
     hint: 'SCORE ATTACKで10,000点以上を獲得する'
   },
 
   experimental: {
     name: 'GENESIS',
     image: './assets/player/04_experimental.PNG',
-    unlocked: true,
-    hint: ''
+    unlocked: unlockedSkinIds.includes('experimental'),
+    hint: 'SCORE ATTACKで50,000点以上を獲得する'
   },
 
   organic: {
     name: 'CHIMERA',
     image: './assets/player/05_organic.PNG',
-    unlocked: true,
-    hint: ''
+    unlocked: unlockedSkinIds.includes('organic'),
+    hint: 'SCORE ATTACKで30,000点以上を獲得する'
   },
 
   special: {
     name: 'ECLIPSE',
     image: './assets/player/06_special.PNG',
-    unlocked: true,
-    hint: ''
+    unlocked: unlockedSkinIds.includes('special'),
+    hint: 'SCORE ATTACKで40,000点以上を獲得する'
   },
 
   saucer: {
     name: 'ORBITER',
     image: './assets/player/07_saucer.PNG',
-    unlocked: true,
-    hint: ''
+    unlocked: unlockedSkinIds.includes('saucer'),
+    hint: 'SCORE ATTACKで20,000点以上を獲得する'
   },
   
   heavyArmor: {
     name: 'AEGIS',
     image: './assets/player/01_heavy_armor.PNG',
-    unlocked: true,
-    hint: ''
+    unlocked: unlockedSkinIds.includes('heavyArmor'),
+    hint: 'SCORE ATTACKで6,000点以上を獲得する'
   },
 
   highMobility: {
     name: 'FALCON',
     image: './assets/player/02_high_mobility.PNG',
-    unlocked: true,
-    hint: ''
+    unlocked: unlockedSkinIds.includes('highMobility'),
+    hint: 'SCORE ATTACKで3,000点以上を獲得する'
   },
 
   heavyArmed: {
     name: 'ARSENAL',
     image: './assets/player/03_heavy_armed.PNG',
-    unlocked: true,
-    hint: ''
+    unlocked: unlockedSkinIds.includes('heavyArmed'),
+    hint: 'SCORE ATTACKで15,000点以上を獲得する'
   }
 };
 
@@ -154,9 +155,10 @@ ctxPreview.restore();
   const img = document.createElement('img');
   img.src = skin.image;
   img.alt = skin.name;
-
-  previewName.textContent = skin.name;
-  previewHint.textContent = '';
+  if (!skin.unlocked) img.style.filter = 'brightness(0)';
+  previewName.textContent = skin.unlocked ? skin.name : '？？？';
+  previewHint.textContent = skin.unlocked
+    ? '' : (skin.hint || '入手条件不明');
 
   previewImage.appendChild(img);
 }
