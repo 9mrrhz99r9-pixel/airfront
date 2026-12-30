@@ -374,6 +374,13 @@ if (gameMode === 'boss' && boss && boss.id === 'nova') {
 if (invincibleTimer <= 0 || shieldHp > 0) {
   let damaged = photonPillarHit || novaExplosionHit;
   if (!damaged && minibossSystem) {
+    for (const b of minibossSystem.getSplitBullets()) {
+      if (hit(player.x, player.y, 17, b.x, b.y, b.r)) {
+        b.dead = true; damaged = true; break;
+      }
+    }
+  }
+  if (!damaged && minibossSystem) {
     for (const sw of minibossSystem.getSwarm()) {
       if (sw.hp > 0 && hit(player.x, player.y, 17, sw.x, sw.y, sw.w / 2)) {
         damaged = true; break;
