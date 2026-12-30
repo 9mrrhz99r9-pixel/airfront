@@ -45,7 +45,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   droneImage, missileImage,
-  minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage,
+  minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage,
   singularityPhase2Image,
     shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
     BASTION_ARM_WIDTH_RATIO,
@@ -94,7 +94,7 @@ window.createRenderer = function (getState) {
   singularityShadowBallImage, singularityMeteorImages,
   singularityLightningImage, singularityWarpBulletImage, singularityJudgmentBeamImage, singularityPortalImage, singularityReversalBulletImage, singularityOrbImage, singularityWarpHoleImage,
   droneImage, missileImage,
-      minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage,
+      minibossFx, heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage,
   singularityPhase2Image,
       shieldHp, shieldFlashTimer, shieldParticles, attachmentFx,
       BASTION_ARM_WIDTH_RATIO,
@@ -2214,11 +2214,11 @@ function draw() {
       for (const m of minibossFx.minibosses) {
         ctx.save();
         if (m.flash > 0) ctx.globalAlpha = 0.4;
-        if (heavyArmorMinibossImage.complete &&
-            heavyArmorMinibossImage.naturalWidth > 0) {
-          const ar = heavyArmorMinibossImage.naturalHeight /
-            heavyArmorMinibossImage.naturalWidth;
-          ctx.drawImage(heavyArmorMinibossImage,
+        const mbImg = m.type === 'mobility'
+          ? highMobilityMinibossImage : heavyArmorMinibossImage;
+        if (mbImg.complete && mbImg.naturalWidth > 0) {
+          const ar = mbImg.naturalHeight / mbImg.naturalWidth;
+          ctx.drawImage(mbImg,
             m.x - m.w / 2, m.y - m.w * ar / 2, m.w, m.w * ar);
         } else {
           ctx.fillStyle = '#888';

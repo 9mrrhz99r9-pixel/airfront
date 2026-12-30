@@ -341,7 +341,7 @@ function update(dt) {
   // 新規アタッチメント効果
   attachmentSystem.update(dt);
   if (gameMode === 'score') {
-    minibossSystem.update(dt, { W, H, player });
+    minibossSystem.update(dt, { W, H, player, enemyBullets, playerBulletSpeed: CONFIG.playerBulletSpeed });
   }
 
   // プレイヤー移動・射撃
@@ -655,7 +655,7 @@ const renderer = window.createRenderer(() => ({
 shieldParticles: shieldSystem.getParticles(),
   attachmentFx: attachmentSystem.getRenderState(),
   minibossFx: minibossSystem.getRenderState(),
-  heavyArmorMinibossImage, heavyArmorMissileImage,
+  heavyArmorMinibossImage, heavyArmorMissileImage, highMobilityMinibossImage,
   BASTION_ARM_WIDTH_RATIO,
   BASTION_ARM_SPRITES, BASTION_ARMOR_COUNT,
   PRISM_CONFIG, getBastionArmBase, formatTime
