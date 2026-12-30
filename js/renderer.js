@@ -2229,7 +2229,7 @@ function draw() {
       for (const ms of minibossFx.missiles) {
         ctx.save();
         ctx.translate(ms.x, ms.y);
-        ctx.rotate(ms.angle + Math.PI / 2);
+        ctx.rotate(ms.angle - Math.PI / 2);
         if (heavyArmorMissileImage.complete &&
             heavyArmorMissileImage.naturalWidth > 0) {
           const ar = heavyArmorMissileImage.naturalHeight /
@@ -2248,12 +2248,12 @@ function draw() {
         ctx.globalAlpha = 1 - p;
         ctx.fillStyle = 'rgba(255,180,80,0.7)';
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r * (0.3 + 0.7 * p), 0, Math.PI * 2);
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = 'rgba(255,220,150,0.95)';
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r * p, 0, Math.PI * 2);
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.9)';
         ctx.beginPath();
