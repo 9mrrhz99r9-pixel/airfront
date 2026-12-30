@@ -178,53 +178,54 @@ function startBgm(mode) {
           shaper.curve = curve;
           osc.connect(shaper);
           shaper.connect(g);
-        } else {
-          osc.connect(g);
-        }
-        g.connect(bgmGain);
-        osc.start(t);
-        osc.stop(t + dur);
-      }
-      if (lastBoss) {
-        const progs = [
-          [73.4, 58.3, 87.3, 65.4],
-          [49, 73.4, 77.8, 55],
-          [73.4, 58.3, 87.3, 65.4]
-        ];
-        const bar12 = Math.floor(bgmStep / 8) % 12;
-        const sec = Math.floor(bar12 / 4);
-        const root = progs[sec][bar12 % 4];
-        const oct = sec < 2 ? 2 : 4;
-        const pat = sec !== 1
-          ? [1, 1, 1.5, 1, 1, 1, 1.335, 1.5]
-          : [1, 1, 1, 1.189, 1, 1, 1.5, 1.335];
-        const r = root * pat[bgmStep % 8];
-        note(r * oct, 'sawtooth', stepDur * 0.95, 0.15, true);
-        note(r * oct * 1.5, 'sawtooth', stepDur * 0.95, 0.09, true);
-        note(r * oct * 2, 'sawtooth', stepDur * 0.95, 0.07, true);
-        if (sec >= 1 && bgmStep % 2 === 0) {
-          const lead = [587.3, 523.3, 466.2, 440,
-            698.5, 880, 1046.5, 880];
-          note(lead[Math.floor(bgmStep / 2) % 8],
-            'square', stepDur * 1.9, 0.08, true);
-        }
-        if (bgmStep % 2 === 0) note(130, 'sine', 0.1, 0.42);
       } else {
-        const arpNotes = section === 0
-          ? [1, 2, 3, 2, 1, 2, 3, 2]
-          : [3, 2, 1, 2, 3, 2, 1, 2];
-        note(chord[arpNotes[bgmStep % 8]] * 2,
-          'triangle', stepDur * 1.8, 0.12);
-        if (section === 1 && bgmStep % 2 === 0) {
-          note(chord[3] * 4, 'square', stepDur * 1.5, 0.05);
+        const progsN = [
+          [[110,220,261.6,329.6],[87.3,174.6,220,261.6],
+           [130.8,261.6,329.6,392],[98,196,246.9,293.7]],
+          [[73.4,146.8,174.6,220],[98,196,246.9,293.7],
+           [130.8,261.6,329.6,392],[110,220,261.6,329.6]],
+          [[87.3,174.6,220,261.6],[98,196,246.9,293.7],
+           [82.4,164.8,196,246.9],[110,220,261.6,329.6]],
+          [[110,220,261.6,329.6],[87.3,174.6,220,261.6],
+           [130.8,261.6,329.6,392],[98,196,246.9,293.7]],
+          [[73.4,146.8,174.6,220],[82.4,164.8,196,246.9],
+           [87.3,174.6,220,261.6],[98,196,246.9,293.7]],
+          [[110,220,261.6,329.6],[130.8,261.6,329.6,392],
+           [87.3,174.6,220,261.6],[98,196,246.9,293.7]]
+        ];
+        const bar24 = Math.floor(bgmStep / 8) % 24;
+        const secN = Math.floor(bar24 / 4);
+        const chN = progsN[secN][bar24 % 4];
+        const arps = [
+          [1,2,3,2,1,2,3,2],[3,2,1,2,3,2,1,2],
+          [1,3,2,3,1,3,2,3],[3,3,2,1,2,3,2,1],
+          [2,1,3,1,2,3,1,2],[1,2,3,3,2,1,2,3]
+        ];
+        if (secN !== 4) {
+          note(chN[arps[secN][bgmStep % 8]] * 2,
+            'triangle', stepDur * 1.8, 0.11);
+        } else if (bgmStep % 4 === 0) {
+          note(chN[1] * 2, 'triangle', stepDur * 4, 0.1);
         }
-        if (bgmStep % 4 === 0) note(120, 'sine', 0.1, 0.3);
+        if (secN >= 1 && secN !== 4 && bgmStep % 2 === 0) {
+          note(chN[3] * 4, 'square', stepDur * 1.5, 0.045);
+        }
+        if ((secN === 3 || secN === 5) && bgmStep % 2 === 0) {
+          const leadN = secN === 3
+            ? [880,783.99,659.25,587.33,880,1046.5,880,659.25]
+            : [659.25,880,1046.5,880,783.99,659.25,587.33,659.25];
+          note(leadN[Math.floor(bgmStep / 2) % 8],
+            'triangle', stepDur * 1.9, 0.07);
+        }
         if (bgmStep % 2 === 0) {
-          note(chord[0], 'sine', stepDur * 3.5, 0.22);
+          note(chN[0], 'sine', stepDur * 3.5, 0.2);
         }
         if (bgmStep % 8 === 0) {
-          chord.slice(1).forEach(f =>
-            note(f, 'sine', stepDur * 8, 0.05));
+          chN.slice(1).forEach(f =>
+            note(f, 'sine', stepDur * 8, 0.045));
+        }
+        if (secN >= 2 && secN !== 4 && bgmStep % 4 === 0) {
+          note(120, 'sine', 0.1, 0.3);
         }
       }
       bgmStep++;
