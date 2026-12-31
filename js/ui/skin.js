@@ -164,7 +164,12 @@ ctxPreview.restore();
 }
 
   // 機体一覧を生成
-  for (const [id, skin] of Object.entries(PLAYER_SKINS)) {
+  const SKIN_ORDER = ['default', 'highMobility', 'heavyArmor',
+    'stealth', 'heavyArmed', 'saucer', 'organic', 'special',
+    'experimental'];
+  const entries = Object.entries(PLAYER_SKINS).sort(
+    (a, b) => SKIN_ORDER.indexOf(a[0]) - SKIN_ORDER.indexOf(b[0]));
+  for (const [id, skin] of entries) {
     const button = document.createElement('button');
     button.type = 'button';
 
