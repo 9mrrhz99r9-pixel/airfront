@@ -2,11 +2,11 @@
 // スコアアタック中ボス（重装甲型）
 window.createMinibossSystem = function () {
   let minibosses = [], missiles = [], explosions = [], swarm = [], splitBullets = [];
-  let spawnTimer = 60, cycle = 0, warningTimer = 0;
+  let spawnTimer = 180, cycle = 0, warningTimer = 0;
   let spawnCount = 0, heavyCycle = 0, mobilityCycle = 0, insectCycle = 0, splitterCycle = 0;
   function reset() {
     minibosses = []; missiles = []; explosions = []; swarm = []; splitBullets = [];
-    spawnTimer = 60; cycle = 0; warningTimer = 0;
+    spawnTimer = 180; cycle = 0; warningTimer = 0;
     spawnCount = 0; heavyCycle = 0; mobilityCycle = 0; insectCycle = 0; splitterCycle = 0;
   }
   function spawn(W) {
@@ -59,7 +59,7 @@ window.createMinibossSystem = function () {
     const { W, H, player } = ctx;
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
-      spawnTimer = 60;
+      spawnTimer = 180;
       spawn(W);
     }
     for (const m of minibosses) {
