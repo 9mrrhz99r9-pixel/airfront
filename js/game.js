@@ -959,7 +959,6 @@ attachmentBackButton.addEventListener('click', () => {
   skinScreen.classList.remove('hidden');
 });
 
-})();
 
 // 一時停止
 const pauseButtonEl = document.getElementById('pauseButton');
@@ -994,3 +993,5 @@ document.getElementById('pauseRetireButton')
     state = 'playing';
     screensSystem.endGame(false);
   });
+
+})();
