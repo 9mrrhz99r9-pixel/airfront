@@ -211,7 +211,7 @@ if (skin.unlocked) {
   }
 } else {
   visual.textContent = '？';
-  visual.style.width = '84px';
+  visual.style.width = '100%';
   visual.style.height = '84px';
   visual.style.display = 'flex';
   visual.style.alignItems = 'center';
