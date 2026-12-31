@@ -960,3 +960,37 @@ attachmentBackButton.addEventListener('click', () => {
 });
 
 })();
+
+// 一時停止
+const pauseButtonEl = document.getElementById('pauseButton');
+const pauseMenuEl = document.getElementById('pauseMenu');
+pauseButtonEl.addEventListener('click', () => {
+  if (state !== 'playing') return;
+  state = 'paused';
+  stopBgm();
+  pauseMenuEl.classList.remove('hidden');
+});
+document.getElementById('pauseResumeButton')
+  .addEventListener('click', () => {
+    if (state !== 'paused') return;
+    pauseMenuEl.classList.add('hidden');
+    state = 'playing';
+    startBgm(selectedBoss?.id === 'singularity' &&
+      gameMode === 'boss' ? 'lastBoss' : 'normal');
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  });
+document.getElementById('pauseSettingsButton')
+  .addEventListener('click', () => {
+    pauseMenuEl.classList.add('hidden');
+    window.settingsReturnToPause = true;
+    document.getElementById('settingsScreen')
+      .classList.remove('hidden');
+  });
+document.getElementById('pauseRetireButton')
+  .addEventListener('click', () => {
+    if (state !== 'paused') return;
+    pauseMenuEl.classList.add('hidden');
+    state = 'playing';
+    screensSystem.endGame(false);
+  });

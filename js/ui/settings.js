@@ -107,8 +107,14 @@ document.getElementById('settingsResetButton')
 document.getElementById('settingsBackButton')
   .addEventListener('click', () => {
     settingsScreen.classList.add('hidden');
-    document.getElementById('titleScreen')
-      .classList.remove('hidden');
+    if (window.settingsReturnToPause) {
+      window.settingsReturnToPause = false;
+      document.getElementById('pauseMenu')
+        .classList.remove('hidden');
+    } else {
+      document.getElementById('titleScreen')
+        .classList.remove('hidden');
+    }
   });
 
 renderSettings();

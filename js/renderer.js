@@ -2680,7 +2680,7 @@ if (hpRatio <= 0.25) {
 ctx.fillStyle = '#ff3333';
 ctx.font = 'bold 18px system-ui';
 ctx.textAlign = 'left';
-ctx.fillText('♥ '.repeat(player.hp), 14, 30);
+ctx.fillText('♥ '.repeat(player.hp), 14, 68);
 
 ctx.fillStyle = '#fff';
 ctx.textAlign = 'right';

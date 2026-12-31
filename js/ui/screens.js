@@ -51,6 +51,7 @@ window.createScreensSystem = function (getState, setState) {
     resize();
     resetGame();
     setState({ state: 'playing' });
+    document.getElementById('pauseButton')?.classList.remove('hidden');
     titleScreen.classList.add('hidden');
     gameOverScreen.classList.add('hidden');
     setState({ lastTime: performance.now() });
@@ -107,6 +108,8 @@ window.createScreensSystem = function (getState, setState) {
 
   if (state !== 'playing') return;
   setState({ state: 'gameover' });
+  document.getElementById('pauseButton')?.classList.add('hidden');
+  document.getElementById('pauseMenu')?.classList.add('hidden');
   
   // スキン解放判定：スコアアタックで1ゲームに1機まで
   if (gameMode === 'score') {
