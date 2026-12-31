@@ -364,8 +364,7 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
           difficulties.length
       ];
       setState({ selectedBossDifficulty: next });
-      bossDifficultyText.textContent = next;
-      renderBossRecords(next);
+      showBossInfo(selectedBoss, next);
     }
     bossDifficultyLeft.addEventListener('click', () => {
       changeBossDifficulty(-1);
