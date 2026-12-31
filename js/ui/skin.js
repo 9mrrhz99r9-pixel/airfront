@@ -13,56 +13,56 @@ const PLAYER_SKINS = {
     name: 'PHANTOM',
     image: './assets/player/stealth_sheet.PNG',
     unlocked: unlockedSkinIds.includes('stealth'),
-    hint: 'SCORE ATTACKで10,000点以上を獲得する'
+    hint: 'SCORE ATTACKで35,000点以上を獲得する'
   },
 
   experimental: {
     name: 'GENESIS',
     image: './assets/player/04_experimental.PNG',
     unlocked: unlockedSkinIds.includes('experimental'),
-    hint: 'SCORE ATTACKで50,000点以上を獲得する'
+    hint: 'SCORE ATTACKで200,000点以上を獲得する'
   },
 
   organic: {
     name: 'CHIMERA',
     image: './assets/player/05_organic.PNG',
     unlocked: unlockedSkinIds.includes('organic'),
-    hint: 'SCORE ATTACKで30,000点以上を獲得する'
+    hint: 'SCORE ATTACKで100,000点以上を獲得する'
   },
 
   special: {
     name: 'ECLIPSE',
     image: './assets/player/06_special.PNG',
     unlocked: unlockedSkinIds.includes('special'),
-    hint: 'SCORE ATTACKで40,000点以上を獲得する'
+    hint: 'SCORE ATTACKで140,000点以上を獲得する'
   },
 
   saucer: {
     name: 'ORBITER',
     image: './assets/player/07_saucer.PNG',
     unlocked: unlockedSkinIds.includes('saucer'),
-    hint: 'SCORE ATTACKで20,000点以上を獲得する'
+    hint: 'SCORE ATTACKで70,000点以上を獲得する'
   },
   
   heavyArmor: {
     name: 'AEGIS',
     image: './assets/player/01_heavy_armor.PNG',
     unlocked: unlockedSkinIds.includes('heavyArmor'),
-    hint: 'SCORE ATTACKで6,000点以上を獲得する'
+    hint: 'SCORE ATTACKで20,000点以上を獲得する'
   },
 
   highMobility: {
     name: 'FALCON',
     image: './assets/player/02_high_mobility.PNG',
     unlocked: unlockedSkinIds.includes('highMobility'),
-    hint: 'SCORE ATTACKで3,000点以上を獲得する'
+    hint: 'SCORE ATTACKで10,000点以上を獲得する'
   },
 
   heavyArmed: {
     name: 'ARSENAL',
     image: './assets/player/03_heavy_armed.PNG',
     unlocked: unlockedSkinIds.includes('heavyArmed'),
-    hint: 'SCORE ATTACKで15,000点以上を獲得する'
+    hint: 'SCORE ATTACKで50,000点以上を獲得する'
   }
 };
 
