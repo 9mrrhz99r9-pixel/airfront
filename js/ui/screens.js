@@ -111,10 +111,10 @@ window.createScreensSystem = function (getState, setState) {
   // スキン解放判定：スコアアタックで1ゲームに1機まで
   if (gameMode === 'score') {
     const thresholds = [
-      ['highMobility', 3000], ['heavyArmor', 6000],
-      ['stealth', 10000], ['heavyArmed', 15000],
-      ['saucer', 20000], ['organic', 30000],
-      ['special', 40000], ['experimental', 50000]
+      ['highMobility', 10000], ['heavyArmor', 20000],
+      ['stealth', 35000], ['heavyArmed', 50000],
+      ['saucer', 70000], ['organic', 100000],
+      ['special', 140000], ['experimental', 200000]
     ];
     for (const [id, need] of thresholds) {
       if (score >= need && PLAYER_SKINS[id] &&
