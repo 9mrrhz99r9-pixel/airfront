@@ -818,7 +818,6 @@ button.selected {
 #bossImageArea,
 #attachmentInfo,
 #rankingListArea,
-#skinListArea,
 #rankingSelfBar,
 #accountInfo,
 #settingsList,
@@ -1004,4 +1003,15 @@ button.selected {
   width: 44px;
   height: 44px;
   object-fit: contain;
+}
+
+/* スキン一覧の各ボタンにパネル枠 */
+#skinList button {
+  border: 12px solid transparent;
+  border-image-source: url('../assets/ui/panel_normal.PNG');
+  border-image-slice: 12% fill;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
+  background-color: transparent;
+  background-image: none;
 }
