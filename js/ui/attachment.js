@@ -138,7 +138,6 @@ function grantTestAttachments() {
 }
 
 // テスト用: 全アタッチメント・全レアリティを最低1個所持
-grantTestAttachments();
 
 // =========================
 // ボス別アタッチメントドロップ候補
