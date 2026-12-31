@@ -1020,8 +1020,8 @@ button.selected {
 #pauseButton {
   position: fixed; top: 2px; right: 6px; z-index: 30;
   width: 40px; height: 32px; font-size: 16px; font-weight: bold;
-  background-image: none; background-color: rgba(10,30,55,0.8);
-  border: 1px solid #8bdcff; border-radius: 8px; color: #fff;
+  background-image: none; background-color: transparent;
+  border: none; color: #fff; padding: 0; line-height: 32px;
 }
 #pauseMenu {
   position: fixed; inset: 0; z-index: 31;
