@@ -6,7 +6,8 @@ function renderBossList(options) {
     bossList,
     bossData,
     getSelectedBoss,
-    onSelectBoss
+    onSelectBoss,
+    isUnlocked
   } = options;
 
   bossList.innerHTML = '';
@@ -14,7 +15,9 @@ function renderBossList(options) {
   for (const boss of bossData) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = boss.name;
+    const unlocked = !isUnlocked || isUnlocked(boss);
+    button.textContent = unlocked ? boss.name : '？？？';
+    button.disabled = !unlocked;
 
     if (getSelectedBoss() === boss) {
       button.classList.add('selected');
