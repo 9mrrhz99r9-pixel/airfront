@@ -19,6 +19,23 @@ window.createScreensSystem = function (getState, setState) {
       'boss1';
   }
 
+  const DIFFICULTIES = ['EASY', 'NORMAL', 'HARD', 'EXPERT'];
+  function hasClear(bossId, difficulty) {
+    const key = `sky_defender_${bossRecordIdFor(bossId)}_records_${difficulty}`;
+    return loadBossRecords(key).length > 0;
+  }
+  function isBossUnlocked(boss) {
+    const idx = BOSS_DATA.findIndex(b => b.id === boss.id);
+    if (idx <= 0) return true;
+    const prev = BOSS_DATA[idx - 1];
+    return DIFFICULTIES.some(d => hasClear(prev.id, d));
+  }
+  function isDifficultyUnlocked(boss, difficulty) {
+    const idx = DIFFICULTIES.indexOf(difficulty);
+    if (idx <= 0) return true;
+    return hasClear(boss.id, DIFFICULTIES[idx - 1]);
+  }
+
   // ゲーム開始（タイトル／リトライ／各モードから）
   function startGame() {
     startBgm(getState().selectedBoss?.id === 'singularity' &&
@@ -294,8 +311,10 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
         bossInfoImage.src = BOSS_INFO_IMAGES[boss.id] || '';
       }
       bossInfoImage.alt = boss.name;
-      bossDifficultyText.textContent = difficulty;
-      bossStartButton.disabled = false;
+      const diffUnlocked = isDifficultyUnlocked(boss, difficulty);
+      bossDifficultyText.textContent = diffUnlocked
+        ? difficulty : difficulty + '（未解放）';
+      bossStartButton.disabled = !diffUnlocked;
       renderBossRecords(difficulty);
     }
 
@@ -305,6 +324,7 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
         bossList,
         bossData: BOSS_DATA,
         getSelectedBoss: () => getState().selectedBoss,
+        isUnlocked: isBossUnlocked,
         onSelectBoss: boss => {
           const difficulty = boss.difficulties[0];
           setState({
