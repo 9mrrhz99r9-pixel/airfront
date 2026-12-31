@@ -216,14 +216,12 @@ function rollBossAttachmentDrop(difficulty, dropIds) {
 
   let rarity;
 
-  if (roll < 0.50) {
+  if (roll < 0.55) {
     rarity = 'common';
-  } else if (roll < 0.80) {
+  } else if (roll < 0.85) {
     rarity = 'rare';
-  } else if (roll < 0.95) {
-    rarity = 'epic';
   } else {
-    rarity = 'legendary';
+    rarity = 'epic';
   }
 
   // ボス固有のドロップ候補から1種類選ぶ
