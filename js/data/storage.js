@@ -86,6 +86,7 @@ function loadUnlockedSkins() {
 function saveUnlockedSkins(list) {
   localStorage.setItem(
     'sky_defender_skins_v1', JSON.stringify(list));
+  schedulePlayerDataSync();
 }
 
 // =========================
@@ -129,4 +130,91 @@ function saveAttachmentData() {
       equipped: equippedAttachment
     })
   );
+  schedulePlayerDataSync();
+}
+
+// =========================
+// スキン・アタッチメント オンライン同期
+// =========================
+let playerDataUserId = null;
+let playerDataApplying = false;
+let playerDataSyncQueue = Promise.resolve();
+
+function currentPlayerData() {
+  return {
+    unlocked_skins: loadUnlockedSkins(),
+    attachments: {
+      inventory: attachmentInventory,
+      equipped: equippedAttachment
+    }
+  };
+}
+
+function schedulePlayerDataSync() {
+  if (!playerDataUserId || playerDataApplying) return;
+  const userId = playerDataUserId;
+  const snapshot = JSON.parse(JSON.stringify(currentPlayerData()));
+  playerDataSyncQueue = playerDataSyncQueue.then(async () => {
+    const { error } = await window.supabaseClient
+      .from('player_data')
+      .upsert({
+        user_id: userId,
+        unlocked_skins: snapshot.unlocked_skins,
+        attachments: snapshot.attachments,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+    if (error) console.error('player_data保存エラー:', error);
+  }).catch(error => {
+    console.error('player_data保存エラー:', error);
+  });
+}
+
+async function syncPlayerDataOnLogin(user) {
+  playerDataUserId = user.id;
+  const { data, error } = await window.supabaseClient
+    .from('player_data')
+    .select('unlocked_skins, attachments')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (error) throw error;
+
+  if (!data) {
+    // 初回ログイン：ローカルデータを初回保存
+    schedulePlayerDataSync();
+    await playerDataSyncQueue;
+    return;
+  }
+
+  // Supabase側を正としてローカルへ反映
+  playerDataApplying = true;
+  try {
+    const skins = Array.isArray(data.unlocked_skins)
+      ? data.unlocked_skins : [];
+    localStorage.setItem(
+      'sky_defender_skins_v1', JSON.stringify(skins));
+    if (skins.includes('stealth')) saveStealthUnlocked();
+    if (typeof PLAYER_SKINS !== 'undefined') {
+      for (const [id, skin] of Object.entries(PLAYER_SKINS)) {
+        skin.unlocked = id === 'default' || skins.includes(id);
+      }
+    }
+    const att = data.attachments || {};
+    attachmentInventory =
+      att.inventory && typeof att.inventory === 'object' &&
+      !Array.isArray(att.inventory) ? att.inventory : {};
+    equippedAttachment = att.equipped ?? null;
+    localStorage.setItem(
+      ATTACHMENT_SAVE_KEY,
+      JSON.stringify({
+        inventory: attachmentInventory,
+        equipped: equippedAttachment
+      })
+    );
+  } finally {
+    playerDataApplying = false;
+  }
+}
+
+function clearPlayerDataSyncUser() {
+  playerDataUserId = null;
 }
