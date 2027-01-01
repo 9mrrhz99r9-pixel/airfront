@@ -288,9 +288,13 @@ document.getElementById('registerSubmitButton')
       document.getElementById('registerPasswordConfirmInput').value = '';
 
     } catch (error) {
-      console.error('登録エラー:', error);
-      showNotice('registerNotice', '登録できませんでした。入力内容を確認してください。');
-    } finally {
+  console.error('登録エラー:', error);
+
+  showNotice(
+    'registerNotice',
+    '登録エラー: ' + (error.message || '原因不明')
+  );
+} finally {
       button.disabled = false;
     }
   });
