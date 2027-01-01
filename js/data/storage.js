@@ -297,6 +297,7 @@ function importGuestData(text) {
 
   const validSkins = typeof PLAYER_SKINS !== 'undefined'
     ? Object.keys(PLAYER_SKINS) : [];
+  if (new Set(data.skins).size !== data.skins.length) return false;
   const skins = data.skins.filter(id => validSkins.includes(id));
   if (skins.length !== data.skins.length) return false;
 
@@ -306,7 +307,8 @@ function importGuestData(text) {
     ? ATTACHMENT_RARITIES.map(r => r.id) : [];
   for (const [id, rarities] of Object.entries(data.inventory)) {
     if (!validAtt.includes(id)) return false;
-    if (typeof rarities !== 'object' || !rarities) return false;
+    if (typeof rarities !== 'object' || !rarities ||
+        Array.isArray(rarities)) return false;
     for (const [rarity, count] of Object.entries(rarities)) {
       if (!validRar.includes(rarity)) return false;
       if (!Number.isInteger(count) || count < 0 || count > 9999) {
@@ -315,14 +317,28 @@ function importGuestData(text) {
     }
   }
   if (data.equipped !== null && data.equipped !== undefined) {
+    if (typeof data.equipped !== 'object' ||
+        Array.isArray(data.equipped)) return false;
     const eq = data.equipped;
     if (!validAtt.includes(eq.id) ||
         !validRar.includes(eq.rarity) ||
         !(data.inventory[eq.id]?.[eq.rarity] > 0)) return false;
   }
 
-  // 失敗時復元用バックアップ
-  const backup = exportGuestData();
+  // 失敗時復元用バックアップ（全状態）
+  const backup = {
+    skinsRaw: localStorage.getItem('sky_defender_skins_v1'),
+    stealthRaw: localStorage.getItem(
+      'sky_defender_stealth_unlocked'),
+    attachmentRaw: localStorage.getItem(ATTACHMENT_SAVE_KEY),
+    inventory: JSON.parse(JSON.stringify(attachmentInventory)),
+    equipped: equippedAttachment
+      ? { ...equippedAttachment } : null,
+    skinUnlocked: typeof PLAYER_SKINS !== 'undefined'
+      ? Object.fromEntries(Object.entries(PLAYER_SKINS)
+          .map(([id, skin]) => [id, skin.unlocked]))
+      : {}
+  };
   try {
     localStorage.setItem(
       'sky_defender_skins_v1', JSON.stringify(skins));
@@ -344,17 +360,25 @@ function importGuestData(text) {
     }));
     return true;
   } catch (e) {
-    try {
-      const b = JSON.parse(backup);
-      localStorage.setItem(
-        'sky_defender_skins_v1', JSON.stringify(b.skins));
-      attachmentInventory = b.inventory;
-      equippedAttachment = b.equipped;
-      localStorage.setItem(ATTACHMENT_SAVE_KEY, JSON.stringify({
-        inventory: attachmentInventory,
-        equipped: equippedAttachment
-      }));
-    } catch (e2) { /* 復元失敗 */ }
+    const restoreKey = (key, value) => {
+      try {
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+      } catch (e2) { /* 個別復元失敗は継続 */ }
+    };
+    restoreKey('sky_defender_skins_v1', backup.skinsRaw);
+    restoreKey(
+      'sky_defender_stealth_unlocked', backup.stealthRaw);
+    restoreKey(ATTACHMENT_SAVE_KEY, backup.attachmentRaw);
+    attachmentInventory = backup.inventory;
+    equippedAttachment = backup.equipped;
+    if (typeof PLAYER_SKINS !== 'undefined') {
+      for (const [id, skin] of Object.entries(PLAYER_SKINS)) {
+        if (id in backup.skinUnlocked) {
+          skin.unlocked = backup.skinUnlocked[id];
+        }
+      }
+    }
     return false;
   }
 }

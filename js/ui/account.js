@@ -491,6 +491,10 @@ document.getElementById('guestImportButton')
       return;
     }
     if (importGuestData(text)) {
+      if (typeof renderSkinList === 'function') renderSkinList();
+      if (typeof renderAttachmentList === 'function') {
+        renderAttachmentList();
+      }
       showNotice('accountNotice', '読み込みました');
     } else {
       showNotice('accountNotice',
