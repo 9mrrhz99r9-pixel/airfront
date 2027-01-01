@@ -76,6 +76,8 @@ function renderAccountScreen() {
 
   document.getElementById('accountMigrateButton')
     .classList.toggle('hidden', !isGuest);
+  document.getElementById('accountSwitchLoginButton')
+    .classList.toggle('hidden', !isGuest);
 
   for (const id of [
     'accountEmailRow',
@@ -160,8 +162,15 @@ document.getElementById('guestStartButton')
 // 画面移動
 // =========================
 
+let loginReturnScreen = 'accountSelectScreen';
 document.getElementById('loginOpenButton')
   .addEventListener('click', () => {
+    loginReturnScreen = 'accountSelectScreen';
+    showOnlyScreen('loginScreen');
+  });
+document.getElementById('accountSwitchLoginButton')
+  .addEventListener('click', () => {
+    loginReturnScreen = 'accountScreen';
     showOnlyScreen('loginScreen');
   });
 
@@ -173,7 +182,10 @@ document.getElementById('registerOpenButton')
 document.getElementById('loginBackButton')
   .addEventListener('click', () => {
     document.getElementById('loginPasswordInput').value = '';
-    showOnlyScreen('accountSelectScreen');
+    if (loginReturnScreen === 'accountScreen') {
+      renderAccountScreen();
+    }
+    showOnlyScreen(loginReturnScreen);
   });
 
 document.getElementById('registerBackButton')
