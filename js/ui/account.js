@@ -219,9 +219,13 @@ document.getElementById('loginSubmitButton')
       showOnlyScreen('titleScreen');
 
     } catch (error) {
-      console.error('ログインエラー:', error);
-      showNotice('loginNotice', 'ログインできませんでした。入力内容やメール確認状態を確認してください。');
-    } finally {
+  console.error('ログインエラー:', error);
+
+  showNotice(
+    'loginNotice',
+    'ログインエラー: ' + (error.message || '原因不明')
+  );
+} finally {
       button.disabled = false;
     }
   });
