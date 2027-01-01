@@ -160,7 +160,8 @@ function restoreGuestData() {
     const skins = Array.isArray(guest.skins) ? guest.skins : [];
     localStorage.setItem(
       'sky_defender_skins_v1', JSON.stringify(skins));
-    if (guest.stealthUnlocked && skins.includes('stealth')) {
+    // スキン配列を基準に専用キーを一致させる
+    if (skins.includes('stealth')) {
       saveStealthUnlocked();
     } else {
       localStorage.removeItem('sky_defender_stealth_unlocked');
