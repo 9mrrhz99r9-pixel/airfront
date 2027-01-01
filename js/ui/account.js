@@ -1,7 +1,10 @@
+
 'use strict';
 
-// アカウント画面（UI仮実装。実際の認証はSupabase連携時に実装）
-// パスワードは保存しない。ゲスト名だけをローカルに保持する。
+// =========================
+// アカウント管理
+// =========================
+
 const ACCOUNT_SAVE_KEY = 'sky_defender_account_v1';
 
 function loadAccount() {
@@ -9,16 +12,19 @@ function loadAccount() {
     const saved = JSON.parse(
       localStorage.getItem(ACCOUNT_SAVE_KEY)
     );
+
     if (saved && typeof saved.name === 'string' && saved.name) {
       return { type: 'guest', name: saved.name };
     }
   } catch (error) {
-    // 壊れた保存データは初期値に戻す
+    console.warn('アカウント情報の読み込みに失敗', error);
   }
+
   return { type: 'guest', name: 'GUEST' };
 }
 
 let currentAccount = loadAccount();
+let currentUserEmail = '';
 
 function saveAccount() {
   localStorage.setItem(
@@ -48,20 +54,29 @@ function showOnlyScreen(id) {
 function renderTitleUser() {
   document.getElementById('titleUserName').textContent =
     currentAccount.name;
+
   document.getElementById('titleConnection').textContent =
     currentAccount.type === 'guest' ? 'GUEST' : 'ONLINE';
 }
 
 function renderAccountScreen() {
   const isGuest = currentAccount.type === 'guest';
+
   document.getElementById('accountNameText').textContent =
     currentAccount.name;
+
   document.getElementById('accountTypeText').textContent =
     isGuest ? 'ゲスト' : '登録済み';
+
   document.getElementById('accountRenameInput').value =
     currentAccount.name;
+
+  document.getElementById('accountEmailText').textContent =
+    currentUserEmail;
+
   document.getElementById('accountMigrateButton')
     .classList.toggle('hidden', !isGuest);
+
   for (const id of [
     'accountEmailRow',
     'accountEmailChangeButton',
@@ -72,18 +87,76 @@ function renderAccountScreen() {
     document.getElementById(id)
       .classList.toggle('hidden', isGuest);
   }
+
   document.getElementById('accountNotice').textContent = '';
 }
 
-const AUTH_STUB_NOTICE =
-  '認証機能は今後の工程で実装します';
+function showNotice(id, message) {
+  document.getElementById(id).textContent = message;
+}
+
+// =========================
+// Supabase認証
+// =========================
+
+async function saveOnlineProfile(user, username) {
+  const name =
+    username ||
+    user.user_metadata?.username ||
+    'PILOT';
+
+  const { error } = await window.supabaseClient
+    .from('profiles')
+    .upsert({
+      id: user.id,
+      username: name
+    });
+
+  if (error) throw error;
+
+  currentAccount = {
+    type: 'online',
+    name
+  };
+
+  currentUserEmail = user.email || '';
+  saveAccount();
+  renderTitleUser();
+}
+
+async function restoreLoginSession() {
+  try {
+    const { data, error } =
+      await window.supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session?.user) {
+      await saveOnlineProfile(data.session.user);
+      showOnlyScreen('titleScreen');
+    }
+  } catch (error) {
+    console.error('ログイン状態の復元に失敗:', error);
+  }
+}
+
+// =========================
+// ゲスト開始
+// =========================
 
 document.getElementById('guestStartButton')
   .addEventListener('click', () => {
+    currentAccount = loadAccount();
+    currentAccount.type = 'guest';
+    currentUserEmail = '';
     saveAccount();
     renderTitleUser();
     showOnlyScreen('titleScreen');
   });
+
+// =========================
+// 画面移動
+// =========================
 
 document.getElementById('loginOpenButton')
   .addEventListener('click', () => {
@@ -104,42 +177,164 @@ document.getElementById('loginBackButton')
 document.getElementById('registerBackButton')
   .addEventListener('click', () => {
     document.getElementById('registerPasswordInput').value = '';
-    document.getElementById('registerPasswordConfirmInput')
-      .value = '';
+    document.getElementById('registerPasswordConfirmInput').value = '';
     showOnlyScreen('accountSelectScreen');
   });
 
+// =========================
+// ログイン
+// =========================
+
 document.getElementById('loginSubmitButton')
-  .addEventListener('click', () => {
-    document.getElementById('loginPasswordInput').value = '';
-    document.getElementById('loginNotice').textContent =
-      AUTH_STUB_NOTICE;
+  .addEventListener('click', async () => {
+    const email =
+      document.getElementById('loginEmailInput').value.trim();
+
+    const password =
+      document.getElementById('loginPasswordInput').value;
+
+    const button =
+      document.getElementById('loginSubmitButton');
+
+    if (!email || !password) {
+      showNotice('loginNotice', 'メールアドレスとパスワードを入力してください');
+      return;
+    }
+
+    button.disabled = true;
+    showNotice('loginNotice', 'ログイン中...');
+
+    try {
+      const { data, error } =
+        await window.supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      await saveOnlineProfile(data.user);
+
+      document.getElementById('loginPasswordInput').value = '';
+      showOnlyScreen('titleScreen');
+
+    } catch (error) {
+      console.error('ログインエラー:', error);
+      showNotice('loginNotice', 'ログインできませんでした。入力内容やメール確認状態を確認してください。');
+    } finally {
+      button.disabled = false;
+    }
   });
 
-document.getElementById('passwordResetButton')
-  .addEventListener('click', () => {
-    document.getElementById('loginNotice').textContent =
-      AUTH_STUB_NOTICE;
-  });
+// =========================
+// 新規登録
+// =========================
 
 document.getElementById('registerSubmitButton')
-  .addEventListener('click', () => {
+  .addEventListener('click', async () => {
+    const name =
+      document.getElementById('registerNameInput').value.trim();
+
+    const email =
+      document.getElementById('registerEmailInput').value.trim();
+
     const password =
-      document.getElementById('registerPasswordInput');
+      document.getElementById('registerPasswordInput').value;
+
     const confirm =
-      document.getElementById('registerPasswordConfirmInput');
-    const notice =
-      document.getElementById('registerNotice');
-    if (password.value !== confirm.value) {
-      notice.textContent = 'パスワードが一致しません';
-    } else {
-      notice.textContent = AUTH_STUB_NOTICE;
+      document.getElementById('registerPasswordConfirmInput').value;
+
+    const button =
+      document.getElementById('registerSubmitButton');
+
+    if (!name || !email || !password || !confirm) {
+      showNotice('registerNotice', 'すべての項目を入力してください');
+      return;
     }
-    password.value = '';
-    confirm.value = '';
+
+    if (password !== confirm) {
+      showNotice('registerNotice', 'パスワードが一致しません');
+      return;
+    }
+
+    button.disabled = true;
+    showNotice('registerNotice', '登録中...');
+
+    try {
+      const { data, error } =
+        await window.supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              username: name
+            }
+          }
+        });
+
+      if (error) throw error;
+
+      if (data.session && data.user) {
+        await saveOnlineProfile(data.user, name);
+        showOnlyScreen('titleScreen');
+      } else {
+        showNotice(
+          'registerNotice',
+          '登録を受け付けました。確認メールを確認してからログインしてください。'
+        );
+      }
+
+      document.getElementById('registerPasswordInput').value = '';
+      document.getElementById('registerPasswordConfirmInput').value = '';
+
+    } catch (error) {
+      console.error('登録エラー:', error);
+      showNotice('registerNotice', '登録できませんでした。入力内容を確認してください。');
+    } finally {
+      button.disabled = false;
+    }
   });
 
-// タイトルのACCOUNTボタンからアカウント管理へ
+// =========================
+// パスワード再設定メール
+// =========================
+
+document.getElementById('passwordResetButton')
+  .addEventListener('click', async () => {
+    const email =
+      document.getElementById('loginEmailInput').value.trim();
+
+    if (!email) {
+      showNotice('loginNotice', '先にメールアドレスを入力してください');
+      return;
+    }
+
+    try {
+      const { error } =
+        await window.supabaseClient.auth.resetPasswordForEmail(
+          email,
+          {
+            redirectTo: window.location.origin + window.location.pathname
+          }
+        );
+
+      if (error) throw error;
+
+      showNotice(
+        'loginNotice',
+        'パスワード再設定の案内を送信しました。メールを確認してください。'
+      );
+
+    } catch (error) {
+      console.error('再設定メール送信エラー:', error);
+      showNotice('loginNotice', 'メールを送信できませんでした');
+    }
+  });
+
+// =========================
+// アカウント画面
+// =========================
+
 document.getElementById('accountButton')
   .addEventListener('click', () => {
     renderAccountScreen();
@@ -152,30 +347,81 @@ document.getElementById('accountBackButton')
     showOnlyScreen('titleScreen');
   });
 
+// 名前変更
 document.getElementById('accountRenameButton')
-  .addEventListener('click', () => {
+  .addEventListener('click', async () => {
     const name = document
       .getElementById('accountRenameInput').value.trim();
+
     if (!name) return;
-    currentAccount.name = name;
-    saveAccount();
-    renderAccountScreen();
-    document.getElementById('accountNotice').textContent =
-      '名前を変更しました';
+
+    try {
+      if (currentAccount.type === 'online') {
+        const { data } =
+          await window.supabaseClient.auth.getUser();
+
+        if (!data.user) throw new Error('ログイン状態が確認できません');
+
+        await saveOnlineProfile(data.user, name);
+      } else {
+        currentAccount.name = name;
+        saveAccount();
+      }
+
+      renderAccountScreen();
+      document.getElementById('accountNotice').textContent =
+        '名前を変更しました';
+
+    } catch (error) {
+      console.error('名前変更エラー:', error);
+      showNotice('accountNotice', '名前を変更できませんでした');
+    }
   });
 
+// ログアウト
+document.getElementById('accountLogoutButton')
+  .addEventListener('click', async () => {
+    try {
+      const { error } =
+        await window.supabaseClient.auth.signOut();
+
+      if (error) throw error;
+
+      currentAccount = {
+        type: 'guest',
+        name: 'GUEST'
+      };
+
+      currentUserEmail = '';
+      saveAccount();
+      renderTitleUser();
+      showOnlyScreen('accountSelectScreen');
+
+    } catch (error) {
+      console.error('ログアウトエラー:', error);
+      showNotice('accountNotice', 'ログアウトできませんでした');
+    }
+  });
+
+// 未実装機能
 for (const id of [
   'accountMigrateButton',
   'accountEmailChangeButton',
   'accountPasswordChangeButton',
-  'accountLogoutButton',
   'accountDeleteButton'
 ]) {
   document.getElementById(id)
     .addEventListener('click', () => {
-      document.getElementById('accountNotice').textContent =
-        AUTH_STUB_NOTICE;
+      showNotice(
+        'accountNotice',
+        'この機能は次の工程で実装します'
+      );
     });
 }
 
+// =========================
+// 起動時処理
+// =========================
+
 renderTitleUser();
+restoreLoginSession();
