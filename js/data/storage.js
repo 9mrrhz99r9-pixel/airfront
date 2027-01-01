@@ -143,19 +143,7 @@ let playerDataGeneration = 0;
 const GUEST_BACKUP_KEY = 'sky_defender_guest_backup_v1';
 
 function backupGuestData() {
-  const existing = localStorage.getItem(GUEST_BACKUP_KEY);
-  if (existing) {
-    // 旧バックアップに履歴が無ければ現在のゲスト履歴を補完
-    try {
-      const guest = JSON.parse(existing);
-      if (guest && !Array.isArray(guest.history)) {
-        guest.history = loadAttachmentHistory();
-        localStorage.setItem(
-          GUEST_BACKUP_KEY, JSON.stringify(guest));
-      }
-    } catch (e) { /* 補完失敗時は既存を維持 */ }
-    return;
-  }
+  if (localStorage.getItem(GUEST_BACKUP_KEY)) return;
   localStorage.setItem(GUEST_BACKUP_KEY, JSON.stringify({
     skins: loadUnlockedSkins(),
     stealthUnlocked: loadStealthUnlocked(),
@@ -245,6 +233,18 @@ async function syncPlayerDataOnLogin(user) {
   if (error) throw error;
 
   if (!data) {
+    // 初回ログイン時のみ、旧ゲストバックアップへ履歴を補完
+    try {
+      const raw = localStorage.getItem(GUEST_BACKUP_KEY);
+      if (raw) {
+        const guest = JSON.parse(raw);
+        if (guest && !Array.isArray(guest.history)) {
+          guest.history = loadAttachmentHistory();
+          localStorage.setItem(
+            GUEST_BACKUP_KEY, JSON.stringify(guest));
+        }
+      }
+    } catch (e) { /* 補完失敗時は既存を維持 */ }
     // 初回ログイン：ローカルデータを初回保存
     schedulePlayerDataSync();
     await playerDataSyncQueue;
