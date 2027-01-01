@@ -2614,6 +2614,15 @@ if (hpRatio <= 0.25) {
       const endX = cannonX + laser.directionX * length;
       const endY = cannonY + laser.directionY * length;
 
+      if (magnetarCannonImage.complete &&
+          magnetarCannonImage.naturalWidth > 0) {
+        ctx.save();
+        ctx.translate(cannonX, cannonY);
+        ctx.rotate(Math.atan2(laser.directionY, laser.directionX));
+        const beamH = 60 / 0.881;
+        ctx.drawImage(magnetarCannonImage, 0, -beamH / 2, length, beamH);
+        ctx.restore();
+      } else {
       ctx.save();
       ctx.lineCap = 'round';
 
@@ -2635,6 +2644,7 @@ if (hpRatio <= 0.25) {
       ctx.stroke();
 
       ctx.restore();
+      }
     }
   }
   
