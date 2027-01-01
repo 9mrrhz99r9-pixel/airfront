@@ -186,7 +186,8 @@ function currentPlayerData() {
     unlocked_skins: loadUnlockedSkins(),
     attachments: {
       inventory: attachmentInventory,
-      equipped: equippedAttachment
+      equipped: equippedAttachment,
+      history: loadAttachmentHistory()
     }
   };
 }
@@ -254,6 +255,13 @@ async function syncPlayerDataOnLogin(user) {
       att.inventory && typeof att.inventory === 'object' &&
       !Array.isArray(att.inventory) ? att.inventory : {};
     equippedAttachment = att.equipped ?? null;
+    if (Array.isArray(att.history)) {
+      try {
+        localStorage.setItem(ATTACHMENT_HISTORY_KEY,
+          JSON.stringify(
+            att.history.slice(-ATTACHMENT_HISTORY_MAX)));
+      } catch (e) { /* 履歴反映失敗は無視 */ }
+    }
     localStorage.setItem(
       ATTACHMENT_SAVE_KEY,
       JSON.stringify({
@@ -381,4 +389,39 @@ function importGuestData(text) {
     }
     return false;
   }
+}
+
+
+// =========================
+// アタッチメント履歴
+// =========================
+const ATTACHMENT_HISTORY_KEY =
+  'sky_defender_attachment_history_v1';
+const ATTACHMENT_HISTORY_MAX = 500;
+
+function loadAttachmentHistory() {
+  try {
+    const list = JSON.parse(
+      localStorage.getItem(ATTACHMENT_HISTORY_KEY));
+    if (!Array.isArray(list)) return [];
+    return list.filter(e => e &&
+      typeof e.timestamp === 'number' &&
+      typeof e.id === 'string' &&
+      typeof e.rarity === 'string' &&
+      Number.isInteger(e.delta) &&
+      typeof e.reason === 'string'
+    ).slice(-ATTACHMENT_HISTORY_MAX);
+  } catch (e) { return []; }
+}
+
+function recordAttachmentHistory(id, rarity, delta, reason, extra) {
+  try {
+    const list = loadAttachmentHistory();
+    list.push({
+      timestamp: Date.now(), id, rarity, delta, reason,
+      ...(extra || {})
+    });
+    localStorage.setItem(ATTACHMENT_HISTORY_KEY,
+      JSON.stringify(list.slice(-ATTACHMENT_HISTORY_MAX)));
+  } catch (e) { /* 履歴失敗で獲得を失敗させない */ }
 }
