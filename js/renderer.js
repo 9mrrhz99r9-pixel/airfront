@@ -2619,7 +2619,7 @@ if (hpRatio <= 0.25) {
         ctx.save();
         ctx.translate(cannonX, cannonY);
         ctx.rotate(Math.atan2(laser.directionY, laser.directionX));
-        const beamH = 60 / 0.881;
+        const beamH = 60 / 0.209;
         ctx.drawImage(magnetarCannonImage, 0, -beamH / 2, length, beamH);
         ctx.restore();
       } else {
