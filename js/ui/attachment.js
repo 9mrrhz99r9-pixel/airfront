@@ -106,7 +106,6 @@ function addAttachment(id, rarity, amount = 1, reason = 'boss_drop', extra) {
 loadAttachmentData();
 
 
-// テスト用: 全アタッチメント・全レアリティを最低1個所持
 
 // =========================
 // ボス別アタッチメントドロップ候補

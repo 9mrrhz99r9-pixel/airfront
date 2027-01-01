@@ -78,8 +78,6 @@ function renderAccountScreen() {
     .classList.toggle('hidden', !isGuest);
   document.getElementById('accountSwitchLoginButton')
     .classList.toggle('hidden', !isGuest);
-  document.getElementById('guestDataArea')
-    .classList.toggle('hidden', !isGuest);
 
   for (const id of [
     'accountEmailRow',
@@ -457,47 +455,3 @@ renderTitleUser();
 restoreLoginSession();
 
 
-// ゲストデータ書き出し/読み込み（ゲスト時のみ）
-document.getElementById('guestExportButton')
-  .addEventListener('click', async () => {
-    if (currentAccount.type !== 'guest') return;
-    const text = exportGuestData();
-    const area = document.getElementById('guestDataText');
-    area.value = text;
-    try {
-      await navigator.clipboard.writeText(text);
-      showNotice('accountNotice', 'コピーしました');
-    } catch (e) {
-      area.select();
-      showNotice('accountNotice',
-        '表示された文字列をコピーしてください');
-    }
-  });
-document.getElementById('guestImportButton')
-  .addEventListener('click', () => {
-    if (currentAccount.type !== 'guest') {
-      showNotice('accountNotice',
-        'ログイン中は読み込めません');
-      return;
-    }
-    const text =
-      document.getElementById('guestDataText').value.trim();
-    if (!text) {
-      showNotice('accountNotice', 'データを貼り付けてください');
-      return;
-    }
-    if (!confirm(
-      '現在のゲストデータを上書きします。よろしいですか？')) {
-      return;
-    }
-    if (importGuestData(text)) {
-      if (typeof renderSkinList === 'function') renderSkinList();
-      if (typeof renderAttachmentList === 'function') {
-        renderAttachmentList();
-      }
-      showNotice('accountNotice', '読み込みました');
-    } else {
-      showNotice('accountNotice',
-        '読み込みに失敗しました。データを確認してください');
-    }
-  });
