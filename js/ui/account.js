@@ -262,15 +262,17 @@ document.getElementById('registerSubmitButton')
 
     try {
       const { data, error } =
-        await window.supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              username: name
-            }
-          }
-        });
+  await window.supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo:
+        'https://9mrrhz99r9-pixel.github.io/airfront/',
+      data: {
+        username: name
+      }
+    }
+  });
 
       if (error) throw error;
 
