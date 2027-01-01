@@ -139,6 +139,40 @@ function saveAttachmentData() {
 let playerDataUserId = null;
 let playerDataApplying = false;
 let playerDataSyncQueue = Promise.resolve();
+let playerDataGeneration = 0;
+const GUEST_BACKUP_KEY = 'sky_defender_guest_backup_v1';
+
+function backupGuestData() {
+  if (localStorage.getItem(GUEST_BACKUP_KEY)) return;
+  localStorage.setItem(GUEST_BACKUP_KEY, JSON.stringify({
+    skins: loadUnlockedSkins(),
+    inventory: attachmentInventory,
+    equipped: equippedAttachment
+  }));
+}
+
+function restoreGuestData() {
+  const raw = localStorage.getItem(GUEST_BACKUP_KEY);
+  if (!raw) return;
+  try {
+    const guest = JSON.parse(raw);
+    const skins = Array.isArray(guest.skins) ? guest.skins : [];
+    localStorage.setItem(
+      'sky_defender_skins_v1', JSON.stringify(skins));
+    if (typeof PLAYER_SKINS !== 'undefined') {
+      for (const [id, skin] of Object.entries(PLAYER_SKINS)) {
+        skin.unlocked = id === 'default' || skins.includes(id);
+      }
+    }
+    attachmentInventory = guest.inventory || {};
+    equippedAttachment = guest.equipped ?? null;
+    localStorage.setItem(ATTACHMENT_SAVE_KEY, JSON.stringify({
+      inventory: attachmentInventory,
+      equipped: equippedAttachment
+    }));
+  } catch (e) { /* 破損時は現状維持 */ }
+  localStorage.removeItem(GUEST_BACKUP_KEY);
+}
 
 function currentPlayerData() {
   return {
@@ -153,8 +187,12 @@ function currentPlayerData() {
 function schedulePlayerDataSync() {
   if (!playerDataUserId || playerDataApplying) return;
   const userId = playerDataUserId;
+  const generation = playerDataGeneration;
   const snapshot = JSON.parse(JSON.stringify(currentPlayerData()));
   playerDataSyncQueue = playerDataSyncQueue.then(async () => {
+    // ログアウト・ユーザー切替後は古い保存を実行しない
+    if (generation !== playerDataGeneration ||
+        userId !== playerDataUserId) return;
     const { error } = await window.supabaseClient
       .from('player_data')
       .upsert({
@@ -170,6 +208,8 @@ function schedulePlayerDataSync() {
 }
 
 async function syncPlayerDataOnLogin(user) {
+  backupGuestData();
+  playerDataGeneration++;
   playerDataUserId = user.id;
   const { data, error } = await window.supabaseClient
     .from('player_data')
@@ -216,5 +256,7 @@ async function syncPlayerDataOnLogin(user) {
 }
 
 function clearPlayerDataSyncUser() {
+  playerDataGeneration++;
   playerDataUserId = null;
+  restoreGuestData();
 }
