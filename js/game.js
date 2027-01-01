@@ -896,7 +896,23 @@ async function saveBestScore(newScore) {
       Number(newScore)
     );
 
-    // =========================
+    const { error: saveError } =
+      await window.supabaseClient
+        .from('score_records')
+        .upsert({
+          user_id: user.id,
+          score: best,
+          updated_at: new Date().toISOString()
+        });
+
+    if (saveError) throw saveError;
+
+  } catch (error) {
+    console.error('オンラインスコア保存エラー:', error);
+  }
+}
+
+// =========================
 // ボスクリア記録のオンライン保存
 // =========================
 async function saveBossRecord(bossId, difficulty, elapsedTime) {
@@ -943,21 +959,6 @@ async function saveBossRecord(bossId, difficulty, elapsedTime) {
 
   } catch (error) {
     console.error('オンラインボス記録保存エラー:', error);
-  }
-}
-    const { error: saveError } =
-      await window.supabaseClient
-        .from('score_records')
-        .upsert({
-          user_id: user.id,
-          score: best,
-          updated_at: new Date().toISOString()
-        });
-
-    if (saveError) throw saveError;
-
-  } catch (error) {
-    console.error('オンラインスコア保存エラー:', error);
   }
 }
 
