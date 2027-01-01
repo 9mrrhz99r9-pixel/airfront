@@ -104,38 +104,6 @@ function addAttachment(id, rarity, amount = 1) {
 // 保存済みデータを読み込む
 loadAttachmentData();
 
-// =========================
-// アタッチメント動作確認用
-// =========================
-function grantTestAttachments() {
-  const testIds = [
-    'bullet_accelerator',
-    'rapid_loader',
-    'spread_unit',
-    'armor_module',
-    'shield_generator',
-    'evasion_system',
-    'support_drone',
-    'auto_repair',
-    'missile_launcher',
-    'safe_zone'
-  ];
-
-  const rarities = [
-    'common',
-    'rare',
-    'epic',
-    'legendary'
-  ];
-
-  for (const id of testIds) {
-    for (const rarity of rarities) {
-      if (getAttachmentCount(id, rarity) === 0) {
-        addAttachment(id, rarity, 1);
-      }
-    }
-  }
-}
 
 // テスト用: 全アタッチメント・全レアリティを最低1個所持
 
