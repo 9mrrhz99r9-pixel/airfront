@@ -86,7 +86,7 @@ function getAttachmentCount(id, rarity) {
 }
 
 // アタッチメントを所持品に追加
-function addAttachment(id, rarity, amount = 1) {
+function addAttachment(id, rarity, amount = 1, reason = 'boss_drop') {
   if (!ATTACHMENT_DATA.some(item => item.id === id)) return;
   if (!ATTACHMENT_RARITIES.some(item => item.id === rarity)) return;
   if (!Number.isInteger(amount) || amount <= 0) return;
@@ -98,6 +98,7 @@ function addAttachment(id, rarity, amount = 1) {
   attachmentInventory[id][rarity] =
     getAttachmentCount(id, rarity) + amount;
 
+  recordAttachmentHistory(id, rarity, amount, reason);
   saveAttachmentData();
 }
 
@@ -269,6 +270,8 @@ attachmentSynthesizeButton.addEventListener('click', () => {
 
   // 素材を3個消費
   attachmentInventory[id][rarity] -= 3;
+  recordAttachmentHistory(id, rarity, -3, 'synthesis',
+    { synthesisFrom: rarity, synthesisTo: nextRarity.id });
 
   // 素材が0個になった場合、装備を解除
   if (
@@ -280,7 +283,7 @@ attachmentSynthesizeButton.addEventListener('click', () => {
   }
 
   // 上位レアリティを1個獲得
-  addAttachment(id, nextRarity.id, 1);
+  addAttachment(id, nextRarity.id, 1, 'synthesis');
 
   // 保存
   saveAttachmentData();
