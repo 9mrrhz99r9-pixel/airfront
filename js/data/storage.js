@@ -143,7 +143,19 @@ let playerDataGeneration = 0;
 const GUEST_BACKUP_KEY = 'sky_defender_guest_backup_v1';
 
 function backupGuestData() {
-  if (localStorage.getItem(GUEST_BACKUP_KEY)) return;
+  const existing = localStorage.getItem(GUEST_BACKUP_KEY);
+  if (existing) {
+    // 旧バックアップに履歴が無ければ現在のゲスト履歴を補完
+    try {
+      const guest = JSON.parse(existing);
+      if (guest && !Array.isArray(guest.history)) {
+        guest.history = loadAttachmentHistory();
+        localStorage.setItem(
+          GUEST_BACKUP_KEY, JSON.stringify(guest));
+      }
+    } catch (e) { /* 補完失敗時は既存を維持 */ }
+    return;
+  }
   localStorage.setItem(GUEST_BACKUP_KEY, JSON.stringify({
     skins: loadUnlockedSkins(),
     stealthUnlocked: loadStealthUnlocked(),
@@ -338,8 +350,19 @@ function importGuestData(text) {
         !(data.inventory[eq.id]?.[eq.rarity] > 0)) return false;
   }
 
-  if (data.history !== undefined &&
-      !Array.isArray(data.history)) return false;
+  if (data.history !== undefined) {
+    if (!Array.isArray(data.history)) return false;
+    const validReasons = ['boss_drop', 'synthesis', 'consume'];
+    for (const e of data.history) {
+      if (!e || typeof e !== 'object' || Array.isArray(e) ||
+          typeof e.timestamp !== 'number' ||
+          !Number.isFinite(e.timestamp) ||
+          !validAtt.includes(e.id) ||
+          !validRar.includes(e.rarity) ||
+          !Number.isInteger(e.delta) ||
+          !validReasons.includes(e.reason)) return false;
+    }
+  }
   // 失敗時復元用バックアップ（全状態）
   const backup = {
     historyRaw: localStorage.getItem(ATTACHMENT_HISTORY_KEY),
