@@ -102,6 +102,7 @@ window.createScreensSystem = function (getState, setState) {
       resultEl,
       gameOverScreen,
       saveBestScore,
+      saveBossRecord,
       resultModeButton,
       resultBossButton
     } = getState();
@@ -165,6 +166,7 @@ const recordKey = `sky_defender_${bossRecordId}_records_${selectedBossDifficulty
   const isNewRecord =
     previousBest === undefined || elapsed < previousBest;
   const topRecords = saveBossRecords(recordKey, elapsed);
+      saveBossRecord(boss.id, selectedBossDifficulty, elapsed);
 
     // 獲得アタッチメントの表示情報
   let dropHtml = '';
