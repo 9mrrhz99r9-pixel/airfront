@@ -148,7 +148,8 @@ function backupGuestData() {
     skins: loadUnlockedSkins(),
     stealthUnlocked: loadStealthUnlocked(),
     inventory: attachmentInventory,
-    equipped: equippedAttachment
+    equipped: equippedAttachment,
+    history: loadAttachmentHistory()
   }));
 }
 
@@ -173,6 +174,11 @@ function restoreGuestData() {
     }
     attachmentInventory = guest.inventory || {};
     equippedAttachment = guest.equipped ?? null;
+    try {
+      localStorage.setItem(ATTACHMENT_HISTORY_KEY,
+        JSON.stringify(Array.isArray(guest.history)
+          ? guest.history.slice(-ATTACHMENT_HISTORY_MAX) : []));
+    } catch (e) { /* 履歴復元失敗は無視 */ }
     localStorage.setItem(ATTACHMENT_SAVE_KEY, JSON.stringify({
       inventory: attachmentInventory,
       equipped: equippedAttachment
@@ -255,13 +261,11 @@ async function syncPlayerDataOnLogin(user) {
       att.inventory && typeof att.inventory === 'object' &&
       !Array.isArray(att.inventory) ? att.inventory : {};
     equippedAttachment = att.equipped ?? null;
-    if (Array.isArray(att.history)) {
-      try {
-        localStorage.setItem(ATTACHMENT_HISTORY_KEY,
-          JSON.stringify(
-            att.history.slice(-ATTACHMENT_HISTORY_MAX)));
-      } catch (e) { /* 履歴反映失敗は無視 */ }
-    }
+    try {
+      localStorage.setItem(ATTACHMENT_HISTORY_KEY,
+        JSON.stringify(Array.isArray(att.history)
+          ? att.history.slice(-ATTACHMENT_HISTORY_MAX) : []));
+    } catch (e) { /* 履歴反映失敗は無視 */ }
     localStorage.setItem(
       ATTACHMENT_SAVE_KEY,
       JSON.stringify({
@@ -290,7 +294,8 @@ function exportGuestData() {
     skins: loadUnlockedSkins(),
     stealthUnlocked: loadStealthUnlocked(),
     inventory: attachmentInventory,
-    equipped: equippedAttachment
+    equipped: equippedAttachment,
+    history: loadAttachmentHistory()
   });
 }
 
@@ -333,8 +338,11 @@ function importGuestData(text) {
         !(data.inventory[eq.id]?.[eq.rarity] > 0)) return false;
   }
 
+  if (data.history !== undefined &&
+      !Array.isArray(data.history)) return false;
   // 失敗時復元用バックアップ（全状態）
   const backup = {
+    historyRaw: localStorage.getItem(ATTACHMENT_HISTORY_KEY),
     skinsRaw: localStorage.getItem('sky_defender_skins_v1'),
     stealthRaw: localStorage.getItem(
       'sky_defender_stealth_unlocked'),
@@ -362,6 +370,11 @@ function importGuestData(text) {
     }
     attachmentInventory = data.inventory;
     equippedAttachment = data.equipped ?? null;
+    if (Array.isArray(data.history)) {
+      localStorage.setItem(ATTACHMENT_HISTORY_KEY,
+        JSON.stringify(
+          data.history.slice(-ATTACHMENT_HISTORY_MAX)));
+    }
     localStorage.setItem(ATTACHMENT_SAVE_KEY, JSON.stringify({
       inventory: attachmentInventory,
       equipped: equippedAttachment
@@ -378,6 +391,7 @@ function importGuestData(text) {
     restoreKey(
       'sky_defender_stealth_unlocked', backup.stealthRaw);
     restoreKey(ATTACHMENT_SAVE_KEY, backup.attachmentRaw);
+    restoreKey(ATTACHMENT_HISTORY_KEY, backup.historyRaw);
     attachmentInventory = backup.inventory;
     equippedAttachment = backup.equipped;
     if (typeof PLAYER_SKINS !== 'undefined') {
