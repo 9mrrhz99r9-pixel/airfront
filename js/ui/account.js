@@ -133,6 +133,7 @@ async function restoreLoginSession() {
 
     if (data.session?.user) {
       await saveOnlineProfile(data.session.user);
+      await syncPlayerDataOnLogin(data.session.user);
       showOnlyScreen('titleScreen');
     }
   } catch (error) {
@@ -148,6 +149,7 @@ document.getElementById('guestStartButton')
   .addEventListener('click', () => {
     currentAccount = loadAccount();
     currentAccount.type = 'guest';
+    clearPlayerDataSyncUser();
     currentUserEmail = '';
     saveAccount();
     renderTitleUser();
@@ -214,6 +216,7 @@ document.getElementById('loginSubmitButton')
       if (error) throw error;
 
       await saveOnlineProfile(data.user);
+      await syncPlayerDataOnLogin(data.user);
 
       document.getElementById('loginPasswordInput').value = '';
       showOnlyScreen('titleScreen');
@@ -282,6 +285,7 @@ document.getElementById('registerSubmitButton')
 
       if (data.session && data.user) {
         await saveOnlineProfile(data.user, name);
+        await syncPlayerDataOnLogin(data.user);
         showOnlyScreen('titleScreen');
       } else {
         showNotice(
@@ -394,6 +398,7 @@ document.getElementById('accountLogoutButton')
     try {
       const { error } =
         await window.supabaseClient.auth.signOut();
+        clearPlayerDataSyncUser();
 
       if (error) throw error;
 
