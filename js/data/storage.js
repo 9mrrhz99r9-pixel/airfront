@@ -146,6 +146,7 @@ function backupGuestData() {
   if (localStorage.getItem(GUEST_BACKUP_KEY)) return;
   localStorage.setItem(GUEST_BACKUP_KEY, JSON.stringify({
     skins: loadUnlockedSkins(),
+    stealthUnlocked: loadStealthUnlocked(),
     inventory: attachmentInventory,
     equipped: equippedAttachment
   }));
@@ -159,6 +160,11 @@ function restoreGuestData() {
     const skins = Array.isArray(guest.skins) ? guest.skins : [];
     localStorage.setItem(
       'sky_defender_skins_v1', JSON.stringify(skins));
+    if (guest.stealthUnlocked && skins.includes('stealth')) {
+      saveStealthUnlocked();
+    } else {
+      localStorage.removeItem('sky_defender_stealth_unlocked');
+    }
     if (typeof PLAYER_SKINS !== 'undefined') {
       for (const [id, skin] of Object.entries(PLAYER_SKINS)) {
         skin.unlocked = id === 'default' || skins.includes(id);
@@ -232,7 +238,11 @@ async function syncPlayerDataOnLogin(user) {
       ? data.unlocked_skins : [];
     localStorage.setItem(
       'sky_defender_skins_v1', JSON.stringify(skins));
-    if (skins.includes('stealth')) saveStealthUnlocked();
+    if (skins.includes('stealth')) {
+      saveStealthUnlocked();
+    } else {
+      localStorage.removeItem('sky_defender_stealth_unlocked');
+    }
     if (typeof PLAYER_SKINS !== 'undefined') {
       for (const [id, skin] of Object.entries(PLAYER_SKINS)) {
         skin.unlocked = id === 'default' || skins.includes(id);

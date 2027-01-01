@@ -398,9 +398,10 @@ document.getElementById('accountLogoutButton')
     try {
       const { error } =
         await window.supabaseClient.auth.signOut();
-        clearPlayerDataSyncUser();
 
       if (error) throw error;
+
+      clearPlayerDataSyncUser();
 
       currentAccount = {
         type: 'guest',
