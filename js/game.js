@@ -756,7 +756,8 @@ const screensSystem = window.createScreensSystem(
     resize,
     resetGame,
     loop,
-    saveBestScore
+    saveBestScore,
+    saveBossRecord
   }),
   values => {
     if (values.state !== undefined) {
@@ -895,6 +896,55 @@ async function saveBestScore(newScore) {
       Number(newScore)
     );
 
+    // =========================
+// ボスクリア記録のオンライン保存
+// =========================
+async function saveBossRecord(bossId, difficulty, elapsedTime) {
+  try {
+    const { data: userData, error: userError } =
+      await window.supabaseClient.auth.getUser();
+
+    if (userError) throw userError;
+
+    const user = userData.user;
+
+    // ゲストの場合は保存しない
+    if (!user) return;
+
+    const { data: existing, error: selectError } =
+      await window.supabaseClient
+        .from('boss_records')
+        .select('best_time')
+        .eq('user_id', user.id)
+        .eq('boss_id', bossId)
+        .eq('difficulty', difficulty)
+        .maybeSingle();
+
+    if (selectError) throw selectError;
+
+    // 既存記録より速いタイムだけを残す
+    const bestTime = existing
+      ? Math.min(Number(existing.best_time), Number(elapsedTime))
+      : Number(elapsedTime);
+
+    const { error: saveError } =
+      await window.supabaseClient
+        .from('boss_records')
+        .upsert({
+          user_id: user.id,
+          boss_id: bossId,
+          difficulty: difficulty,
+          best_time: bestTime
+        }, {
+          onConflict: 'user_id,boss_id,difficulty'
+        });
+
+    if (saveError) throw saveError;
+
+  } catch (error) {
+    console.error('オンラインボス記録保存エラー:', error);
+  }
+}
     const { error: saveError } =
       await window.supabaseClient
         .from('score_records')
