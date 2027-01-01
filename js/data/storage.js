@@ -271,3 +271,90 @@ function clearPlayerDataSyncUser() {
   playerDataUserId = null;
   restoreGuestData();
 }
+
+// =========================
+// ゲストデータ エクスポート/インポート
+// =========================
+function exportGuestData() {
+  return JSON.stringify({
+    type: 'sky_defender_guest_data',
+    version: 1,
+    skins: loadUnlockedSkins(),
+    stealthUnlocked: loadStealthUnlocked(),
+    inventory: attachmentInventory,
+    equipped: equippedAttachment
+  });
+}
+
+function importGuestData(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return false; }
+  if (!data || data.type !== 'sky_defender_guest_data' ||
+      data.version !== 1) return false;
+  if (!Array.isArray(data.skins) ||
+      typeof data.inventory !== 'object' || !data.inventory ||
+      Array.isArray(data.inventory)) return false;
+
+  const validSkins = typeof PLAYER_SKINS !== 'undefined'
+    ? Object.keys(PLAYER_SKINS) : [];
+  const skins = data.skins.filter(id => validSkins.includes(id));
+  if (skins.length !== data.skins.length) return false;
+
+  const validAtt = typeof ATTACHMENT_DATA !== 'undefined'
+    ? ATTACHMENT_DATA.map(a => a.id) : [];
+  const validRar = typeof ATTACHMENT_RARITIES !== 'undefined'
+    ? ATTACHMENT_RARITIES.map(r => r.id) : [];
+  for (const [id, rarities] of Object.entries(data.inventory)) {
+    if (!validAtt.includes(id)) return false;
+    if (typeof rarities !== 'object' || !rarities) return false;
+    for (const [rarity, count] of Object.entries(rarities)) {
+      if (!validRar.includes(rarity)) return false;
+      if (!Number.isInteger(count) || count < 0 || count > 9999) {
+        return false;
+      }
+    }
+  }
+  if (data.equipped !== null && data.equipped !== undefined) {
+    const eq = data.equipped;
+    if (!validAtt.includes(eq.id) ||
+        !validRar.includes(eq.rarity) ||
+        !(data.inventory[eq.id]?.[eq.rarity] > 0)) return false;
+  }
+
+  // 失敗時復元用バックアップ
+  const backup = exportGuestData();
+  try {
+    localStorage.setItem(
+      'sky_defender_skins_v1', JSON.stringify(skins));
+    if (skins.includes('stealth')) {
+      saveStealthUnlocked();
+    } else {
+      localStorage.removeItem('sky_defender_stealth_unlocked');
+    }
+    if (typeof PLAYER_SKINS !== 'undefined') {
+      for (const [id, skin] of Object.entries(PLAYER_SKINS)) {
+        skin.unlocked = id === 'default' || skins.includes(id);
+      }
+    }
+    attachmentInventory = data.inventory;
+    equippedAttachment = data.equipped ?? null;
+    localStorage.setItem(ATTACHMENT_SAVE_KEY, JSON.stringify({
+      inventory: attachmentInventory,
+      equipped: equippedAttachment
+    }));
+    return true;
+  } catch (e) {
+    try {
+      const b = JSON.parse(backup);
+      localStorage.setItem(
+        'sky_defender_skins_v1', JSON.stringify(b.skins));
+      attachmentInventory = b.inventory;
+      equippedAttachment = b.equipped;
+      localStorage.setItem(ATTACHMENT_SAVE_KEY, JSON.stringify({
+        inventory: attachmentInventory,
+        equipped: equippedAttachment
+      }));
+    } catch (e2) { /* 復元失敗 */ }
+    return false;
+  }
+}
