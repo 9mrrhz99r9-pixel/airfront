@@ -54,9 +54,6 @@ function showOnlyScreen(id) {
 function renderTitleUser() {
   document.getElementById('titleUserName').textContent =
     currentAccount.name;
-
-  document.getElementById('titleConnection').textContent =
-    currentAccount.type === 'guest' ? 'GUEST' : 'ONLINE';
 }
 
 function renderAccountScreen() {
