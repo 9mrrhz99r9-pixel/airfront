@@ -866,16 +866,50 @@ function loop(now) {
 }
 
 // =========================
-// 自己ベスト保存
-// SupabaseのURLとAnon Keyを設定するとクラウド保存処理を追加できます。
-// 現段階ではローカル保存のみ。
+// 自己ベストのオンライン保存
 // =========================
 async function saveBestScore(newScore) {
-  // TODO: Supabase接続設定後に実装
-  // DB接続に失敗してもゲーム本体には影響させない。
+  try {
+    const { data: userData, error: userError } =
+      await window.supabaseClient.auth.getUser();
+
+    if (userError) throw userError;
+
+    const user = userData.user;
+
+    // ゲストの場合はオンライン保存しない
+    if (!user) return;
+
+    const { data: existing, error: selectError } =
+      await window.supabaseClient
+        .from('score_records')
+        .select('score')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+    if (selectError) throw selectError;
+
+    // 既存のオンライン記録より高い場合だけ更新
+    const best = Math.max(
+      Number(existing?.score || 0),
+      Number(newScore)
+    );
+
+    const { error: saveError } =
+      await window.supabaseClient
+        .from('score_records')
+        .upsert({
+          user_id: user.id,
+          score: best,
+          updated_at: new Date().toISOString()
+        });
+
+    if (saveError) throw saveError;
+
+  } catch (error) {
+    console.error('オンラインスコア保存エラー:', error);
+  }
 }
-
-
 
 // 画面遷移ボタンの登録（タイトル／モード選択／ボス選択／リトライ／タイトル復帰）
 screensSystem.setupScreenListeners();
