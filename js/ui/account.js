@@ -432,8 +432,7 @@ document.getElementById('accountLogoutButton')
 for (const id of [
   'accountMigrateButton',
   'accountEmailChangeButton',
-  'accountPasswordChangeButton',
-  'accountDeleteButton'
+  'accountPasswordChangeButton'
 ]) {
   document.getElementById(id)
     .addEventListener('click', () => {
@@ -452,3 +451,53 @@ renderTitleUser();
 restoreLoginSession();
 
 
+
+
+// アカウント削除
+let accountDeleting = false;
+document.getElementById('accountDeleteButton')
+  .addEventListener('click', () => {
+    document.getElementById('accountDeleteArea')
+      .classList.remove('hidden');
+  });
+document.getElementById('accountDeleteConfirmButton')
+  .addEventListener('click', async () => {
+    if (accountDeleting) return;
+    const input =
+      document.getElementById('accountDeletePasswordInput');
+    const button =
+      document.getElementById('accountDeleteConfirmButton');
+    accountDeleting = true;
+    button.disabled = true;
+    try {
+      const { error: authError } =
+        await window.supabaseClient.auth.signInWithPassword({
+          email: currentUserEmail,
+          password: input.value
+        });
+      if (authError) throw authError;
+      if (!confirm(
+        'アカウントと、プロフィール・プレイヤーデータ・' +
+        'スコア記録・ボス記録をすべて削除します。' +
+        'この操作は取り消せません。削除しますか？')) return;
+      const { data, error } =
+        await window.supabaseClient.functions
+          .invoke('delete-account');
+      if (error || data?.error) {
+        throw error || new Error(data.error);
+      }
+      clearPlayerDataSyncUser();
+      currentAccount = { type: 'guest', name: 'GUEST' };
+      currentUserEmail = '';
+      saveAccount();
+      renderTitleUser();
+      showOnlyScreen('accountSelectScreen');
+    } catch (error) {
+      console.error('アカウント削除エラー:', error);
+      showNotice('accountNotice', 'アカウントを削除できませんでした');
+    } finally {
+      input.value = '';
+      button.disabled = false;
+      accountDeleting = false;
+    }
+  });
