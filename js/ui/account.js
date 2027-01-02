@@ -486,6 +486,10 @@ document.getElementById('accountDeleteConfirmButton')
       if (error || data?.error) {
         throw error || new Error(data.error);
       }
+      const { error: signOutError } =
+        await window.supabaseClient.auth
+          .signOut({ scope: 'local' });
+      if (signOutError) throw signOutError;
       clearPlayerDataSyncUser();
       currentAccount = { type: 'guest', name: 'GUEST' };
       currentUserEmail = '';

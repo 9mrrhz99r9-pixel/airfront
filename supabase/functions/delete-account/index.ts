@@ -37,17 +37,22 @@ Deno.serve(async (req) => {
       ["player_data", "user_id"],
       ["profiles", "id"],
     ];
+    const deleted: string[] = [];
     for (const [table, column] of steps) {
       const { error } = await admin.from(table)
         .delete().eq(column, uid);
       if (error) {
-        return json({ error: `${table}: ${error.message}` }, 500);
+        return json({
+          error: `${table}: ${error.message}`,
+          deleted,
+        }, 500);
       }
+      deleted.push(table);
     }
     const { error: deleteError } =
       await admin.auth.admin.deleteUser(uid);
     if (deleteError) {
-      return json({ error: `auth: ${deleteError.message}` }, 500);
+      return json({ error: `auth: ${deleteError.message}`, deleted }, 500);
     }
     return json({ ok: true });
   } catch (e) {
