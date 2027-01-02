@@ -497,8 +497,17 @@ document.getElementById('accountDeleteConfirmButton')
       renderTitleUser();
       showOnlyScreen('accountSelectScreen');
     } catch (error) {
-      console.error('アカウント削除エラー:', error);
-      showNotice('accountNotice', 'アカウントを削除できませんでした');
+      let detail = error?.message || '';
+      try {
+        const res = error?.context;
+        if (res && typeof res.text === 'function') {
+          detail = `HTTP ${res.status}: ${await res.text()}`;
+        }
+      } catch (e) { /* 本文取得失敗は無視 */ }
+      console.error('アカウント削除エラー:', detail, error);
+      showNotice('accountNotice',
+        'アカウントを削除できませんでした' +
+        (detail ? `（${detail}）` : ''));
     } finally {
       input.value = '';
       button.disabled = false;
